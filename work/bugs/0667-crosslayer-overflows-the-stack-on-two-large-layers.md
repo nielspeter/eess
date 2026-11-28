@@ -92,7 +92,7 @@ if (left && right) allPairs.push(...computePairs(left, right, fn))
 (`packages/ts/src/builders/cross-layer-builder.ts:124`). A spread passes every element as a
 separate argument, and V8 caps a call's arguments by stack size, so the call throws once
 `computePairs` returns more than about 120,000 pairs. The stack names
-`CrossLayerBuilder.mapping` (`dist/builders/cross-layer-builder.js:109`). Because `.mapping()` runs
+`CrossLayerBuilder.mapping` (line 109 of the built `cross-layer-builder.js` in `packages/ts/dist/builders/`). Because `.mapping()` runs
 while the rule file is imported, the throw takes every rule in the file down with it.
 
 The same `push(...array)` shape is used in other places where the array can be large, among them

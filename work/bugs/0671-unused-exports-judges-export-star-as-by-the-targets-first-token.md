@@ -110,7 +110,7 @@ first declaration from `getExportedDeclarations()` (`:294`, `:298`) and asks
 declaration is the **`SourceFile` of `helpers.ts`**, not a node naming `h`.
 
 `hasExternalReference` calls `languageService.findReferencesAsNodes(declaration)` (`:341`).
-ts-morph's `getNodeForReferences` (`node_modules/ts-morph/dist/ts-morph.js:9546`) returns a
+ts-morph's `getNodeForReferences` (line 9546 of ts-morph 27's `dist/ts-morph.js`) returns a
 `SourceFile` unchanged, since it has no name node, so the search runs at the file's first token. The
 question becomes "is whatever the first token of `helpers.ts` resolves to referenced?", which has
 nothing to do with `h`:
