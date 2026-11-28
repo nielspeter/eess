@@ -9,7 +9,7 @@
   designed it to, and only a fragment on it is reported. The defect is the option's documentation,
   which promises the folder is never walked: a reader who adds `.claude/**` to `ignore` to keep
   links out of a local worktree gets no change, and no finding saying so.
-- **Origin:** found by the native-engine work in a separate clone, handed over 2026-11-28.
+- **Origin:** inbound · seen through an adopter's tooling (unnamed), handed over 2026-11-28 by the native-engine work in a separate clone.
 - **Reported:** 2026-11-28
 
 ## Symptom
@@ -77,7 +77,9 @@ Prints `true 0`. By the option's documentation it would print `false 1`.
 ## Root cause
 
 The documentation and the code disagree. `CorpusOptions.ignore` says "Directories/globs never walked
-(build output, deps, VCS). Merged with a built-in set" (`packages/md/src/corpus.ts:43`). The walk is
+(build output, deps, VCS). Merged with a built-in set" (`packages/md/src/corpus.ts:43`), and its
+example names 4 of the 7 built-in names (`node_modules`, `.git`, `dist`, `coverage`, `.output`, `.nuxt`,
+`.vercel`). The walk is
 given only the built-in names (`packages/md/src/corpus.ts:88`, `BUILTIN_IGNORE` at `:79`; the
 kernel's walk skips a directory by name, `packages/core/src/file-walk.ts:45`), and `fileIndex` is
 every walked path (`packages/md/src/corpus.ts:124`). The `ignore` matcher (`:121`) filters only the
@@ -93,8 +95,8 @@ is wrong. A glob such as `vendor/**` cannot be merged into a set of directory na
 
 The local-pass, GitHub-404 effect is not this: `.claude/worktrees/` is not tracked by the
 repository's git, and a link to a file git does not track resolving locally is
-[bug 0446](./0446-a-link-to-an-untracked-file-resolves.md), whose fix (resolve against what git
-tracks) also closes it for a worktree nested in the checkout. Removing a path from the index through
+[bug 0446](./0446-a-link-to-an-untracked-file-resolves.md). Of the fixes it offers, resolving against
+what git tracks would also close it for a worktree nested in the checkout; 0446 has not chosen. Removing a path from the index through
 `ignore` would not fix that for anyone who did not think to ignore it.
 
 ## Fix

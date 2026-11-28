@@ -9,7 +9,7 @@
   collected, each must stay a passing vitest file. A fixture that needs a failing `it`, or none at
   all, reds its package's suite, the same trap [plan 0237](../plans/completed/0237-eess-runtime-use-only-in-rule-files.md)
   met in `packages/ts` ("No test suite found in file").
-- **Origin:** found by the native-engine work in a separate clone, handed over 2026-11-28.
+- **Origin:** self-found · the native-engine work in a separate clone, handed over 2026-11-28.
 - **Reported:** 2026-11-28
 
 ## Symptom
@@ -53,7 +53,8 @@ under `tests/` with a `.test.ts` name:
   project's `tsconfig.json` includes `tests`.
 
 `packages/ts/vitest.config.ts` excludes `tests/fixtures/**` and says why: fixtures "are INPUTS to
-rules, never suites" ([plan 0237](../plans/completed/0237-eess-runtime-use-only-in-rule-files.md)).
+rules, never suites" (its own comment; the line came with
+[plan 0237](../plans/completed/0237-eess-runtime-use-only-in-rule-files.md)).
 The other two configs were never given that line.
 
 ## Fix
@@ -66,7 +67,8 @@ are named as test files on purpose: they stand for the files an ADR cites.
 
 - [ ] Red first: a check that `npx vitest list --filesOnly` in `packages/md` and
       `packages/crossvalidate` names no path under `tests/fixtures/`. Today it names one in each.
-- [ ] Each package's collected-file count drops by exactly one (md 78 → 77, crossvalidate 14 → 13),
+- [ ] Each package's collected-file count drops by exactly one (at 8595143c md 78 → 77,
+      crossvalidate 14 → 13),
       and the suites that read the fixtures (`packages/md/tests/adr.test.ts`,
       `packages/crossvalidate/tests/md-ts.test.ts`) stay green.
 - [ ] `npm run validate` green.

@@ -9,7 +9,7 @@
   whenever the first token of `m` resolves to a symbol referenced outside the barrel. Measured on
   eess's own source: `classPredicates` (`packages/ts/src/predicates/index.ts:13`) is referenced by
   no file, and `eess/no-unused-exports` passes it. The same mechanism also gives a false red.
-- **Origin:** found by the native-engine work in a separate clone, handed over 2026-11-28.
+- **Origin:** self-found · the native-engine work in a separate clone, handed over 2026-11-28.
 - **Reported:** 2026-11-28
 
 ## Symptom
@@ -110,8 +110,9 @@ first declaration from `getExportedDeclarations()` (`:294`, `:298`) and asks
 declaration is the **`SourceFile` of `helpers.ts`**, not a node naming `h`.
 
 `hasExternalReference` calls `languageService.findReferencesAsNodes(declaration)` (`:341`).
-ts-morph's `getNodeForReferences` (line 9546 of ts-morph 27's `dist/ts-morph.js`) returns a
-`SourceFile` unchanged, since it has no name node, so the search runs at the file's first token. The
+For a `SourceFile` ts-morph calls `findReferencesAtPosition(sf, sf.getStart())` (lines 18344–18347
+of ts-morph 27's `dist/ts-morph.js`, measured by the enforcement review), so the search runs at the
+file's first token. The
 question becomes "is whatever the first token of `helpers.ts` resolves to referenced?", which has
 nothing to do with `h`:
 
@@ -121,8 +122,24 @@ nothing to do with `h`:
   external when it is outside the **barrel** (`selfPath` is the barrel's path, `:337`, compared at
   `:343`), so a use inside the target file itself makes `h` "used".
 - `packages/ts/src/predicates/class.ts` begins `import type { ClassDeclaration } from 'ts-morph'`.
-  The search for `classPredicates` returns 131 references to ts-morph's `ClassDeclaration`, all in
-  `class.ts`, so `classPredicates` passes.
+  The search for `classPredicates` returns 131 references to ts-morph's `ClassDeclaration`, spread
+  over 17 to 19 files depending on how each review counted (the method review: 23 in `class.ts`; the
+  enforcement review: 9), most of them outside `class.ts`, so `classPredicates` passes. The gate's
+  run confirms it: `eess-ts check arch.internal.rules.ts` exits 0 with no word on `classPredicates`,
+  no waiver and no exclusion matching the file, and one `;` line added at the top of `class.ts` makes
+  the same run red on `packages/ts/src/predicates/index.ts:13` (the enforcement review). This was
+  measured with `packages/ts`'s tsconfig; the dogfood rule runs the six-package workspace.
+
+**A second shape, the same mechanism.** `import * as ns from './m'; export { ns }` with nothing
+importing `ns` is also a false green (the enforcement review). A fix that searches the `export * as`
+name does not reach it.
+
+[Proposal 010](../proposals/010-ts-performance-at-scale.md) measured this same
+`export * as classPredicates` (lines 35 and 267) and concluded the reference search reports it used,
+for another reason; this record shows that answer depends on `class.ts`'s first token. Its bound-names
+mechanism (ask C) would hide the false red only when another file binds `ns` by name, and not touch
+the false green. [Bug 0299](./0299-a-failed-reference-lookup-counts-as-a-use.md) is the same rule's
+"a failed lookup counts as a use".
 
 [Bug 0168](./0168-no-unused-exports-misses-barrel-re-exports-and-inline-type-imports.md) is the
 same rule's blind spot for `export { … } from` and inline `type` specifiers. It is a different
@@ -149,6 +166,8 @@ the search itself, nor a false red where `h` is reached without being bound by n
 - [ ] The false-red fixture must not report `h`. It reports it today.
 - [ ] Both verdicts hold whatever `helpers.ts` begins with (exported const, local const, import,
       function).
+- [ ] Red first, the second shape: `import * as ns from './m'; export { ns }` with nothing importing
+      `ns` must report `ns`. It passes today.
 - [ ] `classPredicates` in `packages/ts/src/predicates/index.ts` is then reported by
       `check:arch`, and is deleted or waived with a reason in the same change.
 - [ ] `npm run validate` green.
@@ -167,4 +186,5 @@ eess's own source the only merged pairs are in the generated
 `GENERATED` in `arch.internal.rules.ts`), and the merged names eess-ts reports there
 (`ClassMember`, `Directive`, `Note` and others) appear outside `ast.ts` only inside the grammar's
 JSON string in `grammar.ts`, so they are not false findings. The shape that reproduces needs to be
-handed over before it can be recorded.
+handed over before it can be recorded: returned to the native-engine session, which handed it over,
+on 2026-11-29.

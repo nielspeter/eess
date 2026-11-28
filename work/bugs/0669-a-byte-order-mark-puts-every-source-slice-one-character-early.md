@@ -4,12 +4,10 @@
 
 - **State:** Draft — reproduced 2026-11-28 on main (8595143c, Node 24.22.0) through `corpusFromText`;
   no red test yet.
-- **Severity:** Low — both measured effects fail toward noise, not toward a pass: every link autofix
-  in the document disappears without a word, and an escaped `\[x]` becomes an unsuppressable
-  `md/malformed-box` finding. No false green was found. A byte order mark at the start of a Markdown
-  file is rare, but editors on Windows still write one, and the false red cannot be cleared by
-  `.excluding()` or `marks`.
-- **Origin:** found by the native-engine work in a separate clone, handed over 2026-11-28.
+- **Severity:** Medium — a runtime false red that nothing clears: an escaped `\[x]` after the mark is
+  read as a box and reported `md/malformed-box`, which `.excluding()` and `marks` cannot suppress; and
+  every link autofix in a document that starts with the mark disappears. No false green was found.
+- **Origin:** self-found · the native-engine work in a separate clone, handed over 2026-11-28.
 - **Reported:** 2026-11-28
 
 ## Symptom
@@ -18,7 +16,7 @@ The same document, with and without a leading U+FEFF. Line numbers do not move: 
 every link reports the same `line` both ways (no eess-md link or violation carries a column). What
 moves is everything eess-md reads by slicing the source at the parser's offsets. Measured with
 `corpusFromText({ 'docs/a.md': text, 'docs/moved/target.md': '# T\n' }, { roots: ['docs/a.md'] })`,
-where `text` is this document, with and without `﻿` in front:
+where `text` is this document, with and without `\uFEFF` in front:
 
 ```markdown
 [one](./target.md) on line 1
@@ -37,14 +35,14 @@ where `text` is this document, with and without `﻿` in front:
 - [ ] a real box
 ```
 
-| Measured                                                                            | Without BOM                      | With BOM                          |
-| ----------------------------------------------------------------------------------- | -------------------------------- | --------------------------------- |
-| `links().should().resolve()` findings, by line                                      | L1, L5, L5, L7, L11              | L1, L5, L5, L7, L11               |
-| …of them carrying a `fix` (moved link, reference definition)                        | 3 (spans over `"./target.md"`)   | 0                                 |
-| `MdLink.urlStart` / `urlEnd` of `[one](./target.md)` on line 1                      | 6 / 17                           | absent                            |
-| `MdLink.block.text` of that link                                                    | `"[one](./target.md) on line 1"` | `"﻿[one](./target.md) on line 1"` |
-| `collectTaskItems` on line 13, `- \[x] escaped, not a box`                          | not a box                        | `[x]`, state `malformed`          |
-| `taskItems(c).that().areOpen().should().notExist()`, on the Reproduction's document | 0 findings                       | 1: `L5 md/malformed-box`          |
+| Measured                                                                            | Without BOM                      | With BOM                               |
+| ----------------------------------------------------------------------------------- | -------------------------------- | -------------------------------------- |
+| `links().should().resolve()` findings, by line                                      | L1, L5, L5, L7, L11              | L1, L5, L5, L7, L11                    |
+| …of them carrying a `fix` (moved link, reference definition)                        | 3 (spans over `"./target.md"`)   | 0                                      |
+| `MdLink.urlStart` / `urlEnd` of `[one](./target.md)` on line 1                      | 6 / 17                           | absent                                 |
+| `MdLink.block.text` of that link                                                    | `"[one](./target.md) on line 1"` | `"\uFEFF[one](./target.md) on line 1"` |
+| `collectTaskItems` on line 13, `- \[x] escaped, not a box`                          | not a box                        | `[x]`, state `malformed`               |
+| `taskItems(c).that().areOpen().should().notExist()`, on the Reproduction's document | 0 findings                       | 1: `L5 md/malformed-box`               |
 
 ## Reproduction
 
@@ -54,7 +52,7 @@ from any directory, with `MD` the absolute path of `packages/md/dist/index.js`:
 ```js
 const { corpusFromText, links, taskItems } = await import(MD)
 const body = '# Plan\n\n[one](./target.md)\n\n- \\[x] escaped, not a box\n- [x] done box\n'
-for (const bom of ['', '﻿']) {
+for (const bom of ['', '\uFEFF']) {
   const c = corpusFromText({ 'a.md': bom + body, 'moved/target.md': '# T\n' }, { roots: ['a.md'] })
   const fixes = links(c)
     .should()
@@ -78,7 +76,7 @@ Without the mark: one fix (`./target.md` → `./moved/target.md`) and no task-it
 
 micromark steps over a leading U+FEFF without counting it, so every `position.offset` in the tree is
 measured from the character after it. Checked directly with `mdast-util-from-markdown` on
-`'﻿[a](b.md)\n'`: the link is at offsets 0–9, and slicing the text there gives `"﻿[a](b.md"`.
+`'\uFEFF[a](b.md)\n'`: the link is at offsets 0–9, and slicing the text there gives `"\uFEFF[a](b.md"`.
 eess-md keeps the mark in `doc.text` (`packages/md/src/corpus.ts:92` reads it; `parseMarkdown`,
 `packages/md/src/model/prose.ts:148`, parses it as is) and slices that text at the tree's offsets, so
 each slice starts one character early:

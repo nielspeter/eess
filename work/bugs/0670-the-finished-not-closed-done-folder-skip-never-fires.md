@@ -9,7 +9,7 @@
   The skip matters only for a record whose folder and State disagree, and there it gives a second,
   wrong finding and counts a closed record in `examined`, the number the lane's vacuity guard reads
   ([ADR-010](../../adr/010-a-pass-is-constructed-from-evidence.md)).
-- **Origin:** found by the native-engine work in a separate clone, handed over 2026-11-28.
+- **Origin:** self-found · the native-engine work in a separate clone, handed over 2026-11-28.
 - **Reported:** 2026-11-28
 
 ## Symptom
@@ -76,8 +76,8 @@ both directions of the ledger read one done-folder convention.
 - [ ] Red first: the fixture above (a `completed/` plan, `State: Draft`, every box ticked) under
       `doneFolders: ['/completed/']` returns `ledger/finished-not-closed` and `examined 1` today;
       it must return no `finished-not-closed` finding and `examined 0`.
-- [ ] On the live corpus the skip fires for the 270 done-folder records (72 + 190 + 8), and
-      `check:ledger`'s output is otherwise unchanged.
+- [ ] On the live corpus the skip fires once for every record in a done folder (270 at 8595143c),
+      and `check:ledger`'s output is otherwise unchanged.
 - [ ] `npm run validate` green.
 
 Deferred: none

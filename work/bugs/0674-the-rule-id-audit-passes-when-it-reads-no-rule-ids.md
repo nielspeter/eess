@@ -10,9 +10,14 @@
   plain defect with an obvious fix.
 - **Severity:** Medium — no false green today: the audit reads 38 ids from `scripts/check-corpus.mjs`.
   But it is a non-vacuity instrument that reports a pass built from nothing
-  ([ADR-010](../../adr/010-a-pass-is-constructed-from-evidence.md)), and it gets there without a
-  rewrite. Moving the gate's id literals into named constants, an ordinary refactor, takes it to 0.
-- **Origin:** found by the native-engine work in a separate clone, handed over 2026-11-28.
+  ([ADR-010](../../adr/010-a-pass-is-constructed-from-evidence.md)), and losing **some** ids is as
+  silent as losing all: moving one id into an import or a template string makes it read 37, its own
+  extractor check (which counts only the 15 `ruleId:` sites, not the 15 `.rule({ id: … })` ones) still
+  passes, and it prints `OK · all 37`. A zero floor would not catch that. Moving the literals into
+  constants in another module takes it to 0; a constants table in the same file is still read (38).
+  The wrapper gate below goes green only under `QA_ONLY`: in a full run every corpus row would red.
+  Measured by the enforcement and method reviews.
+- **Origin:** self-found · the native-engine work in a separate clone, handed over 2026-11-28.
 - **Reported:** 2026-11-28
 
 ## Symptom
@@ -101,9 +106,12 @@ Not designed. Candidates:
 - [ ] Red first: the audit's reading over a gate source with no `'corpus/…'` literal prints
       `rule-id coverage — OK · all 0 rule ids` and exits 0 today. It must fail and name the empty
       denominator.
-- [ ] The constants rewrite above (`IDS['x']`) fails the audit, rather than reading 0.
+- [ ] The constants rewrite above, with the constants in another module, fails the audit rather than
+      reading 0.
+- [ ] Red first, the partial loss: one id moved into an import makes the audit fail and name the id
+      it can no longer see, rather than print `OK · all 37`.
 - [ ] Over the real `scripts/check-corpus.mjs`, the merged run still reports
       `OK · all 38 rule ids` (or the count of the day).
 - [ ] `npm run validate` green.
 
-Deferred: none
+Deferred: where the emittable ids should come from, the design half, → [bug 0628](./0628-the-nonvacuity-rule-id-audit-reads-only-corpus-ids.md), designed with it.

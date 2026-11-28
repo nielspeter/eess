@@ -4,11 +4,15 @@
 
 - **State:** Draft — reproduced 2026-11-28 on main at 8595143c; no red test yet, and the fix is not
   designed.
-- **Severity:** Medium — a false red, and an honesty gap. A waiver that should apply does not, and
-  nothing says so: the "suppressed nothing" warning ([bug 0255](./fixed/0255-an-exclusion-comment-that-cannot-apply-is-inert.md)) reads the same masked text, so it
-  never sees the directive. Nothing passes that should fail: the mask can only remove directives,
-  never add one.
-- **Origin:** found by the native-engine work in a separate clone, handed over 2026-11-28.
+- **Severity:** High — a false green, measured by the enforcement review and reproduced from this
+  record's own setup. A nested `eess-exclude-start` whose inner `-end` sits in text the TSX parse
+  reads as JSX loses that `-end`, so the outer `-end` closes the inner region instead, and the inner
+  waiver covers code it was never written for: exit 0 on a real violation, with the one warning
+  naming the wrong rule. Text inside a string can also become a live waiver, through the two maskers
+  in turn. No live instance in this repository: its 71 tracked `.ts` files with a directive read the
+  same waivers either way. [ADR-012](../../adr/012-the-kernel-borrows-a-lexer-it-cannot-own.md)'s
+  2026-09-13 correction already says property 3, "a masker can only blank more", does not hold.
+- **Origin:** self-found · the native-engine work in a separate clone, handed over 2026-11-28.
 - **Reported:** 2026-11-28
 
 ## Symptom
@@ -103,6 +107,40 @@ node ../packages/ts/dist/cli/bin.js check waiver.rules.ts; echo exit $?
 Prints the output above and `exit 1`. Writing the arrow as `<T,>(x: T): T => x` (the TSX
 disambiguation) makes the waiver apply.
 
+## The false greens
+
+Measured by the enforcement review of [PR #350](https://github.com/nielspeter/eess/pull/350), with the
+rule and the `tsconfig.json` above.
+
+**A widened waiver, Prettier-clean.** `src/generic.ts`:
+
+```ts
+// eess-exclude-start fx/other: outer waiver, for a rule this run does not check
+// eess-exclude-start fx/no-log: inner waiver, meant to cover id alone
+export const id = <T>(x: T): T => x
+// eess-exclude-end
+export function run(): void {
+  console.log('generic')
+  // eess-exclude-end
+}
+```
+
+The CLI prints `[eess] eess-exclude-start without matching end for rule 'fx/other'`, then that 1
+finding was suppressed for `fx/no-log`, then `✓ eess-ts — 1 rule across 1 file · 0 failing`, and exits 0. With `<T,>` it reports the violation and exits 1. The `-end` on line 4 is JSX text and is blanked;
+the one on line 7 is inside `run`'s braces, which the TSX parse reads as a JSX expression, so it
+survives, and the kernel's block stack closes the innermost frame
+(`packages/core/src/exclusion-comments.ts:162`): `fx/no-log`'s region now runs to line 7. Reproduced
+again by the coordinator from this record's setup: exit 0, and exit 1 with `<T,>`.
+
+**A string read as a waiver, contrived.** After a generic arrow, `[id, "{", "// eess-exclude fx/no-log:
+…"]` on one line: the `{` in the string opens a JSX expression, the blanked JSX text takes the string's
+opening quote, and the kernel's default masker, run over that output, reads the `//` as a comment.
+The default alone finds no waiver there; with eess-ts's masker first it finds one. It needs a layout
+Prettier would split. (The method review tried seven shapes for an added waiver and found none; this
+one goes through both maskers.)
+
+The case below, one region whose `-end` is blanked, is the fail-closed half.
+
 ## Root cause
 
 `maskTsLiterals` (`packages/ts/src/core/ts-comment-mask.ts:69`), the masker eess-ts injects into the
@@ -130,6 +168,8 @@ depends on where the directive sits.
 silence for files the kernel cannot lex at all; this one is a file it can lex, lexed as the wrong
 language.
 
+Related: [bug 0291](./0291-the-markdown-masker-honours-a-directive-inside-code.md), the Markdown masker honouring a directive inside code, the same class for another file type.
+
 ## Fix
 
 Not designed. The obvious candidate is to parse with the file's own extension (`.ts` as TS, `.tsx`
@@ -145,6 +185,10 @@ be parsed as needs deciding.
       (the case the TSX parse exists for).
 - [ ] An `eess-exclude-start`/`-end` region around a generic arrow applies and prints no
       "without matching end" warning.
+- [ ] Red first, the false green: the nested fixture above exits 1 and reports `fx/no-log` on `run`;
+      it exits 0 today.
+- [ ] Red first, the string: the one-line fixture above suppresses nothing; it suppresses the finding
+      today.
 - [ ] `npm run validate` green.
 
 Deferred: none

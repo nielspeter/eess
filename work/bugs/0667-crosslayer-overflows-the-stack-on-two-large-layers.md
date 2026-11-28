@@ -8,7 +8,7 @@
   be evaluated" and exits 1. But every rule in that file enforces nothing until the layers shrink,
   and the message names neither `crossLayer` nor the layer sizes, so the author is not told what to
   change.
-- **Origin:** found by the native-engine work in a separate clone, handed over 2026-11-28.
+- **Origin:** self-found · the native-engine work in a separate clone, handed over 2026-11-28.
 - **Reported:** 2026-11-28
 
 ## Symptom
@@ -109,9 +109,14 @@ accepts every pair is rarely meant) is a separate question.
 ## Verification
 
 - [ ] Red first: a test that builds a `crossLayer` over two layers whose mapping accepts more than
-      200,000 pairs and expects `.mapping()` not to throw. It throws `RangeError` today.
+      150,000 pairs and expects `.mapping()` not to throw. It throws `RangeError` today.
 - [ ] The same rule's `check()` reports the pair count it examined ([ADR-010](../../adr/010-a-pass-is-constructed-from-evidence.md)'s `examined`), so the
       test proves the pairs were judged, not just built.
 - [ ] `npm run validate` green.
+
+The threshold, bisected by the method review: with the mapping `() => true` it builds at 124,843
+pairs and throws at 125,312, on Node 24.22.0. The other `push(...)` sites in `packages/*/src`, 52 at
+8595143c, are not judged here: the fix audits each one, and changes those that can take an unbounded
+array.
 
 Deferred: none
