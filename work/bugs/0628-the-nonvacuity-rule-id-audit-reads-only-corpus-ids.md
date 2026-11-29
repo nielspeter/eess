@@ -42,3 +42,13 @@ by a row, or listed with a reason it has none, as the vacuity matrix lists expor
 - [ ] `npm run validate` green.
 
 Deferred: none
+
+## The ledger half, 2026-11-29
+
+Handed over by the native-engine work in a separate clone, and measured on `main` at 8595143c: the
+audit does not read the ledger gate's ids either. There are 15 `'ledger/…'` ids across
+`scripts/check-ledger.mjs`, its `scripts/lib/` modules and `packages/md/src/rules/ledger.ts`. Of those,
+`scripts/check-nonvacuity.mjs` records 2 as asserted through `firedOn` or `firedNamingPayload`
+(`ledger/claimed-twice`, `ledger/unclaimed-document`). Eleven more are named in the harness's text
+without being recorded, and 2 are named nowhere in it: `ledger/finished-not-closed-examined-nothing`
+and `ledger/states-disagree`. The design this record asks for covers the ledger gate as well.
