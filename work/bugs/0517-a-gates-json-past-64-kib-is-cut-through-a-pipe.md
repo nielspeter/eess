@@ -3,7 +3,9 @@
 ## Status
 
 - **State:** Draft — recorded 2026-10-19 during [plan 0481](../plans/completed/0481-this-repository-dogfoods-notexist.md)'s build; measured on macOS 27.0.1 with
-  Node v24.14.0, no red test yet. Record only.
+  Node v24.14.0, no red test yet. Record only. The cut is not macOS-only, whatever the title says:
+  the dated notes below measure it on Linux too, for `check-corpus.mjs` (2026-11-28) and
+  `check-ledger.mjs` (2026-11-30). The title is kept as filed.
 - **Severity:** Medium — the exit code survives, so no gate goes green, but the machine-readable
   stream an agent or CI step parses is invalid JSON once it passes 64 KiB, and the findings past the
   cut are lost to that reader ([ADR-009](../../adr/009-agent-first-failure-surfaces.md): the failure surface an agent reads is the JSON).
@@ -69,9 +71,10 @@ instead, all 3,000,000. `scripts/check-corpus.mjs`'s command now sets `process.e
 gates this record lists are unchanged.
 
 **2026-11-30, handed over by the native-engine work in a separate clone:** `check-ledger.mjs`, the gate
-this record measured on macOS, cuts on Linux too. With a large report,
-`node scripts/check-ledger.mjs --format json | …` delivered 131,072 of 292,516 bytes, and the JSON does
-not parse; the `corpus/ledger/claimed-twice` row keeps its report small enough to pass under the cut.
+this record measured on macOS, cuts on Linux too. Measured by that session on the Linux host its clone
+shares with this checkout, with a large report made by emptying the bugs lane's terminal states in a
+copy of the ledger's lanes, so that every record is reported: `node scripts/check-ledger.mjs --format
+json | …` delivered 131,072 of 292,516 bytes, and the JSON does not parse; the `corpus/ledger/claimed-twice` row keeps its report small enough to pass under the cut.
 The remedy `scripts/check-corpus.mjs` took (`process.exitCode`, measured to deliver 3,000,000 bytes)
 is the candidate here too.
 
