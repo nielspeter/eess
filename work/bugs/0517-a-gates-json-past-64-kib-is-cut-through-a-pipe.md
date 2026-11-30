@@ -68,6 +68,13 @@ shell pipe and 146,176 through `spawnSync`, on stdout and stderr alike; with `pr
 instead, all 3,000,000. `scripts/check-corpus.mjs`'s command now sets `process.exitCode`. The other
 gates this record lists are unchanged.
 
+**2026-11-30, handed over by the native-engine work in a separate clone:** `check-ledger.mjs`, the gate
+this record measured on macOS, cuts on Linux too. With a large report,
+`node scripts/check-ledger.mjs --format json | …` delivered 131,072 of 292,516 bytes, and the JSON does
+not parse; the `corpus/ledger/claimed-twice` row keeps its report small enough to pass under the cut.
+The remedy `scripts/check-corpus.mjs` took (`process.exitCode`, measured to deliver 3,000,000 bytes)
+is the candidate here too.
+
 ## Verification
 
 - [ ] Red test written first: a gate's `--format json` output past 64 KiB, read through a pipe,
