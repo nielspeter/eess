@@ -46,7 +46,10 @@ scratch folder and removes it):
 # Bug 0676's reproduction. Run from the root of an eess checkout after `npm ci && npm run build`.
 # It works in a scratch folder under the checkout and removes it at the end.
 set -u
-S=__watch_repro__; rm -rf "$S" "$S-outside"; mkdir -p "$S/src" "$S-outside/d"; cd "$S"
+S=__watch_repro__; rm -rf "$S" "$S-outside"; mkdir -p "$S/src" "$S-outside/d"
+ROOT=$PWD
+trap 'kill "${W:-}" 2>/dev/null; cd "$ROOT" && rm -rf "$S" "$S-outside"' EXIT
+cd "$S"
 printf '{ "compilerOptions": { "strict": true, "module": "Node16", "moduleResolution": "Node16", "target": "ES2022", "noEmit": true }, "include": ["src"] }\n' > tsconfig.json
 printf "import { project, functions, call } from '@nielspeter/eess-ts'\nconst p = project('tsconfig.json')\nexport default [functions(p).should().notContain(call('console.log')).rule({ id: 'fx/no-log' })]\n" > rules.ts
 echo 'export const a = 1' > src/a.ts
@@ -110,7 +113,7 @@ Deferred: none
 
 The method lens reviewed the first form of this record. Its one claim of its own, that a run after a
 folder moved out still counted the folder's violation, was false: every run rebuilds the project from
-disk, and the reviewer measured `0 failing` with the setup the record described. It is removed; what
+disk, and the reviewer measured `0 failing` with the setup the record described, a tsconfig with `include: ["src"]`. (Without an `include` the moved folder is still in the project, and its violation is correctly reported at its new path.) It is removed; what
 holds is that no run happens. Its Reproduction showed nothing when run as written, since every change
 landed before the watch began; it is now a script that prints the table. "Until eess-ts restarts" was
 too strong: the next source change re-reads the rule file.
