@@ -6,7 +6,7 @@
   the floor; not frozen.
 - **Implements:** [proposal 030](../proposals/030-md-a-link-to-the-repositorys-own-hosted-file-is-resolved.md)
 - **Priority:** Medium — a link written as the repository's own hosted URL is never checked, and this
-  repository has six dead ones in published CHANGELOGs today (measured
+  repository has six dead ones in its package CHANGELOGs today (measured
   2026-12-02; recorded as a bug in PR #354).
 - **Effort:** Medium. One classifier in eess-md, a corpus option, three guards and the autofix; an eess-md
   minor.
@@ -36,9 +36,14 @@
 eess-md decides a link with a scheme is external before reading anything else, so
 `links().that().areInternal().should().resolve()` never looks at
 `https://github.com/<owner>/<repo>/blob/main/adr/0001-x.md`. Callers write the mapping by hand (this
-repository's `OWN_URL`, `scripts/check-corpus.mjs:1599`; eess's own example), and npm renders package
-READMEs and CHANGELOGs without resolving relative links, so the absolute form is the only one that works
-there and the one nothing checks.
+repository's `OWN_URL`, `scripts/check-corpus.mjs:1599`; eess's own example), and npm renders a package's
+README without resolving relative links, so the absolute form is the only one that works there.
+
+**One mechanism, not two.** The shipped READMEs' absolute links are already checked by
+`packages/ts/tests/docs/shipped-links.test.ts`, and the bug recorded in PR #354 widens that test to the
+CHANGELOGs. This plan does not add a second check of the same fact: it makes the corpus read hosted links
+where `check:corpus` and adopters' link rules already look, and it either replaces the shipped-links test's
+own URL handling with `ownUrls` or states why both stay. Decided when this plan is frozen.
 
 ## Phases
 

@@ -88,6 +88,12 @@ renders READMEs and CHANGELOGs without resolving relative links, so the absolute
 it is needed and nothing checks it. The changes are all to the Proposed API and criteria; none needs a
 new proposal.
 
+> **Corrected after the review, 2026-12-02:** the CHANGELOGs are not published to npm: no package lists
+> them in `files`, so only the READMEs ship. And the READMEs' absolute links are already checked, by
+> `packages/ts/tests/docs/shipped-links.test.ts`, which leaves the CHANGELOGs out on a premise that no
+> longer holds (that they carry no links). Found by PR #354's method review; the six dead links are
+> recorded there as a bug whose fix widens that test.
+
 **Corrections to this record.**
 
 - "Whether a link is external is decided once, on the link model (`packages/md/src/model/links.ts:43`)" is false: line 43
