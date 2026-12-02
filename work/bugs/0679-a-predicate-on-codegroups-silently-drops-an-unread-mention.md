@@ -1,0 +1,66 @@
+# Bug 0679: a predicate on `codeGroups` silently drops an unread mention
+
+## Status
+
+- **State:** Draft — reproduced 2026-12-02 on `main` at 001b6230 through the public eess-md entry; no red
+  test yet. Record only.
+- **Severity:** Medium — a false green, on an unreleased reading: `keepBackticks` and `codeGroups` are on
+  `main` ([plan 0647](../plans/completed/0647-md-a-mention-reading-that-keeps-backticks.md)) and not yet published. A rule that selects mentions by `codeGroups` passes over a
+  mention it could not read, with no "cannot judge" finding, where the same rule selecting the opposite
+  way reports it.
+- **Origin:** self-found · the architect and enforcement lenses of a proposal review in PR #353 (2026-12-02); reproduced before filing.
+- **Reported:** 2026-12-02
+
+## Symptom
+
+A mention eess-md cannot read (here, in a reference-style link's text) is shown to predicates through
+`asSeen` (`packages/md/src/builders/mentions.ts:222`), where `inCode`, `link` and `span` are getters that
+throw, so a predicate reading them is undecided and the rule reports the mention as unread. `codeGroups`
+(`packages/md/src/model/mentions.ts:36`) is optional and `asSeen` does not define it, so it reads
+`undefined`: a predicate that requires a group in code decides the mention out, and the rule examines
+nothing and passes.
+
+## Reproduction
+
+From the root of an eess checkout after `npm ci && npm run build`, save as `repro.mjs` and run
+`node repro.mjs`:
+
+```js
+import { corpusFromText, mentions } from './packages/md/dist/index.js'
+const c = corpusFromText({
+  'docs/a.md': 'Ref [`ADR-0016`][r] link.\n\n[r]: x.md\n',
+  'x.md': '# x\n',
+})
+const rule = (description, test) =>
+  mentions(c, { pattern: /(?<n>ADR-\d{4})/g, keepBackticks: true })
+    .that()
+    .satisfy({ description, test })
+    .should()
+    .notExist()
+    .rule({ id: 'p' })
+    .violations()
+console.log(rule('n not in code', (m) => !(m.codeGroups ?? []).includes('n')).map((v) => v.message))
+console.log(rule('n in code', (m) => (m.codeGroups ?? []).includes('n')).map((v) => v.message))
+```
+
+The first rule reports `"ADR-0016" sits in a reference-style link's text, which this rule does not read,
+so this rule cannot judge it`; the second prints `[]`.
+
+## Root cause
+
+`asSeen` lists the facts a predicate cannot know about an unread mention by name, and `codeGroups` was
+added to `MdMention` after it without a getter there. Because the field is optional, the compiler does not
+require one.
+
+## Fix
+
+Not designed. A getter that throws, as for `inCode`, makes the predicate undecided; making the field
+required would make the compiler hold every such view to it.
+
+## Verification
+
+- [ ] Red first, through `mentions()` from the public entry: a predicate selecting on `codeGroups` reports
+      an unread mention as unread, in both directions.
+- [ ] `npm run validate` green.
+
+Deferred: none
