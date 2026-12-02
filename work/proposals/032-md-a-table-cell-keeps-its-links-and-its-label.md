@@ -53,6 +53,8 @@ One per-cell model, built once, serving both:
   included. Form and region stay separate axes: `region: 'header'` already says where, so `'table'`
   says only how the label is written.
 
+> **Corrected in review, 2026-12-02:** `MdRow` is declared in `packages/md/src/model/rows.ts:12`, not the builder.
+
 ## Alternatives considered
 
 - **B as a `rows()` recipe.** Works only by bending the column patterns around the first label sitting

@@ -46,6 +46,8 @@ A link whose URL starts with a listed prefix, at a path boundary, is internal: t
 prefix is its ref, the rest its repository path. `MdLink` gains `ref?: string`. The documented rule
 then judges it like any internal link. The prefix is plain text, with no knowledge of any host.
 
+> **Corrected in review, 2026-12-02:** a plain-text prefix compared exactly misses `NielsPeter/eess` against a lowercase prefix, and declares no ref; the review requires the whole prefix compared case-insensitively and refs declared per prefix (see the Review and [plan 0682](../plans/0682-md-a-link-to-the-repositorys-own-hosted-file-is-resolved.md)).
+
 ## Alternatives considered
 
 - **An option on `resolveLink` only.** Fails open, as measured: the documented rule never reaches it.

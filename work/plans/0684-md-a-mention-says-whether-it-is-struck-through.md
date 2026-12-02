@@ -10,7 +10,7 @@
 - **Priority:** Low — no false green by eess-md's own reading; a struck reference is matched as written.
   This repository's boards strike about 200 record links (202 links in 205 struck spans in `BUGS.md` and
   `ROADMAP.md`, counted 2026-12-02 by PR #353's method review), so a consumer exists here.
-- **Effort:** Small, once the shape is decided. An eess-md **Breaking** minor, released with [bug 0571](../bugs/0571-a-mention-cannot-be-selected-by-how-it-is-written.md)'s
+- **Effort:** Small. An eess-md **Breaking** minor, released with [bug 0571](../bugs/0571-a-mention-cannot-be-selected-by-how-it-is-written.md)'s
   facts so adopters migrate once.
 - **Created:** 2026-12-02
 - **Accepted:** by the coordinator on the maintainer's delegation, 2026-12-02 ("you decide"), on a
@@ -29,6 +29,9 @@
     produce. The docs name markdown-it's narrower reading as a difference.
   - `<del>`, `<s>` and `<strike>` make no `delete` node; a mention inside one is undecided rather than read
     as not struck (the review offered reading them as `<a>` is read, or undecided).
+  - Separate members, not one record of marks: `inCode` is published and stays, so a record of marks beside
+    it would be a second word for one fact (the product lens's point; proposal 029's review had suggested
+    one record).
 
 ## Problem
 

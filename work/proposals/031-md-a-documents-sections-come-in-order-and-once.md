@@ -45,6 +45,8 @@ sections(c)
 sections(c).that().areAtDepth(2).should().beInOrder(['Context', 'Decision', 'Consequences'])
 ```
 
+> **Corrected in review, 2026-12-02:** `per` does not fit the kernel: every published `beUniqueBy` is `(key, what)`, and the grouping is carried in the key (see the Review and [plan 0683](../plans/0683-md-a-documents-sections-come-in-order-and-once.md)).
+
 A missing section stays `haveSection`'s finding; neither primitive asserts presence.
 
 ## Alternatives considered
