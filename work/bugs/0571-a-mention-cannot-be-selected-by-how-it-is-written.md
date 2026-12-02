@@ -55,3 +55,11 @@ escape, read from the source by offset), so a rule leaves such matches out with
 - [ ] `npm run validate` green.
 
 Deferred: none
+
+## Note, 2026-12-02
+
+[Proposal 033](../proposals/033-md-a-mention-says-whether-it-is-struck-through.md) asks for a third fact
+of the same kind, whether a mention sits in struck-through text, and is sequenced after this fix.
+[Proposal 029](../proposals/029-md-six-blocks-an-adopters-record-checks-wrote-by-hand.md)'s review
+recommended one record of the inline marks a match touches rather than separate booleans. Not added to
+this bug's scope; recorded so the fix's design can leave room for it.

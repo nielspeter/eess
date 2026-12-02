@@ -273,3 +273,24 @@ claim is true; no adopter named.
 | **F** — claimed once        | **Rejected** | Not as asked: `correspondence()` already expresses it. Its two real gaps are defects to record as bugs: the ambiguous finding names no claimer, and a selection that claims nothing, shadowed by another, is silent (measured: the recipe stays green with `guides/how-too/**`).             |
 
 The open questions above stay the maintainer's; none is settled here.
+
+> **Corrected after the review, 2026-12-02:** the F row's second gap is not a defect. A selection whose
+> glob names nothing on disk stays green on an absence rule by design: [bug 0355](../bugs/fixed/0355-a-cardinality-rule-cannot-tell-none-exist-from-my-selector-broke.md)'s ruling
+> ("A holding ratchet and a broken selector are _identical_ from the glob and the path") is cited in
+> the code that decides it (`packages/md/src/model/selector-fault.ts`). Measured on `main`: the same
+> mistyped folder alone, inside `or()` and inside `and()` all pass with nothing reported. The
+> enforcement lens's advice to file it as a bug collides with that ruling; it is not filed. The first
+> gap is [bug 0677](../bugs/0677-an-ambiguous-correspondence-finding-names-none-of-the-matches.md).
+
+## Split, 2026-12-02
+
+Per this ruling, each ask now has its own home, and each new proposal is reviewed on its own:
+
+| Ask | Successor                                                                                                                                                              |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A   | [proposal 031](./031-md-a-documents-sections-come-in-order-and-once.md), reshaped to two `sections()` primitives                                                       |
+| B   | [proposal 032](./032-md-a-table-cell-keeps-its-links-and-its-label.md), with C: one per-cell model                                                                     |
+| C   | [proposal 032](./032-md-a-table-cell-keeps-its-links-and-its-label.md)                                                                                                 |
+| D   | [proposal 030](./030-md-a-link-to-the-repositorys-own-hosted-file-is-resolved.md)                                                                                      |
+| E   | [proposal 033](./033-md-a-mention-says-whether-it-is-struck-through.md), sequenced after [bug 0571](../bugs/0571-a-mention-cannot-be-selected-by-how-it-is-written.md) |
+| F   | none as asked; its one defect is [bug 0677](../bugs/0677-an-ambiguous-correspondence-finding-names-none-of-the-matches.md)                                             |
