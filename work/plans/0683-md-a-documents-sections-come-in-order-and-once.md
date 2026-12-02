@@ -72,7 +72,7 @@ Non-vacuity: one row per mechanism (the comparison, the dead name, judged-none, 
 ## Out of scope
 
 Presence (`haveSection`); a closed set (an absence rule already says it); how a heading written with
-markup is named (a separate bug, filed in PR #354).
+markup is named ([bug 0681](../bugs/0681-a-heading-written-with-markup-is-named-with-its-markup.md)).
 
 ## Progress
 

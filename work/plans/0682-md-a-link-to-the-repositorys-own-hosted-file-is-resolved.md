@@ -7,8 +7,7 @@
 - **Implements:** [proposal 030](../proposals/030-md-a-link-to-the-repositorys-own-hosted-file-is-resolved.md)
 - **Priority:** Medium — a link written as the repository's own hosted URL is never checked: inside
   `check:corpus`'s roots this repository holds 37 (`docs/` 33, `work/` 4, measured 2026-12-02). The six dead
-  links in the package CHANGELOGs are outside them, and belong to the shipped-links test (recorded as a
-  bug in PR #354).
+  links in the package CHANGELOGs are outside them, and belong to the shipped-links test ([bug 0678](../bugs/0678-six-published-changelog-links-point-at-bug-0190s-old-path.md)).
 - **Effort:** Medium. One classifier in eess-md, a corpus option, three guards and the autofix; an eess-md
   minor.
 - **Created:** 2026-12-02
@@ -44,7 +43,7 @@ repository's `OWN_URL`, `scripts/check-corpus.mjs:1599`; eess's own example), an
 README without resolving relative links, so the absolute form is the only one that works there.
 
 **One mechanism, not two.** The shipped READMEs' absolute links are already checked by
-`packages/ts/tests/docs/shipped-links.test.ts`, and the bug recorded in PR #354 widens that test to the
+`packages/ts/tests/docs/shipped-links.test.ts`, and [bug 0678](../bugs/0678-six-published-changelog-links-point-at-bug-0190s-old-path.md) widens that test to the
 CHANGELOGs. This plan does not add a second check of the same fact: it makes the corpus read hosted links
 where `check:corpus` and adopters' link rules already look, and it either replaces the shipped-links test's
 own URL handling with `ownUrls` or states why both stay. Decided when this plan is frozen.

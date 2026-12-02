@@ -98,7 +98,7 @@ new proposal.
 > them in `files`, so only the READMEs ship. And the READMEs' absolute links are already checked, by
 > `packages/ts/tests/docs/shipped-links.test.ts`, which leaves the CHANGELOGs out on a premise that no
 > longer holds (that they carry no links). Found by PR #354's method review; the six dead links are
-> recorded there as a bug whose fix widens that test.
+> [bug 0678](../bugs/0678-six-published-changelog-links-point-at-bug-0190s-old-path.md), whose fix widens that test.
 
 **Corrections to this record.**
 

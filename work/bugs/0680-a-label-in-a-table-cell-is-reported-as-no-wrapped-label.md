@@ -6,7 +6,7 @@
   test yet. Record only.
 - **Severity:** Low — fails closed: the field is absent, as eess-md reads fields. But the message is false
   about the document: it does carry a wrapped label, so the author is sent to add a second one.
-- **Origin:** self-found · the enforcement lens of a proposal review in PR #353 (2026-12-02); reproduced before filing.
+- **Origin:** self-found · the enforcement lens of [proposal 032](../proposals/032-md-a-table-cell-keeps-its-links-and-its-label.md)'s review (PR #353) (2026-12-02); reproduced before filing.
 - **Reported:** 2026-12-02
 
 ## Symptom
