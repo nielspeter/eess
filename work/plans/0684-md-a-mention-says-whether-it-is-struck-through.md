@@ -30,7 +30,7 @@
   - `<del>`, `<s>` and `<strike>` make no `delete` node; a mention inside one is undecided rather than read
     as not struck (the review offered reading them as `<a>` is read, or undecided).
   - Separate members, not one record of marks: `inCode` is published and stays, so a record of marks beside
-    it would be a second word for one fact (the product lens's point; proposal 029's review had suggested
+    it would be a second word for one fact (the product lens's point; [proposal 029](../proposals/029-md-six-blocks-an-adopters-record-checks-wrote-by-hand.md)'s review had suggested
     one record).
 
 ## Problem

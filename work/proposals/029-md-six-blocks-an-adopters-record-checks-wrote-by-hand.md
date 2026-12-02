@@ -222,7 +222,7 @@ join. Its two real gaps are defects in existing code, not a new condition.
    hosted URL stays `external`, and `links().that().areInternal().should().resolve()` passes,
    measured: 2 links examined, 0 findings. It must be a failing finding no filter suppresses.
 
-> **Corrected in review, 2026-12-02:** 2 examined is `links(c).should().resolve()`; with `.areInternal()` it is 1 examined, 0 findings (proposal 030's review).
+> **Corrected in review, 2026-12-02:** 2 examined is `links(c).should().resolve()`; with `.areInternal()` it is 1 examined, 0 findings ([proposal 030](./030-md-a-link-to-the-repositorys-own-hosted-file-is-resolved.md)'s review).
 
 **Important.**
 
