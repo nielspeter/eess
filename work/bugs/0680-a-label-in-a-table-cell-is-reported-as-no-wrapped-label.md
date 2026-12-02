@@ -1,4 +1,4 @@
-# Bug 0680: a label in a table cell is reported as "no wrapped label"
+# Bug 0680: a label in a table cell, a blockquote or a heading is reported as "no wrapped label"
 
 ## Status
 
@@ -11,9 +11,18 @@
 
 ## Symptom
 
-`resolveFieldValue(doc, { label: 'Status' })` on a document whose only `Status` is
-`| **Status:** | Proposed |` returns `absent` with `no Status field (read as bold, plain, bold-line,
-heading); it carries no wrapped label`.
+When a field is absent, the message lists the wrapped labels the document does carry, so the author can
+see a near miss. A label inside a table cell, a blockquote or a heading is never listed, and the message
+says the document "carries no wrapped label". Measured with a misspelled `Stauts`, and with an `Owner`
+label beside an absent `Status`:
+
+| The document holds       | The message ends              |
+| ------------------------ | ----------------------------- |
+| `- **Owner:** me`        | `its labels: Owner`           |
+| `> **Owner:** me`        | `it carries no wrapped label` |
+| `## **Owner:** me`       | `it carries no wrapped label` |
+| `\| **Owner:** \| me \|` | `it carries no wrapped label` |
+| `> **Stauts:** Draft`    | `it carries no wrapped label` |
 
 ## Reproduction
 
@@ -32,20 +41,20 @@ console.log(
 ## Root cause
 
 The hint (`packages/md/src/model/field-verdict.ts:339-344`) lists the labels `labelsOf` finds
-(`:190-197`), which reads each prose line through `wrappedLabelOf`
-(`packages/md/src/model/label.ts:95`). Its pattern is anchored at the line's start, past an optional
-blockquote, list or heading marker, so a line opening with a table's `|` never yields a label, and the
-hint falls through to "carries no wrapped label".
+(`:190-197`), which reads each prose line through `wrappedLabelOf` (`packages/md/src/model/label.ts:95`).
+Its pattern opens with `PREFIX` (`packages/md/src/model/label.ts:29`), which accepts an indent and a list
+marker only, so a line opening with `>`, `#` or a table's `|` never yields a label, and the hint falls
+through to "carries no wrapped label".
 
 ## Fix
 
-Not designed. The message can say that a label sits in a table cell, which no field form reads, rather
-than that there is none. Reading such a label as a field is a feature, not this bug.
+Not designed. The hint can list a label wherever it sits (a table cell, a blockquote, a heading), or say where the
+labels it cannot read are, rather than that there are none. Reading such a label as a field is a feature, not this bug.
 
 ## Verification
 
-- [ ] Red first, through `resolveFieldValue` from the public entry: the message names the label in the
-      table cell.
+- [ ] Red first, through `resolveFieldValue` from the public entry: the message names the label in a
+      table cell, a blockquote and a heading.
 - [ ] A document with no label at all still reads "carries no wrapped label".
 - [ ] `npm run validate` green.
 

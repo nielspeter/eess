@@ -4,10 +4,10 @@
 
 - **State:** Draft — reproduced 2026-12-02 on `main` at 001b6230 through the public eess-md entry; no red
   test yet. Record only.
-- **Severity:** Medium — a false green, on an unreleased reading: `keepBackticks` and `codeGroups` are on
-  `main` ([plan 0647](../plans/completed/0647-md-a-mention-reading-that-keeps-backticks.md)) and not yet published. A rule that selects mentions by `codeGroups` passes over a
-  mention it could not read, with no "cannot judge" finding, where the same rule selecting the opposite
-  way reports it.
+- **Severity:** High — a false green: a rule that selects mentions by `codeGroups` passes over a mention
+  it could not read, with no "cannot judge" finding, where the same rule selecting the opposite way
+  reports it. The reading (`keepBackticks`, `codeGroups`, [plan 0647](../plans/completed/0647-md-a-mention-reading-that-keeps-backticks.md)) is on `main` with a pending
+  changeset, so the next release ships it.
 - **Origin:** self-found · the architect and enforcement lenses of a proposal review in PR #353 (2026-12-02); reproduced before filing.
 - **Reported:** 2026-12-02
 
@@ -15,8 +15,9 @@
 
 A mention eess-md cannot read (here, in a reference-style link's text) is shown to predicates through
 `asSeen` (`packages/md/src/builders/mentions.ts:222`), where `inCode`, `link` and `span` are getters that
-throw, so a predicate reading them is undecided and the rule reports the mention as unread. `codeGroups`
-(`packages/md/src/model/mentions.ts:36`) is optional and `asSeen` does not define it, so it reads
+throw, so a predicate reading them is undecided and the rule reports the mention as unread. `codeGroups`,
+declared on `MdMentionMatch` (`packages/md/src/model/mentions.ts:36`) and inherited by the `MdMention`
+predicates see, is optional and `asSeen` does not define it, so it reads
 `undefined`: a predicate that requires a group in code decides the mention out, and the rule examines
 nothing and passes.
 

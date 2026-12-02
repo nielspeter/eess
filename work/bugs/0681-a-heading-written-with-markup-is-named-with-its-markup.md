@@ -4,9 +4,10 @@
 
 - **State:** Draft — reproduced 2026-12-02 on `main` at 001b6230 through the public eess-md entry; no red
   test yet. Record only.
-- **Severity:** Medium — two directions. A presence rule reds on a section the reader sees
-  (`missing section "Context"`); an absence or uniqueness rule over the name passes over it, a false green.
-  No document in this repository is measured to be affected.
+- **Severity:** High — a false green: `sections(c).that().areNamed('Context').should().notExist()` over
+  `` ## `Context` `` returns no finding, with 0 examined (measured by PR #354's method review). The other
+  direction is a false red: a presence rule reports `missing section "Context"` for a section the reader
+  sees. A scan of this repository's headings for these three forms was not run.
 - **Origin:** self-found · the enforcement lens of a proposal review in PR #353 (2026-12-02); reproduced before filing.
 - **Reported:** 2026-12-02
 
@@ -53,13 +54,18 @@ console.log(
 ## Root cause
 
 A section's name is its heading's text (`headingName`, `packages/md/src/model/document.ts:93`, used by
-`buildDocument` and the section index), which keeps a raw HTML node's markup and, measured, a code span's
-backticks. The rendered heading text drops both.
+`buildDocument` and the section index). The text keeps a code span's backticks on purpose, so that a
+backtick-delimited citation stays one (`packages/md/src/model/document.ts:76-78`), and keeps a raw HTML
+node's markup, which [spike 0574](../spikes/0574-what-checking-a-link-fragment-needs.md) recorded. Link fragments already read heading text a
+second way, with inline HTML left out ([bug 0136](./fixed/0136-link-fragments-are-never-checked.md), pinned by
+`packages/md/tests/link-fragments.test.ts:173`), so the repository holds two readings of one heading.
 
 ## Fix
 
 Not designed. Which inline markup a section name keeps is shared by `haveSection`, `areNamed`,
-`areInSection` and the section-name scan, so the reading is decided once for all of them.
+`areInSection` and the section-name scan, and the link-fragment reader has already decided it
+differently, so the reading is decided once for all of them, including that one, against the backtick
+choice's reason.
 
 ## Verification
 
