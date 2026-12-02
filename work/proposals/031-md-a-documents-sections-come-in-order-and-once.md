@@ -80,3 +80,68 @@ A missing section stays `haveSection`'s finding; neither primitive asserts prese
 
 In: order and uniqueness among a document's sections. Out: presence (`haveSection`), a closed set (an
 absence rule already says it), and any shipped template.
+
+## Review — 2026-12-02
+
+**Ruling: Ship with changes**
+
+Reviewed by the architect, product and enforcement lenses; all three recommend this ruling. The shape
+holds: two primitives on `sections()`, uniqueness wired on the kernel's existing condition, order in
+eess-md, and neither fixes a document's shape ([ADR-022](../../adr/022-eess-mds-root-fixes-no-documents-shape.md): both read only the names the caller passes).
+Worth building: an order check written by hand today as a `satisfy()` condition stays green when every
+name is misspelled (measured), which is the reason to ship it rather than a recipe.
+
+**Corrections to this record.**
+
+- "each composing with `not`/`and`/`or` and `.select()`" is false: both are conditions, and the kernel's
+  combinators take predicates (`packages/core/src/combinators.ts:27-29`); measured, `not()` around one
+  throws.
+- The order rule is stated two ways: "comes after one it must follow" (Proposed API) and "comes before one
+  it must follow" (Acceptance criteria). They blame different headings for one fault.
+- `beUniqueBy(…, { per: 'document' })` does not fit the kernel: there is no `beUniqueBy` in the kernel,
+  only `uniqueByCondition(opts)`, and every published method is `beUniqueBy(key, what)`; the proposal also
+  gives three different defaults (example, criterion, open question 2).
+- "17 repeated depth-3 headings" reproduces (now over 720 documents), but every one is under a different
+  parent section; and depth 2 is not clean outside the measured folders (package CHANGELOGs repeat
+  `### Minor Changes`; a shipped example's clean fixture repeats `## Relations`).
+
+**Critical.**
+
+1. **A rule that compares nothing still passes.** Criterion 1 calls a name dead only when no section in
+   the corpus carries it. Measured on a stand-in built to the letter: names that exist at depth 3 with the
+   rule selecting depth 2, on an out-of-order document, are green with 0 pairs compared; so is a corpus
+   where no document holds two listed names. A name is dead when no _selected_ section carries it, and a
+   rule that compared no pair is its own unsuppressable finding (the family's "selected N, judged none":
+   `agree-with-path.ts:194-218`).
+
+**Important.**
+
+- **Compare siblings, not documents,** for both primitives (same document, same `sectionPath`). Measured:
+  repeats within a document at depth 3 are 24 and among siblings 0; a document of phases each holding
+  `Files changed` then `Tests` would red every phase after the first under document-wide order.
+- **Drop `per`:** wire `beUniqueBy(key, what)` exactly as `docs()` does and carry the grouping in the key,
+  joined with `\0` (a path and a heading can both hold `#`).
+- **Reuse, don't copy:** register the names through `declaresSections` for the near-miss finding, and
+  lift the post-run agreement route from `DocsRuleBuilder` to `CorpusRuleBuilder` rather than duplicating
+  it.
+- **The order finding** reports the sections outside one longest in-order run; it states that unlisted
+  headings are ignored, that a list of fewer than two or with a repeat is refused, whether entries may be
+  `RegExp`, and that a repeated heading is a duplicate finding only, not also an order one.
+- **Unsuppressable:** a dead name and "judged none" are findings about the rule, so they bypass filters;
+  the reused near-miss findings do not today (measured: a `.warn()` rule with dead names exits 0).
+- **Non-vacuity:** one row per mechanism (dead name, near miss, judged none, the order comparison, the
+  `sectionPath` in the key), each sabotage turning a violating fixture green rather than "red on the
+  fixtures".
+- **Heading markup:** `## <a id></a>Context` and `` ## `Context` `` are read with their markup and are not
+  near misses, so a repeat passes; shared with `areNamed` and `haveSection`, it belongs in its own bug.
+
+**Dogfooding.** `Decision` < `Consequences` < `Enforcement` holds in all 24 ADRs, with pairs compared in
+each, so this repository could gate it; measure the added time first, since `check:corpus` runs about
+140 times in nonvacuity.
+
+**Minor.** Name the example to extend (`examples/md/a-decision-holds-what-it-should.test.ts`) and the docs
+owed; a release line; the uniqueness message names the heading; record the Evidence probes. Open question
+1 has an answer the lenses agree on: decide block 15 here, since 017's row already points to this one.
+
+**Praise.** The two-primitive reshape; presence left to `haveSection`; the dead-name criterion named the
+right failure even where its scope was wrong.

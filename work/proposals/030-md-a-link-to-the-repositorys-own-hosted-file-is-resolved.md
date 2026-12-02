@@ -75,3 +75,63 @@ then judges it like any internal link. The prefix is plain text, with no knowled
 
 In: links whose URL names a file in this repository under a declared prefix. Out: checking the file
 at another ref (that needs the hosting service); links to other repositories.
+
+## Review — 2026-12-02
+
+**Ruling: Ship with changes**
+
+Reviewed by the architect, product and enforcement lenses; all three recommend this ruling. Placement
+holds: eess-md, not the kernel, and the need is real and generic. The lenses measured 134 links to this
+repository's own hosted URL across its Markdown, 14 written with a different owner case, and 6 that are
+dead today, all in published package CHANGELOGs, outside `check:corpus`'s roots. Worth building: npm
+renders READMEs and CHANGELOGs without resolving relative links, so the absolute form is the one place
+it is needed and nothing checks it. The changes are all to the Proposed API and criteria; none needs a
+new proposal.
+
+**Corrections to this record.**
+
+- "Whether a link is external is decided once, on the link model (`packages/md/src/model/links.ts:43`)" is false: line 43
+  only declares the field, and `EXTERNAL_RE` is applied at six or seven sites (the link walk, mentions,
+  prose, `beLinked`), some cached per parsed tree shared across corpora.
+- "2 links examined, 0 findings" was measured with `links(c).should().resolve()`; with `.areInternal()`
+  it is 1 examined, 0 findings.
+
+**Critical.**
+
+1. **The working tree's ref cannot be known.** eess-md reads no git state, and CI checks out a detached
+   merge commit; `hostedAt: string[]` declares no ref. Either every hosted link becomes "cannot judge"
+   or every ref is treated as the working tree, which is the fail-open the criteria forbid. Each prefix
+   must declare its refs (`{ prefix, refs: ['main'] }`), which also settles a ref containing `/`.
+2. **A link broken on GitHub would pass.** Judged "like any internal link", a hosted link gets the
+   resolver's fallbacks: measured, `tryExtensions` and the `rootDir` fallback resolve paths that are 404s
+   on GitHub, and this repository's own `SITE_OPTS` sets both over `docs/`. A hosted link must resolve
+   exactly as written, its fragment by GitHub's anchor rule.
+3. **The case rule reopens the fail-open.** Comparing the path exactly misses `NielsPeter/eess` against a
+   lowercase prefix (14 of 134 here), and the dead-prefix guard stays quiet because other links match.
+   Compare the whole prefix case-insensitively, and report near misses (`http`, `www.`, `/tree/`).
+
+**Important.**
+
+- **One classifier, applied after the walk,** in `linksOf`, `mentions()` and `resolveLink`, with the
+  prefixes on the corpus. Applying it inside the cached walk makes a verdict depend on which corpus was
+  built first, and applying it to `links()` alone leaves the mention join (both cited callers) unserved
+  and reopens [bug 0565](../bugs/fixed/0565-the-front-matter-guard-keeps-its-own-external-url-test.md)'s links/mentions disagreement. The parse-deciding sites stay syntactic, stated.
+- **The dead-prefix guard needs a home:** refused at load with `ArchConfigError`, as a dead corpus root is
+  ([bugs 0465](../bugs/fixed/0465-a-corpus-root-that-matches-no-file-is-dropped-silently.md) and 0499), not a per-rule finding lost through `.select()`; and a stated answer for a corpus
+  with no hosted links yet.
+- **The autofix must not rewrite a hosted link into a relative one** (`movedLinkFix`,
+  `resolve-link.ts:505`, measured): keep prefix and ref, change only the path, or offer no fix.
+- **Published meanings move:** `MdLink.external`, `areInternal()` and `areExternal()` change for hosted
+  links; say so. A new `LinkTarget` kind would be **Breaking** (it widens a published union).
+- **Open question 1 needs no ADR amendment:** a link condition already reports a target it cannot judge
+  (`md/fragment-not-judged`, [bug 0575](../bugs/fixed/0575-a-fragment-the-link-check-cannot-judge-passes.md); unread links as `md/unread-link`). What stays open is a product
+  choice: under a declared prefix, a commit permalink would be an unsuppressable finding.
+- **Non-vacuity:** each row asserts its own finding at the link's line beside an ordinary internal link,
+  since the generic floors red a removed feature anyway; four guards, four sabotage rows.
+
+**Minor.** State the tier as a Tier-1 stand-in for a Tier-3 fact, with its divergences; `/tree/` reads
+through the `directory` kind; name `hostedAt` for what it does and say `package.json` is not read
+([ADR-022](../../adr/022-eess-mds-root-fixes-no-documents-shape.md)); record the Evidence probes.
+
+**Praise.** The right layer (where `external` is set, not the resolver); a dead prefix fails rather than
+warns; one primitive; generic examples; no adopter named.

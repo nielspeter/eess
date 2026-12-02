@@ -79,3 +79,71 @@ One per-cell model, built once, serving both:
 
 In: a cell's links and position, and a label written in a two-column table. Out: tables of more than
 two columns as fields; changing `MdRow`'s published shape.
+
+## Review — 2026-12-02
+
+**Ruling: Split and sequence**
+
+Reviewed by the architect, product and enforcement lenses. Two recommend this ruling; enforcement
+recommends Ship with changes, on the condition that if B's decision is not taken now, C ships alone and B
+stays held, which is this ruling. Every Evidence claim reproduced. C is generic, additive and close to
+ready; B is one corpus's convention with a Breaking question and a reading that misreads this
+repository's own tables.
+
+**Corrections to this record.**
+
+- "One per-cell model, built once, serving both" does not hold: B's data survives flattening (its header
+  row is `["Status","Proposed"]`); what B needs is each cell's source span. B and C share a table walk, not
+  a model.
+- The stated cause of today's message is wrong: `| **Status:** | Proposed |`, with the colon, still reads
+  "carries no wrapped label". The leading `|` defeats the line anchor (`field-unread.ts:22`) and
+  `labelsOf` (`field-verdict.ts:190-197`).
+- "A label off by case or spacing is the family's near miss" contradicts the field model: labels compare
+  ignoring case and runs of whitespace today (`fields.ts:86`; measured, `**STATUS:**` reads as `Status`).
+- The `MdRow.cells` pointer names the wrong file.
+
+**Critical.**
+
+1. **The shared defect is [bug 0292](../bugs/0292-a-table-nested-in-a-list-never-reaches-the-model.md), uncited.** `doc.tables` holds top-level tables only, while `links()`
+   walks every depth: measured, tables inside a blockquote or list item (21 here) and raw HTML `<table>`s
+   are absent from `doc.tables`, their links still examined. A column rule built on `doc.tables` silently
+   skips a broken link in a nested column, green while any top-level table has that header. C is built on
+   one table walk at every depth, after [bug 0292](../bugs/0292-a-table-nested-in-a-list-never-reaches-the-model.md)'s fix or as its first phase.
+2. **The promised sabotage cannot tell working from broken.** With the cell reading dropped, C's rule
+   selects nothing and reds through the generic zero-examined floor; B's fixture becomes `absent` and reds
+   too. Each row asserts its own rule id, message and line, with sabotages the floors cannot absorb (a
+   column shifted by one; label and value swapped), one per failure path.
+
+**Important.**
+
+- **B's header-row reading misreads legend tables:** it would read `| State | Meaning |` on the bug
+  board, the roadmap and the proposals board as fields (measured; every label-like two-column table here
+  is a vocabulary table), and a document holding only a legend would pass `haveField` for `State`. B needs
+  a defined reading (a bold label cell, as every other form requires a marker) and a source for it.
+- **B's criteria settle its open question as Breaking:** an "unread `'table'` form" finding means joining
+  `STRUCTURED_FORMS`, which adds findings beside valid fields and changes precedence; and `FieldForm` is a
+  published output union (`MdTerm.form`, `FieldReading.form`), so a consumer's exhaustive `switch` stops
+  compiling. A non-breaking `plain`-style hint is the alternative.
+- **C's `{ row; column: string }` cannot express its own cases:** duplicate headers (16 tables here),
+  empty header cells (40), header-row links. Carry a column index, accept `string | RegExp`, and refuse an
+  empty name at the call. Unread links carry the cell too, or `asSeen` drops them.
+- **The cell C cannot place is a link in a raw HTML table:** with an optional `cell` undefined there,
+  `areInTableColumn` silently drops it. State it as cannot-judge ([ADR-021](../../adr/021-a-predicate-that-cannot-judge-a-subject-says-so.md)), with a fixture.
+- **No fifth column matcher, no second name scan:** match through the shared matcher [bug 0511](../bugs/0511-a-g-flagged-column-or-table-matcher-skips-tables.md) owns,
+  register column names for the dead and near-miss finding as sections are, resolved against the rule's
+  own documents, unsuppressable.
+- **C's motivating example shows nothing new:** every internal link in a cell is already checked by
+  `links().areInternal().should().resolve()`. Lead with what only a column can say (`notExist()` on one
+  column, `haveLiveTargets()`, a `correspondence()` keyed on targets), and weigh the additive row-side
+  member ("every row's ADR cell is a link"), which a link selector cannot express.
+
+**Minor.** `row` numbering and a header-row link's row; a three-column status table's reading; examples
+named ([ADR-022](../../adr/022-eess-mds-root-fixes-no-documents-shape.md)); a release line per capability; the Priority line overstates ("reported absent" only in
+`.should()`; as a selector the document is silently left out).
+
+### Disposition, per ask
+
+| Ask                                 | Disposition | Condition                                                                                                                                                                                                                                              |
+| ----------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **C** — a link knows its table cell | **Held**    | Unholds when built on one table walk at every depth (after or with [bug 0292](../bugs/0292-a-table-nested-in-a-list-never-reaches-the-model.md)), with a column index, the raw-HTML and unread cases stated, and one sabotage row per failure path.    |
+| **B** — a label written in a table  | **Held**    | Unholds when its reading has a source and a definition that does not misread legend tables, its value is read from the cell's source span, and its Breaking question (joining `STRUCTURED_FORMS`, widening `FieldForm`) is decided. Sequenced after C. |
