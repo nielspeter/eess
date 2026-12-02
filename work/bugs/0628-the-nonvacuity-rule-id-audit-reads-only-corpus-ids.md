@@ -57,5 +57,8 @@ gap is the same as for the rule files: a new ledger id would never be asked for 
 read only the harness's own record (`ASSERTED_RULE_IDS`) would wrongly flag the 13 asserted by text or
 by a fixture script.
 
+Related: [bug 0674](./0674-the-rule-id-audit-passes-when-it-reads-no-rule-ids.md), the same audit
+passing when it reads no ids or loses some, is to be designed with this one.
+
 - [ ] The ledger half: every `ledger/…` id the ledger gate can emit is read by the audit, and an id with
       no fixture of any of the three kinds above fails it.
