@@ -1,8 +1,6 @@
 # Proposal 032 — md: a table cell keeps its links and its label
 
-**State:** Draft — split out of [proposal 029](./029-md-six-blocks-an-adopters-record-checks-wrote-by-hand.md)
-(its asks B and C, which that review found share one root cause) on 2026-12-02; not yet reviewed on
-its own.
+**State:** Draft — split out of [proposal 029](./029-md-six-blocks-an-adopters-record-checks-wrote-by-hand.md) (its asks B and C) on 2026-12-02; reviewed the same day (Split and sequence): both asks Held, C first.
 **Priority:** Low — no false green: the links are examined and a table-held label is reported absent.
 What is lost is attribution: a link cannot be tied to its column, and a label written in a table
 cannot be read as a field. B is the weakest of 029's asks: one adopter's convention.
@@ -31,6 +29,9 @@ Measured 2026-12-02 on `main` with `corpusFromText`:
   `no Status field (…); it carries no wrapped label`. That sends the author to add a second field: the
   unread-label scan requires a colon (`packages/md/src/model/field-unread.ts:19-25`), so a table cell is
   never seen as a label it did not read.
+
+> **Corrected in review, 2026-12-02:** the stated cause is wrong: with the colon (`| **Status:** | Proposed |`) the message is the same; the leading `|` defeats the line anchor (see the Review).
+
 - A link in a cell is examined by `links()` (examined 1), and joins to its row only by line, through
   `doc.tables[].rowLines`; the column cannot be recovered.
 
@@ -41,6 +42,8 @@ proposal does not claim it.
 ## Proposed API
 
 One per-cell model, built once, serving both:
+
+> **Corrected in review, 2026-12-02:** B and C share a table walk, not a model: B's data survives flattening, and what it needs is each cell's source span (see the Review).
 
 - **C, additive on the link side**, beside the existing `block` and `sectionPath` fields
   (`packages/md/src/model/links.ts:53`): `MdLink.cell?: { row: number; column: string }`, with
@@ -69,6 +72,9 @@ One per-cell model, built once, serving both:
   the form, and adding it clears the finding. A label off by case or spacing is the family's near miss.
   Whether `'table'` joins the structured forms is decided before the plan: if it does, corpora that
   pass today gain findings, and the changeset is **Breaking**.
+
+> **Corrected in review, 2026-12-02:** field labels already compare ignoring case and runs of whitespace (`packages/md/src/model/fields.ts:86`), so a case near miss does not exist for any form.
+
 - Non-vacuity: a fixture-tier row per capability with a sabotage that drops the cell reading; tier 1.
 
 ## Open questions

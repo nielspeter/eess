@@ -1,7 +1,6 @@
 # Proposal 031 — md: a document's sections come in a given order, each once
 
-**State:** Draft — split out of [proposal 029](./029-md-six-blocks-an-adopters-record-checks-wrote-by-hand.md)
-(its ask A) on 2026-12-02, reshaped by that review; not yet reviewed on its own.
+**State:** Draft — split out of [proposal 029](./029-md-six-blocks-an-adopters-record-checks-wrote-by-hand.md) (its ask A) on 2026-12-02; reviewed the same day (Ship with changes); [plan 0683](../plans/0683-md-a-documents-sections-come-in-order-and-once.md) implements it.
 **Priority:** Low — no false green today; a caller who wants it writes a `satisfy()` over
 `doc.sections`. It is the first adopter request for [proposal 017](./017-md-blocks-to-check-a-documents-shape.md)'s
 block 15, which 017 held because no adopter had asked (its decision 7).
@@ -31,6 +30,8 @@ Measured 2026-12-02 on `main` with `corpusFromText`, on a document with depth-2 
 Two primitives on `sections()`, each composing with `not`/`and`/`or` and `.select()`, in place of 029's
 compound `docs().haveSectionsInOrder(…, { closed })` (which composed with nothing, and whose `have…`
 name read as a presence check on `docs()`):
+
+> **Corrected in review, 2026-12-02:** both are conditions, so neither composes with `not`/`and`/`or` or `.select()`, which take predicates; and the order rule is stated two ways ("comes after" above, "comes before" in Acceptance criteria). See the Review; [plan 0683](../plans/0683-md-a-documents-sections-come-in-order-and-once.md) states one reading.
 
 ```ts
 // each heading once per document: the kernel's condition, wired onto sections()

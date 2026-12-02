@@ -62,4 +62,7 @@ Deferred: none
 of the same kind, whether a mention sits in struck-through text, and is sequenced after this fix.
 [Proposal 029](../proposals/029-md-six-blocks-an-adopters-record-checks-wrote-by-hand.md)'s review
 recommended one record of the inline marks a match touches rather than separate booleans. Not added to
-this bug's scope; recorded so the fix's design can leave room for it.
+this bug's scope; recorded so the fix's design can leave room for it. The shape itself (a three-valued
+fact, undecided on a partial mark, a required member) is recorded in
+[plan 0684](../plans/0684-md-a-mention-says-whether-it-is-struck-through.md)'s Status; this fix builds on it
+or amends it there.

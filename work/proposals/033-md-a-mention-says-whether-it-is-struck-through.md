@@ -1,9 +1,6 @@
 # Proposal 033 — md: a mention says whether it is struck through
 
-**State:** Draft — split out of [proposal 029](./029-md-six-blocks-an-adopters-record-checks-wrote-by-hand.md)
-(its ask E) on 2026-12-02; not yet reviewed on its own. Sequenced after
-[bug 0571](../bugs/0571-a-mention-cannot-be-selected-by-how-it-is-written.md), whose fix builds the
-facts this one would sit beside.
+**State:** Draft — split out of [proposal 029](./029-md-six-blocks-an-adopters-record-checks-wrote-by-hand.md) (its ask E) on 2026-12-02; reviewed the same day (Ship with changes); [plan 0684](../plans/0684-md-a-mention-says-whether-it-is-struck-through.md) implements it.
 **Priority:** Low — no false green by eess-md's own reading: a struck-through mention is matched, as
 written. A caller who means "a crossed-out reference is no longer live" cannot say so.
 **Origin:** inbound · consuming project, 2026-12-02 (through [proposal 029](./029-md-six-blocks-an-adopters-record-checks-wrote-by-hand.md)).
@@ -35,6 +32,8 @@ boolean; that is a design choice for 0571's fix, which this proposal follows rat
   for every rule, and `doc.root` becomes deep-frozen on `main`, so callers can read it but not annotate
   it.
 
+> **Corrected in review, 2026-12-02:** this undersells the alternative: an eight-line predicate over `m.span` and the `delete` positions already selects wholly struck mentions, and only reads the frozen tree (see the Review).
+
 ## Acceptance criteria
 
 - A mention wholly struck through is selected by the predicate, and a live one is not.
@@ -55,6 +54,8 @@ boolean; that is a design choice for 0571's fix, which this proposal follows rat
 
 In: one fact on a mention. Out: reading strikethrough anywhere else (rows, links), and any meaning
 given to it. This repository has no gate that reads strikethrough today, so no dogfooding is claimed.
+
+> **Corrected in review, 2026-12-02:** true of gates, but this repository's boards strike about 200 record links, all into done folders: a ready consumer (see the Review).
 
 ## Review — 2026-12-02
 

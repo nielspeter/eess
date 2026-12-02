@@ -18,8 +18,10 @@
     carried in the key; the docs show the sibling key,
     `(s) => [s.doc.relPath, ...s.sectionPath, s.name].join('\0')`.
   - `sections().should().beInOrder(names)`: compared within each sibling group (same document, same
-    `sectionPath`), since phases that each hold the same subsections are legitimate (measured: 24 repeats
-    within documents at depth 3, 0 among siblings). Unlisted headings are ignored. Entries are plain
+    `sectionPath`), since phases that each hold the same subsections are legitimate (measured over `check:corpus`'s
+    roots, `work/`, `adr/` and `docs/`: 1,176 depth-3 sections, 17 names repeated within a document, 24
+    extra occurrences, 0 among siblings; [proposal 031](../proposals/031-md-a-documents-sections-come-in-order-and-once.md)'s "17" and its review's "24" are the same count in
+    two units). Unlisted headings are ignored. Entries are plain
     strings; a list of fewer than two, or with a repeat, is refused at the call.
   - The order finding reports the sections outside one longest in-order run, each at its own line,
     naming the section it should follow. A repeated heading is `beUniqueBy`'s finding, not also an order
@@ -42,7 +44,8 @@ hand-written order check passes when its names are wrong.
 2. **`beInOrder`** with the dead-name, judged-none and near-miss findings, and the lifted agreement route.
 3. **Dogfood.** This repository's ADRs hold `Decision` < `Consequences` < `Enforcement` in all 24 (measured
    in the review); add it to `check:corpus` only after measuring the time it adds, since `check:corpus`
-   runs about 140 times in nonvacuity. If the cost is not acceptable, record that and leave it out.
+   runs about 140 times in nonvacuity. It is added if it costs at most 1 s per `check:corpus` run (about 2.5 minutes of CI across the ~140
+   nonvacuity runs); above that, the measured cost is recorded here and the phase is dropped on purpose.
 
 ## Files changed
 
@@ -70,3 +73,9 @@ Non-vacuity: one row per mechanism (the comparison, the dead name, judged-none, 
 
 Presence (`haveSection`); a closed set (an absence rule already says it); how a heading written with
 markup is named (a separate bug, filed in PR #354).
+
+## Progress
+
+- [ ] Phase 1: `beUniqueBy` on `sections()`.
+- [ ] Phase 2: `beInOrder` and its findings.
+- [ ] Phase 3: dogfood, or its measured cost recorded.

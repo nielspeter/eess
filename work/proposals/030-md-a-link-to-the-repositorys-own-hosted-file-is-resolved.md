@@ -1,7 +1,6 @@
 # Proposal 030 — md: a link to the repository's own hosted file is resolved
 
-**State:** Draft — split out of [proposal 029](./029-md-six-blocks-an-adopters-record-checks-wrote-by-hand.md)
-(its ask D) on 2026-12-02, carrying that review's findings; not yet reviewed on its own.
+**State:** Draft — split out of [proposal 029](./029-md-six-blocks-an-adopters-record-checks-wrote-by-hand.md) (its ask D) on 2026-12-02; reviewed the same day (Ship with changes); [plan 0682](../plans/0682-md-a-link-to-the-repositorys-own-hosted-file-is-resolved.md) implements it.
 **Priority:** Medium — a link written as the repository's own hosted URL is never checked: it is read
 as external, so a renamed or deleted file behind it passes every link rule.
 **Origin:** inbound · consuming project, 2026-12-02 (through [proposal 029](./029-md-six-blocks-an-adopters-record-checks-wrote-by-hand.md)), and self-found: this
@@ -27,8 +26,13 @@ Measured 2026-12-02 on `main` with `corpusFromText`:
 - Whether a link is external is decided once, on the link model (`packages/md/src/model/links.ts:43`),
   and `areInternal()` filters on it before anything is resolved (`packages/md/src/builders/links.ts:84`). So a mapping
   added to the resolver alone leaves the documented rule blind ([proposal 029](./029-md-six-blocks-an-adopters-record-checks-wrote-by-hand.md)'s review, architect).
+
+> **Corrected in review, 2026-12-02:** not decided once: line 43 only declares the field, and `EXTERNAL_RE` is applied at six or seven sites (see the Review).
+
 - A resolver option whose prefix is mistyped would leave every hosted URL external, and `resolve()`
   passes them: measured, 2 links examined, 0 findings ([proposal 029](./029-md-six-blocks-an-adopters-record-checks-wrote-by-hand.md)'s review, enforcement).
+
+> **Corrected in review, 2026-12-02:** 2 examined is `links(c).should().resolve()`; with `.areInternal()` it is 1 examined, 0 findings.
 
 ## Proposed API
 

@@ -27,25 +27,48 @@ A left element whose key matches several right elements is reported as
 From the root of an eess checkout after `npm ci && npm run build`, save as `repro.mjs` and run
 `node repro.mjs` (under a second):
 
-````js
+```js
 import { corpusFromText, docs, resideInFolder, correspondence } from './packages/md/dist/index.js'
-const c = corpusFromText({ 'guides/x.md': '# X\n', 'guides/how-to/y.md': '# Y\n', 'other/z.md': '# Z\n' })
-const selections = { guides: resideInFolder('guides/**'), howTo: resideInFolder('guides/how-to/**') }
+const c = corpusFromText({
+  'guides/x.md': '# X\n',
+  'guides/how-to/y.md': '# Y\n',
+  'other/z.md': '# Z\n',
+})
+const selections = {
+  guides: resideInFolder('guides/**'),
+  howTo: resideInFolder('guides/how-to/**'),
+}
 const all = docs(c).select({ label: 'document', identify: (d) => ({ name: d.relPath }) })
 const claims = Object.entries(selections).flatMap(([name, p]) =>
-  docs(c).that().satisfy(p).select({ label: name, identify: (d) => ({ name: d.relPath }) })
-    .elements.map((d) => ({ by: name, doc: d })))
-const right = { label: 'claim', elements: claims, identify: (k) => ({ name: `${k.by}:${k.doc.relPath}` }) }
-const v = correspondence({ left: all, right, keyBy: { left: (d) => d.relPath, right: (k) => k.doc.relPath } })
-  .should().beComplete({ direction: 'left-to-right' }).rule({ id: 'claims/once' }).violations()
-for (const x of v) console.log(x.message)```
+  docs(c)
+    .that()
+    .satisfy(p)
+    .select({ label: name, identify: (d) => ({ name: d.relPath }) })
+    .elements.map((d) => ({ by: name, doc: d })),
+)
+const right = {
+  label: 'claim',
+  elements: claims,
+  identify: (k) => ({ name: `${k.by}:${k.doc.relPath}` }),
+}
+const v = correspondence({
+  left: all,
+  right,
+  keyBy: { left: (d) => d.relPath, right: (k) => k.doc.relPath },
+})
+  .should()
+  .beComplete({ direction: 'left-to-right' })
+  .rule({ id: 'claims/once' })
+  .violations()
+for (const x of v) console.log(x.message)
+```
 
 It prints:
 
 ```text
 document "other/z.md" has no matching claim
 document "guides/how-to/y.md" matches multiple claims — the correspondence is ambiguous
-````
+```
 
 ## Root cause
 
