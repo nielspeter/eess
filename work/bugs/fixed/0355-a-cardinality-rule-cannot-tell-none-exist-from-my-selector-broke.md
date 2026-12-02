@@ -393,3 +393,12 @@ be made where it was written. It belongs in the next release's changeset and in
 - [x] `npm run validate` green.
 
 Deferred: none.
+
+## Note, 2026-12-02
+
+The ruling was checked against two further cases found by proposal reviews in PR #353, and covers them: a
+misspelled column name (`rows(c, { columns: { owner: /^Ownr$/ } })`) and a misspelled section name
+(`links(c).that().areInSection('Ownerz')`), each on an absence rule, pass with 0 examined. A name that
+matches nothing in the corpus looks exactly like a holding ratchet ("no links in a Deprecated section"),
+and neither is a case or spacing near miss, so neither was filed as a bug. eess-md applies the ruling at
+`packages/md/src/model/selector-fault.ts:14-23`.

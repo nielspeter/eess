@@ -29,8 +29,8 @@ grep -n "work/bugs/0190-" packages/*/CHANGELOG.md
 ls work/bugs/0190-* 2>/dev/null || echo "no such file: the record is in work/bugs/fixed/"
 ```
 
-Measured across every tracked Markdown file: 124 absolute links to files in this repository, 8 whose path
-does not exist, 6 of them these. The other two are not links: a path inside a code span ([plan 0100](../plans/0100-publish-the-fold-retire-ts-archunit.md)) and a
+Measured across every tracked Markdown file, matching the owner in any letter case: 138 absolute links to
+files in this repository, 8 whose path does not exist, 6 of them these. The other two are not links: a path inside a code span ([plan 0100](../plans/0100-publish-the-fold-retire-ts-archunit.md)) and a
 fixture's example URL ([spike 0540](../spikes/0540-one-join-over-every-source.md)).
 
 ## Root cause
@@ -54,6 +54,8 @@ open question (the documentation site the READMEs link to).
 
 - [ ] Red first: the shipped-links test (or a sibling) reads each package's CHANGELOG and reds on the six.
 - [ ] Its comment no longer says the CHANGELOG carries no links.
+- [ ] It matches the repository's URL prefix in any letter case: three CHANGELOG links write
+      `NielsPeter/eess`, and the test's prefix today is case-sensitive.
 - [ ] The six links name the record's current path.
 - [ ] `npm run validate` green.
 
