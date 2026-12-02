@@ -19,6 +19,9 @@ block no package offers:
 
 - **A.** Sections in a given order, each at most once.
 - **B.** A labelled value written in a two-column header table (the MADR header).
+
+> **Corrected in review, 2026-12-02:** "the MADR header" is not verified. The product lens could not confirm that MADR writes its header as a table, and this repository's own MADR fixture uses a `## Status` section; read B as "a two-column label/value table", one adopter's convention, until a source says otherwise.
+
 - **C.** The links in a table cell, joined to their row and column.
 - **D.** A link to the repository's own hosted URL, resolved as the path it names.
 - **E.** Whether a mention sits in struck-through text.
@@ -79,17 +82,24 @@ What the survey answered, so those items do not return as asks:
 | `diagram()` over a class diagram in a Markdown fence, found in place | **Owned**, [proposal 006](./006-mermaid-beyond-classdiagram.md) ask A2, [plan 0213](../plans/0213-diagram-provenance-for-fence-callers.md) (Draft, blocked on [bug 0211](../bugs/0211-diagram-sniffs-its-input-and-reads-arbitrary-files.md)). Measured: `diagram(block.value)` parses and a rule runs, its finding at `<inline>` line 3. |
 | An eess-md-only rules file from a CLI                                | **Exists**, with eess-ts installed: `eess-ts check rules.mjs` runs it with no tsconfig (measured, 88 ms).                                                                                                                                                                                                                                 |
 
+> **Corrected in review, 2026-12-02:** the last row is wrong. eess-md ships no `bin`, so needing eess-ts is a second install, not "exists"; [bug 0537](../bugs/0537-eess-md-alone-has-no-run-level-services.md) (eess-md alone has no run-level services) owns it. Found by the product lens.
+
 The six asks, against what is there:
 
 - **A** is [proposal 017](./017-md-blocks-to-check-a-documents-shape.md)'s block 15, "sections in a
   given order", which that proposal holds. Its disposition row says "all of 15 stay Held" and does not
   state what would unhold it, which this lane's own rule calls "a defect in the disposition". This
   proposal carries the demand; where block 15 is then decided is for the review.
+
+> **Corrected in review, 2026-12-02:** overstated. [Proposal 017](./017-md-blocks-to-check-a-documents-shape.md) does give a reason, its decision 7: "Blocks no adopter wants (… 15, which none mentioned) stay in the proposal". An adopter now asks, which is that condition met; the row is not a defect. Found by the architect lens.
+
 - **B** and **C** are genuinely new. `fields()` reads four forms and no table; `rows()` reads a table
   by column names and keeps no links. [Plan 0468](../plans/completed/0468-fields-read-a-labelled-value-in-the-callers-forms.md) records that a label in a table "cell is neither read nor reported".
 - **D** is genuinely new as an option; the rewrite exists only as caller code in an example.
 - **E** is new, and would sit beside [bug 0571](../bugs/0571-a-mention-cannot-be-selected-by-how-it-is-written.md)'s `escaped` fact on `MdMention`.
 - **F** is new. Nothing in it is Markdown: the selections are predicates, so it belongs in the kernel.
+
+> **Corrected in review, 2026-12-02:** false, and the duplication this lane's survey exists to catch. The kernel's `correspondence()` with `beComplete({ direction: 'left-to-right' })` already says "claimed by exactly one", linear in the selections: on this proposal's own fixture it reports `document "other/z.md" has no matching claim` and `document "guides/how-to/y.md" matches multiple claims`, examined 3 (`packages/core/src/correspondence.ts:226-247`, measured by the architect lens and re-run by the coordinator). [Proposal 017](./017-md-blocks-to-check-a-documents-shape.md) had noted it. What is missing is a finding that names the claimers, and a report of a selection that claims nothing.
 
 **Related, not an ask.** Finding A's and F's absence findings name a line, never the element
 (`docs/a.md:11 should not exist`, from `atLine`, `packages/md/src/builders/sections.ts:47-49`). That
@@ -157,6 +167,8 @@ Every ask is represented in `scripts/check-nonvacuity.mjs` before it ships, and 
 own gates use A (the ADR template's order), F (`scripts/lib/lane-claims.mjs` builds the pairwise
 recipe today) and E (struck-through board rows) if they ship.
 
+> **Corrected in review, 2026-12-02:** two of the three dogfooding claims do not hold. This repository has no ADR template (`kit/templates` holds bug and plan templates), and its ADRs follow two structures; and no gate reads strikethrough, so `MdMention.struck` could not reach the struck board rows, which are read through `rows()` and `links()`. F's claim holds (`scripts/lib/lane-claims.mjs`). Found by the enforcement lens.
+
 ## Open questions
 
 Decisions reserved for the maintainer:
@@ -170,8 +182,94 @@ Decisions reserved for the maintainer:
 5. **F's placement and name.** A kernel condition every dialect inherits, or an md helper first?
 6. **Order.** Which of A–F, if any, ships first. They share no root cause and can be split.
 
+> **Corrected in review, 2026-12-02:** wrong. B and C share a root cause (the table model flattens each cell), and E is [bug 0571](../bugs/0571-a-mention-cannot-be-selected-by-how-it-is-written.md)'s mechanism. Found by the architect lens.
+
 ## Scope
 
 In: the six asks above. Out: the five items the survey answered (they are answered or owned
 elsewhere); the line-only absence finding (a defect, [bug 0590](../bugs/0590-a-mention-absence-finding-does-not-name-its-match.md)'s class); a parsed-front-matter
 surface (by design). No adopter's name, vocabulary or repository appears in this record.
+
+## Review — 2026-12-02
+
+**Ruling: Split and sequence**
+
+Reviewed by the architect, product and enforcement lenses, each re-surveying rather than trusting the
+survey above, which the proposal's own author wrote. Full reviews are kept outside the repository. All
+six measured claims under Evidence reproduced, and every cited line pointer resolved. The asks are
+real, but they are not one shippable thing, one duplicates the kernel, and the acceptance criteria let
+two of them pass green when misconfigured. The corrections the review found in this record are
+annotated above where they stand.
+
+**Survey.** F already exists as `correspondence()` (above). "At most once" in A is the kernel's
+`beUniqueBy` (`packages/core/src/unique-by.ts`), not yet wired onto `sections()`; "no other section" is
+an absence rule the proposal measured itself. B, C, D and E are genuinely new. The CLI row is owned by
+[bug 0537](../bugs/0537-eess-md-alone-has-no-run-level-services.md).
+
+**Placement.** A to E in eess-md. F, as asked, does not go into the kernel: the kernel already has the
+join. Its two real gaps are defects in existing code, not a new condition.
+
+**Critical.**
+
+1. **F duplicates `correspondence()`.** Building a condition for it adds a second "exactly one" engine
+   beside the kernel's join; the free-function shape `claimedOnce(builder, …)` is also a verdict
+   function outside the terminal, which [ADR-010](../../adr/010-a-pass-is-constructed-from-evidence.md) §2 rejects.
+2. **A cannot fail when its names are wrong.** A missing section is handed to `haveSection`, so a
+   document holding none of the named sections passes, and the promised zero-examined finding cannot
+   happen: the unit is documents. `haveSectionsInOrder(['Contex', 'Decison'])` over this repository's
+   ADRs would be green. A dead name and a near-miss name must be this rule's own findings.
+3. **D's dead-prefix guard is modelled on a warning.** An exclusion that matches nothing is a stderr
+   line (`packages/core/src/execute-rule.ts:86-93`), not a finding. With a mistyped prefix every
+   hosted URL stays `external`, and `links().that().areInternal().should().resolve()` passes,
+   measured: 2 links examined, 0 findings. It must be a failing finding no filter suppresses.
+
+**Important.**
+
+- **D is in the wrong layer.** Whether a link is external is decided on the link model, before
+  `areInternal()` filters, so an option on the resolver alone leaves the documented rule blind to
+  hosted URLs. The prefix must end on a path boundary, and case, `http`, `/tree/`, raw hosts,
+  `?plain=1#L3` and a ref containing a slash each need a stated reading. "A file that exists passes"
+  stands the working tree in for a hosted fact, honest only for the default branch.
+- **B and C share one root cause** (the table model flattens cells) and should share one per-cell
+  model. C as a link-side column (beside `areInSection()`) is additive; `MdRow.cells[i].links` changes
+  a published type and is a break.
+- **B must report a table label it does not read.** Today it reads `no Status field … carries no
+wrapped label`, which sends the author to add a second field: the unread-label scan needs a colon.
+  The form and the region are separate axes, so `'table'` should not mean "at the header". Whether
+  `table` joins the structured forms decides whether this is **Breaking**. B is the weakest ask.
+- **A should be two primitives on `sections()`,** `beUniqueBy` wired on and an order predicate, not a
+  compound `docs()` condition with a `closed` flag that composes with nothing. A `have…` name on
+  `docs()` reads as a presence check, which this is not. At most once at depth 3 would red legitimate
+  repeated headings in this corpus; depth 2 has none.
+- **E is [bug 0571](../bugs/0571-a-mention-cannot-be-selected-by-how-it-is-written.md)'s mechanism**
+  and belongs with it, as one record of the inline marks a match touches. "Any part struck" widens an
+  exclusion in the fail-open direction, and `~~ADR~~-0004`'s meaning is the caller's, not the
+  markup's. A mention read without the parser must report the mark as unknown, not `false`.
+- **[ADR-021](../../adr/021-a-predicate-that-cannot-judge-a-subject-says-so.md) applies to C, D, E and F, not only D's commit ref:** a cell past the header, a duplicate or
+  empty header, a ref that is not the working tree, a selection predicate that cannot judge.
+- **Non-vacuity is promised, not specified.** B, C, D and E have no gate to drive, so each needs its
+  tier, its home (`check:examples` is the precedent) and its sabotage; only A names one, and backwards.
+
+**Minor.** Name the tier per ask (D is Tier 1 standing in for Tier 3; E's "withdrawn" is Tier 4 and the
+caller's). C's example column is an adopter's vocabulary. Name each package's release: all additive
+eess-md minors except C's `MdRow` option, and B widens an output union. `inStrikethrough` matches
+`inCode` better than `struck`. D's evidence undercounts: `scripts/check-corpus.mjs` writes the same
+rewrite by hand, and this repository's docs hold own-repository URLs nothing checks. The probes behind
+Evidence are not recorded.
+
+**Praise.** A break class for every ask; the survey closed eight of the adopter's eleven items by
+measurement; the line-only absence finding sent to [bug 0590](../bugs/0590-a-mention-absence-finding-does-not-name-its-match.md) rather than folded in; F's dogfooding
+claim is true; no adopter named.
+
+### Disposition, per ask
+
+| Ask                         | Disposition  | Condition or reason                                                                                                                                                                                                                                                                          |
+| --------------------------- | ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **A** — sections in order   | **Held**     | Reshaped to two `sections()` primitives (`beUniqueBy` wired on; an order predicate). Unholds when the maintainer decides its home (here or [proposal 017](./017-md-blocks-to-check-a-documents-shape.md)'s block 15) and the criteria make a dead or near-miss name this rule's own finding. |
+| **B** — table label fields  | **Held**     | Unholds with C's per-cell model, a source for the "MADR" label or its removal, an unread-table-label finding, and a decision on whether it is Breaking.                                                                                                                                      |
+| **C** — links in a cell     | **Held**     | Unholds with B's per-cell model, the link-side (additive) shape chosen, and the [ADR-021](../../adr/021-a-predicate-that-cannot-judge-a-subject-says-so.md) cases for headerless, duplicate and excess cells stated.                                                                         |
+| **D** — hosted own URLs     | **Held**     | Unholds when the mapping moves to where `external` is decided, a dead prefix is a failing unsuppressable finding, and open question 4 is decided (option 3 would amend [ADR-021](../../adr/021-a-predicate-that-cannot-judge-a-subject-says-so.md)).                                         |
+| **E** — struck-through text | **Held**     | Unholds inside [bug 0571](../bugs/0571-a-mention-cannot-be-selected-by-how-it-is-written.md)'s fix, with the partial-strike reading decided.                                                                                                                                                 |
+| **F** — claimed once        | **Rejected** | Not as asked: `correspondence()` already expresses it. Its two real gaps are defects to record as bugs: the ambiguous finding names no claimer, and a selection that claims nothing, shadowed by another, is silent (measured: the recipe stays green with `guides/how-too/**`).             |
+
+The open questions above stay the maintainer's; none is settled here.
