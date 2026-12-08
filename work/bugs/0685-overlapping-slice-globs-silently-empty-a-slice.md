@@ -6,7 +6,7 @@
   test yet. Record only.
 - **Severity:** High — a false green: with one key order a layer rule reports the violation, and with the
   same globs in the other order it passes, with no finding that a declared slice holds no file.
-- **Origin:** self-found · the architect lens of a proposal review in PR #353 noted the silent overlap;
+- **Origin:** self-found · the architect lens of [proposal 029](../proposals/029-md-six-blocks-an-adopters-record-checks-wrote-by-hand.md)'s review (PR #353) noted the silent overlap;
   PR #354's method review measured the false green; reproduced before filing.
 - **Reported:** 2026-12-02
 

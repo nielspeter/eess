@@ -7,7 +7,7 @@
   leaves the CHANGELOGs out because they "carry no links at all", and they now carry 76 links (counted 2026-12-02) to this
   repository's own files, six of them dead. A reader of a package's CHANGELOG on GitHub follows those six
   to a 404. The CHANGELOGs are not shipped to npm (no package lists them in `files`).
-- **Origin:** self-found · the product and enforcement lenses of a proposal review in PR #353
+- **Origin:** self-found · the product and enforcement lenses of [proposal 030](../proposals/030-md-a-link-to-the-repositorys-own-hosted-file-is-resolved.md)'s review (PR #353)
   (2026-12-02), corrected by PR #354's method review; reproduced before filing.
 - **Reported:** 2026-12-02
 

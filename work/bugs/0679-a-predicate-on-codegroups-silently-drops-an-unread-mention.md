@@ -8,7 +8,7 @@
   it could not read, with no "cannot judge" finding, where the same rule selecting the opposite way
   reports it. The reading (`keepBackticks`, `codeGroups`, [plan 0647](../plans/completed/0647-md-a-mention-reading-that-keeps-backticks.md)) is on `main` with a pending
   changeset, so the next release ships it.
-- **Origin:** self-found · the architect and enforcement lenses of a proposal review in PR #353 (2026-12-02); reproduced before filing.
+- **Origin:** self-found · the architect and enforcement lenses of [proposal 033](../proposals/033-md-a-mention-says-whether-it-is-struck-through.md)'s review (PR #353) (2026-12-02); reproduced before filing.
 - **Reported:** 2026-12-02
 
 ## Symptom

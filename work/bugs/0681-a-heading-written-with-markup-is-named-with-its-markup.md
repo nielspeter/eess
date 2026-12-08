@@ -8,7 +8,7 @@
   `` ## `Context` `` returns no finding, with 0 examined (measured by PR #354's method review). The other
   direction is a false red: a presence rule reports `missing section "Context"` for a section the reader
   sees. A scan of this repository's headings for these three forms was not run.
-- **Origin:** self-found · the enforcement lens of a proposal review in PR #353 (2026-12-02); reproduced before filing.
+- **Origin:** self-found · the enforcement lens of [proposal 031](../proposals/031-md-a-documents-sections-come-in-order-and-once.md)'s review (PR #353) (2026-12-02); reproduced before filing.
 - **Reported:** 2026-12-02
 
 ## Symptom
