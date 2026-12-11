@@ -19,7 +19,7 @@ use std::path::Path;
 use serde_json::Value;
 
 #[path = "decided.rs"]
-mod decided;
+pub mod decided;
 
 /// The entries of one list, its decided answers, and what became of each comparison the runner
 /// made.

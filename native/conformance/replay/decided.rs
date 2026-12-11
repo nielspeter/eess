@@ -9,6 +9,9 @@
 //! answers it as stock does (the pin would equal stock's), when native's answer is not the pinned
 //! one (the message names the record), when it is not judged, or, on a complete run, when no
 //! comparison is keyed by it (no longer used). The runner prints the pinned comparisons per record.
+//! One reason not to judge is not a failure: [`NAME_REFUSED`], given only where the runner's file
+//! system refused to make a name the case's recording made (macOS's refuse a name that is not
+//! UTF-8); the runner prints how many it met.
 //!
 //! Native's answer equals the pinned one as its JSON text does: an object's keys in the same order too
 //! (finding 6128). serde_json keeps the order read (`preserve_order`), but its `Value`s compare
@@ -62,6 +65,18 @@ pub struct Decided {
 /// token the cases' own inputs use for it): an answer that names a file of the clone names it the
 /// same wherever the clone is (finding 6131).
 pub const EESS_TOKEN: &str = "<EESS>";
+
+/// The reason a runner gives, first in its `why`, for a comparison it could not stage because this
+/// file system refuses a name the recording made: the bytes were not UTF-8 and making it failed with
+/// `EILSEQ` (macOS's file systems; Linux's take any bytes). The one reason a decided answer may go
+/// unjudged without failing the runner; any other reason still fails it.
+pub const NAME_REFUSED: &str = "this file system refuses a name that is not UTF-8";
+
+/// Whether `why` is [`NAME_REFUSED`], alone or followed by what was refused.
+fn name_refused(why: &str) -> bool {
+    why.strip_prefix(NAME_REFUSED)
+        .is_some_and(|rest| rest.is_empty() || rest.starts_with(": "))
+}
 
 /// The eess clone the runners read, as its answers name it: `EESS_ROOT`, else the default beside
 /// the crates; none when it does not exist.
@@ -196,9 +211,11 @@ impl Decided {
                 continue;
             };
             if let Some(Err(why)) = verdicts.iter().find(|v| v.is_err()) {
-                problems.push(format!(
-                    "  {key} ({record}): DECIDED BUT NOT JUDGED now ({why})"
-                ));
+                if !name_refused(why) {
+                    problems.push(format!(
+                        "  {key} ({record}): DECIDED BUT NOT JUDGED now ({why})"
+                    ));
+                }
                 continue;
             }
             if !verdicts.contains(&Ok(true)) {
@@ -256,11 +273,25 @@ impl Decided {
                 *by.entry(pin.record.as_str()).or_default() += 1;
             }
         }
+        let refused = self
+            .seen
+            .values()
+            .filter(|s| {
+                s.verdicts
+                    .iter()
+                    .any(|v| v.as_ref().is_err_and(|why| name_refused(why)))
+            })
+            .count();
+        let refused = if refused == 0 {
+            String::new()
+        } else {
+            format!(" ({refused} not judged: {NAME_REFUSED})")
+        };
         if by.is_empty() {
-            return format!("decided 0 ({} pinned)", self.pins.len());
+            return format!("decided 0 ({} pinned){refused}", self.pins.len());
         }
         format!(
-            "decided {} by record: {}",
+            "decided {} by record: {}{refused}",
             by.values().sum::<usize>(),
             by.iter()
                 .map(|(r, n)| format!("{r} {n}"))
@@ -432,8 +463,66 @@ fn cut(v: &Value) -> String {
 
 #[cfg(test)]
 mod tests {
-    use super::Decided;
+    use super::{Decided, NAME_REFUSED};
     use serde_json::json;
+
+    /// A decided answer not judged fails the runner, unless the reason is that the file system
+    /// refused a name the recording made: that reason exactly, alone or followed by what was refused.
+    #[test]
+    fn a_decided_answer_goes_unjudged_only_where_the_file_system_refuses_its_name() {
+        let root = std::env::temp_dir().join(format!("decided-refused-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        std::fs::create_dir_all(root.join("work/findings/closed")).unwrap();
+        std::fs::write(root.join("work/findings/closed/6075-a-decision.md"), "").unwrap();
+        let dir = root.join("cases/x");
+        std::fs::create_dir_all(&dir).unwrap();
+        let pin = json!({ "record": "finding 6075", "cause": "…", "answer": 1 });
+        let keys = ["refused", "alone", "other", "inside", "longer", "judged"];
+        let cases: serde_json::Map<String, serde_json::Value> = keys
+            .iter()
+            .map(|k| ((*k).to_string(), pin.clone()))
+            .collect();
+        std::fs::write(
+            dir.join("decided.json"),
+            json!({ "cases": cases }).to_string(),
+        )
+        .unwrap();
+        let mut decided = Decided::load(&dir, &["cases"]);
+        let one = || json!(1);
+        let refused =
+            format!("{NAME_REFUSED}: /t/d\u{fffd}/in.md: Illegal byte sequence (os error 92)");
+        decided.judge("refused", Err(&refused), false, &one);
+        decided.judge("alone", Err(NAME_REFUSED), false, &one);
+        decided.judge(
+            "other",
+            Err("/t/d/in.md: Permission denied (os error 13)"),
+            false,
+            &one,
+        );
+        decided.judge("inside", Err(&format!("staged: {refused}")), false, &one);
+        decided.judge(
+            "longer",
+            Err(&format!("{NAME_REFUSED}, or so")),
+            false,
+            &one,
+        );
+        decided.judge("judged", Ok(true), false, &one);
+        let problems = decided.finish(true).join("\n");
+        let _ = std::fs::remove_dir_all(&root);
+        for key in ["other", "inside", "longer"] {
+            assert!(
+                problems
+                    .lines()
+                    .any(|l| l.contains(&format!("{key} (finding 6075): DECIDED BUT NOT JUDGED"))),
+                "{key} in\n{problems}"
+            );
+        }
+        assert_eq!(problems.lines().count(), 3, "{problems}");
+        assert_eq!(
+            decided.summary(),
+            format!("decided 6 by record: finding 6075 6 (2 not judged: {NAME_REFUSED})")
+        );
+    }
 
     /// Each failure rule of a decided answer, on a `decided.json` written beside a records folder.
     #[test]

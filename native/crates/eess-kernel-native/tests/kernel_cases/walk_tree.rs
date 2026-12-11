@@ -3,7 +3,8 @@
 //! as the recorder made it: `{ path | hex, kind, to?, mode? }`, `kind` a `file` (its text is its
 //! path), `dir`, `link` (to `to`, which need not exist) or `fifo`; `hex` the path's bytes, for a name
 //! that is not UTF-8; each `mode` set after every entry is made, deepest first. Removed, its modes
-//! given back first, when dropped.
+//! given back first, when dropped. A file system that refuses a name the recording made (macOS's
+//! refuse one that is not UTF-8) declines the case by `NAME_REFUSED` (`replay/decided.rs`).
 use std::ffi::OsStr;
 use std::fs;
 use std::os::unix::ffi::OsStrExt;
@@ -11,6 +12,20 @@ use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 
 use serde_json::Value;
+
+use crate::known::decided::NAME_REFUSED;
+
+/// `EILSEQ`, what a file system answers when it refuses a name for its bytes.
+#[cfg(target_os = "macos")]
+const EILSEQ: i32 = 92;
+#[cfg(not(target_os = "macos"))]
+const EILSEQ: i32 = 84;
+
+/// Whether making an entry named `name` (its bytes below the tree's root) failed with `error`
+/// because the file system refuses the name: it is not UTF-8, and the answer was `EILSEQ`.
+fn refuses_name(name: &[u8], error: &std::io::Error) -> bool {
+    std::str::from_utf8(name).is_err() && error.raw_os_error() == Some(EILSEQ)
+}
 
 pub struct Tree {
     pub root: PathBuf,
@@ -51,12 +66,19 @@ impl Tree {
         };
         let mut modes: Vec<(PathBuf, u32)> = Vec::new();
         for e in entries {
-            let path = match (e["path"].as_str(), e["hex"].as_str()) {
-                (Some(p), _) => tree.root.join(p),
-                (None, Some(h)) => tree.root.join(OsStr::from_bytes(&hex(h)?)),
+            let name = match (e["path"].as_str(), e["hex"].as_str()) {
+                (Some(p), _) => p.as_bytes().to_vec(),
+                (None, Some(h)) => hex(h)?,
                 (None, None) => return Err(format!("a tree entry with no path: {e}")),
             };
-            let shown = |e: std::io::Error| format!("{}: {e}", path.display());
+            let path = tree.root.join(OsStr::from_bytes(&name));
+            let shown = |e: std::io::Error| {
+                if refuses_name(&name, &e) {
+                    format!("{NAME_REFUSED}: {}: {e}", path.display())
+                } else {
+                    format!("{}: {e}", path.display())
+                }
+            };
             if let Some(parent) = path.parent() {
                 fs::create_dir_all(parent).map_err(shown)?;
             }
@@ -109,4 +131,38 @@ fn rel(root: &Path, path: &Path) -> String {
         .unwrap_or(path)
         .display()
         .to_string()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{EILSEQ, NAME_REFUSED, Tree, refuses_name};
+    use serde_json::json;
+    use std::ffi::OsStr;
+    use std::os::unix::ffi::OsStrExt;
+
+    /// A name is refused for its bytes only when it is not UTF-8 and the file system said `EILSEQ`.
+    #[test]
+    fn a_name_is_refused_only_when_it_is_not_utf8_and_the_file_system_says_so() {
+        let eilseq = std::io::Error::from_raw_os_error(EILSEQ);
+        let denied = std::io::Error::from_raw_os_error(13);
+        assert!(refuses_name(b"d\xff/in.md", &eilseq));
+        assert!(!refuses_name(b"d/in.md", &eilseq));
+        assert!(!refuses_name(b"d\xff/in.md", &denied));
+        assert!(!refuses_name(
+            b"d\xff/in.md",
+            &std::io::Error::other("no os error")
+        ));
+    }
+
+    /// The tree of a name that is not UTF-8 (case 3c99c5355787's `d\xff/in.md`) is made where the
+    /// file system takes it (Linux's), and declined by `NAME_REFUSED` where it refuses it (macOS's);
+    /// never declined by another reason.
+    #[test]
+    fn a_tree_with_a_name_not_utf8_is_made_or_declined_by_the_refusal() {
+        let entries = [json!({ "hex": "64ff2f696e2e6d64", "kind": "file" })];
+        match Tree::make(&entries, &format!("name-refused-{}", std::process::id())) {
+            Ok(tree) => assert!(tree.root.join(OsStr::from_bytes(b"d\xff/in.md")).is_file()),
+            Err(why) => assert!(why.starts_with(&format!("{NAME_REFUSED}: ")), "{why}"),
+        }
+    }
 }
