@@ -125,6 +125,18 @@ pub fn json_pretty(value: &serde_json::Value) -> String {
     serde_json::to_string_pretty(value).expect("json")
 }
 
+/// [`json_pretty`] of a value written as it is serialised (`JSON.stringify(value, null, 2)`), its
+/// keys text only: what `serde_json` writes of a `Value` the same.
+pub fn json_pretty_of(value: &impl serde::Serialize) -> String {
+    let mut out = Vec::new();
+    #[expect(
+        clippy::expect_used,
+        reason = "a value whose keys are text only, written into a Vec, cannot fail"
+    )]
+    serde_json::to_writer_pretty(&mut out, value).expect("json");
+    String::from_utf8(out).unwrap_or_else(|e| String::from_utf8_lossy(e.as_bytes()).into_owned())
+}
+
 /// `a < b ? -1 : a > b ? 1 : 0` on JavaScript strings: by UTF-16 code unit, not by code point.
 pub fn compare(a: &str, b: &str) -> std::cmp::Ordering {
     a.encode_utf16().cmp(b.encode_utf16())

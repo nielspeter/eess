@@ -426,6 +426,22 @@ impl Columns<'_> {
     pub fn code_frame_of(&self, k: usize) -> Option<&str> {
         self.code_frame.opt(k)
     }
+    /// The `k`-th finding's `identity`, `measured`, `measuredUnit`, `relatedFiles` and `severity`.
+    pub fn identity_of(&self, k: usize) -> Option<&str> {
+        self.identity.opt(k)
+    }
+    pub fn measured_of(&self, k: usize) -> Option<f64> {
+        self.measured.cell_ref(k).copied()
+    }
+    pub fn measured_unit_of(&self, k: usize) -> Option<&str> {
+        self.measured_unit.opt(k)
+    }
+    pub fn related_files_of(&self, k: usize) -> Option<&[String]> {
+        self.related_files.cell_ref(k).map(Vec::as_slice)
+    }
+    pub fn severity_of(&self, k: usize) -> Option<Severity> {
+        self.severity.cell_ref(k).copied()
+    }
     /// The findings, in order.
     pub fn violations(&self) -> Vec<Violation> {
         (0..self.n).map(|k| self.row(k)).collect()

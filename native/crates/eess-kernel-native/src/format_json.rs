@@ -1,9 +1,11 @@
 //! `format-json.ts`: the one JSON document a run prints.
+use serde::ser::{Serialize, SerializeMap, SerializeSeq, Serializer};
 use serde_json::{Value, json};
 
 use crate::js;
+use crate::rows::Shown;
 use crate::session::{EdgeCoverage, Suppression};
-use crate::violation::{MemberWriter, Thrown, Violation};
+use crate::violation::{MemberWriter, Severity, Thrown, Violation};
 
 /// One violation with all fourteen report fields, absent ones `null`.
 pub fn json_violation(v: &Violation) -> Value {
@@ -107,28 +109,129 @@ pub fn format_violations_json(
     suppressed: &[Suppression],
     writer: Option<&dyn MemberWriter>,
 ) -> Result<String, Thrown> {
+    let shown: Vec<Shown<'_>> = violations.iter().map(Shown::Found).collect();
+    format_shown_json(&shown, reason, examined, untested, suppressed, writer)
+}
+
+/// [`format_violations_json`] of findings each read where it lies, the document written as it is
+/// made, never a value of every finding first (finding 6184: a report of 100,000 findings made a
+/// value of each, then copied them all into the document's).
+pub fn format_shown_json(
+    shown: &[Shown<'_>],
+    reason: Option<&str>,
+    examined: Option<i64>,
+    untested: &[EdgeCoverage],
+    suppressed: &[Suppression],
+    writer: Option<&dyn MemberWriter>,
+) -> Result<String, Thrown> {
     // `commentSuppressed` comes before `violations` in the report, so `JSON.stringify` writes a
     // kept file (the caller's value, finding 5887) by its `toJSON('file')` before any finding's.
     let suppressed = suppressed
         .iter()
         .map(|c| suppression_json(c, writer))
         .collect::<Result<Vec<_>, _>>()?;
-    let written = violations
+    // A finding the kernel holds is its value, its members the host holds written there; a row is
+    // written from its columns.
+    let found = shown
         .iter()
-        .map(|v| json_violation_with(v, writer))
+        .map(|v| {
+            v.found()
+                .map(|v| json_violation_with(v, writer))
+                .transpose()
+        })
         .collect::<Result<Vec<_>, _>>()?;
-    let errors = violations.iter().filter(|v| v.is_error()).count();
-    let output = json!({
-        "summary": {
-            "total": violations.len(),
+    let errors = shown
+        .iter()
+        .filter(|v| v.severity_or_error() == Severity::Error)
+        .count();
+    let document = Document {
+        summary: json!({
+            "total": shown.len(),
             "errors": errors,
-            "warnings": violations.len() - errors,
+            "warnings": shown.len() - errors,
             "reason": reason,
             "examined": examined,
+        }),
+        untested: untested
+            .iter()
+            .map(|c| json!({ "rule": c.rule, "subjects": c.subjects, "edges": c.edges }))
+            .collect(),
+        suppressed,
+        violations: Findings {
+            shown,
+            found: &found,
         },
-        "untestedAllowlists": untested.iter().map(|c| json!({ "rule": c.rule, "subjects": c.subjects, "edges": c.edges })).collect::<Vec<_>>(),
-        "commentSuppressed": suppressed,
-        "violations": written,
-    });
-    Ok(js::json_pretty(&output))
+    };
+    Ok(js::json_pretty_of(&document))
+}
+
+/// The report's document, written in its keys' order as `JSON.stringify` writes it.
+struct Document<'a, 'v> {
+    summary: Value,
+    untested: Vec<Value>,
+    suppressed: Vec<Value>,
+    violations: Findings<'a, 'v>,
+}
+
+impl Serialize for Document<'_, '_> {
+    fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
+        let mut map = s.serialize_map(Some(4))?;
+        map.serialize_entry("summary", &self.summary)?;
+        map.serialize_entry("untestedAllowlists", &self.untested)?;
+        map.serialize_entry("commentSuppressed", &self.suppressed)?;
+        map.serialize_entry("violations", &self.violations)?;
+        map.end()
+    }
+}
+
+/// The findings, each its value ([`json_violation_with`]) or its row's members.
+struct Findings<'a, 'v> {
+    shown: &'a [Shown<'v>],
+    found: &'a [Option<Value>],
+}
+
+impl Serialize for Findings<'_, '_> {
+    fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
+        let mut seq = s.serialize_seq(Some(self.shown.len()))?;
+        for (v, found) in self.shown.iter().zip(self.found) {
+            match found {
+                Some(value) => seq.serialize_element(value)?,
+                None => seq.serialize_element(&Row(*v))?,
+            }
+        }
+        seq.end()
+    }
+}
+
+/// A row's object, as [`json_violation`] writes a finding's: all fourteen report fields, absent
+/// ones `null`, the rule's stamps where the row has none.
+struct Row<'v>(Shown<'v>);
+
+impl Serialize for Row<'_> {
+    fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
+        let v = self.0;
+        let [rule_id, because, suggestion, docs] = v.stamps();
+        let located = !v.has_no_file();
+        let mut map = s.serialize_map(Some(14))?;
+        map.serialize_entry("rule", v.rule())?;
+        map.serialize_entry("ruleId", &rule_id)?;
+        map.serialize_entry("severity", v.severity_or_error().as_str())?;
+        map.serialize_entry("element", v.element())?;
+        map.serialize_entry("file", &located.then(|| v.file()))?;
+        map.serialize_entry("line", &located.then(|| v.line()))?;
+        let kind = if v.bypass_filters() {
+            "configuration"
+        } else {
+            "violation"
+        };
+        map.serialize_entry("kind", kind)?;
+        map.serialize_entry("message", v.message())?;
+        map.serialize_entry("because", &because)?;
+        map.serialize_entry("suggestion", &suggestion)?;
+        map.serialize_entry("docs", &docs)?;
+        map.serialize_entry("codeFrame", &v.code_frame())?;
+        map.serialize_entry("measured", &v.measured().map(js::json_number))?;
+        map.serialize_entry("relatedFiles", &v.related_files())?;
+        map.end()
+    }
 }

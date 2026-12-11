@@ -4,9 +4,10 @@ use crate::emitter::{
     Flag, contradictory_evidence_violation, expired_declaration_violation, is_emitter_finding,
     no_receipt_violation, pass_without_evidence_violation, source_empty_violation,
 };
-use crate::format::{FormatOptions, format_violations};
-use crate::format_github::format_violations_github;
-use crate::format_json::format_violations_json;
+use crate::format::{FormatOptions, format_shown, format_violations};
+use crate::format_github::{format_shown_github, format_violations_github};
+use crate::format_json::{format_shown_json, format_violations_json};
+use crate::rows::Shown;
 use crate::session::{EdgeCoverage, Session};
 use crate::violation::{MemberWriter, Severity, Violation, severity_for};
 
@@ -238,33 +239,48 @@ fn emit(
     examined: Option<i64>,
     writer: Option<&dyn MemberWriter>,
 ) {
-    session.violations_written += violations.len();
+    let shown: Vec<Shown<'_>> = violations.iter().map(Shown::Found).collect();
+    emit_shown(session, &shown, format, reason, examined, writer);
+}
+
+/// `reportViolations`' write of the gated findings, each read where it lies (finding 6184): the
+/// report as `format` makes it, one write.
+pub fn emit_shown(
+    session: &mut Session,
+    shown: &[Shown<'_>],
+    format: OutputFormat,
+    reason: Option<&str>,
+    examined: Option<i64>,
+    writer: Option<&dyn MemberWriter>,
+) {
+    session.violations_written += shown.len();
     // What writing a member the host holds threw is kept, and nothing is written (finding 5759).
-    session.before_report(violations, writer);
+    session.before_report_of(shown, writer);
     match format {
         OutputFormat::Json => {
-            let made = format_violations_json(
-                violations,
+            let made = format_shown_json(
+                shown,
                 reason,
                 examined,
                 &[],
                 session.comment_suppressions(),
                 writer,
             );
-            session.write_made(made, |s, text| s.write_stdout(&format!("{text}\n")));
+            session.write_made(made, |s, text| s.write_stdout_owned(text + "\n"));
         }
         OutputFormat::Github => {
-            let made = format_violations_github(violations, "error", &session.cwd.clone(), writer);
-            session.write_made(made, |s, text| s.write_stdout(&format!("{text}\n")));
+            let made = format_shown_github(shown, "error", &session.cwd.clone(), writer);
+            session.write_made(made, |s, text| s.write_stdout_owned(text + "\n"));
         }
         OutputFormat::Terminal => {
-            let made = format_violations(
-                violations,
+            let made = format_shown(
+                shown.iter().copied(),
+                shown.len(),
                 reason,
                 &FormatOptions::in_folder(&session.cwd.clone(), session.color, writer),
             );
             // `process.stderr.write(text + '\n')`: one write
-            session.write_made(made, |s, text| s.write_stderr(&format!("{text}\n")));
+            session.write_made(made, |s, text| s.write_stderr_owned(text + "\n"));
         }
     }
 }

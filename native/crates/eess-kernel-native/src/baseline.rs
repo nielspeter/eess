@@ -87,6 +87,11 @@ pub fn normalize_identity_text(text: &str, root: &str) -> String {
         return text.to_string();
     }
     let win32 = posix.replace('/', "\\");
+    // A text that names neither form of the root, nor the token, is itself (finding 6204: a
+    // baseline of 100,000 findings made four new texts of each).
+    if !text.contains(&posix) && !text.contains(&win32) && !text.contains(TOKEN) {
+        return text.to_string();
+    }
     text.replace(&posix, TOKEN)
         .replace(&win32, TOKEN)
         .replace(&format!("{TOKEN}/"), TOKEN)
@@ -667,14 +672,44 @@ impl Baseline {
 
     /// Whether the finding of `hash` is known: its measurement at or under the accepted one.
     fn known_by(&self, hash: &str, violation: &Violation) -> bool {
-        let Some(measured) = violation.measured else {
+        self.known_measured(hash, violation.measured, violation.measured_unit.as_deref())
+    }
+
+    /// [`Baseline::known_by`] of a finding's measurement and its unit.
+    fn known_measured(&self, hash: &str, measured: Option<f64>, unit: Option<&str>) -> bool {
+        let Some(measured) = measured else {
             return self.known.contains(hash);
         };
         let Some(accepted) = self.accepted.get(hash) else {
             return false;
         };
-        measurement_comparable(accepted.unit.as_ref(), violation.measured_unit.as_deref())
-            && measured <= accepted.value
+        measurement_comparable(accepted.unit.as_ref(), unit) && measured <= accepted.value
+    }
+
+    /// [`Baseline::is_known_with`] of a finding read where it lies (finding 6184): a receipt's row
+    /// holds no member the host holds, and is hashed from its columns as `hashViolation` hashes
+    /// its object.
+    pub fn is_known_shown(
+        &self,
+        shown: crate::rows::Shown<'_>,
+        writer: Option<&dyn MemberWriter>,
+    ) -> Result<bool, Thrown> {
+        if let Some(found) = shown.found() {
+            return self.is_known_with(found, writer);
+        }
+        let subject = shown.identity().map_or_else(
+            || format!("{}::{}", shown.element(), shown.message()),
+            str::to_string,
+        );
+        let content = match self.root.as_deref() {
+            Some(r) => format!(
+                "{}::{}",
+                normalize_identity_text(shown.rule(), r),
+                normalize_identity_text(&subject, r)
+            ),
+            None => format!("{}::{subject}", shown.rule()),
+        };
+        Ok(self.known_measured(&sha16(&content), shown.measured(), shown.measured_unit()))
     }
 
     /// `filterNew`

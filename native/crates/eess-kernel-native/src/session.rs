@@ -133,16 +133,17 @@ impl Session {
         }
     }
 
-    /// [`Session::before_report`] of a report whose findings the kernel holds are `made`: the rest
-    /// are a receipt's columns, of which the host holds no member (finding 6184).
+    /// [`Session::before_report`] of a report's findings each read where it lies: those of a
+    /// receipt's columns hold no member the host holds (finding 6184).
     pub fn before_report_of(
         &self,
-        made: &[&crate::violation::Violation],
+        shown: &[crate::rows::Shown<'_>],
         writer: Option<&dyn crate::violation::MemberWriter>,
     ) {
-        let holds = made
+        let holds = shown
             .iter()
-            .any(|v| crate::violation::holds_written(std::slice::from_ref(*v)));
+            .filter_map(crate::rows::Shown::found)
+            .any(|v| crate::violation::holds_written(std::slice::from_ref(v)));
         if let Some(w) = writer.filter(|_| holds || self.keeps_files()) {
             w.before(&self.writes_in_order());
         }
@@ -208,10 +209,15 @@ impl Session {
 
     /// One `process.stdout.write(text)`.
     pub fn write_stdout(&mut self, text: &str) {
+        self.write_stdout_owned(text.to_string());
+    }
+
+    /// [`Session::write_stdout`] of a text made for it, not copied first (finding 6184).
+    pub fn write_stdout_owned(&mut self, text: String) {
         if self.streams {
-            self.stdout.push_str(text);
+            self.stdout.push_str(&text);
         }
-        self.stdout_writes.push(text.to_string());
+        self.stdout_writes.push(text);
     }
 
     /// Each write to stdout so far, in order.

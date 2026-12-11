@@ -14,10 +14,9 @@ use crate::filters::{
     read_scanned, refused_waivers, say_no_id, stale_said, stamp_after, undocumented_findings,
     waived,
 };
-use crate::format::FormatOptions;
 use crate::report::{Gate, evidence_gate};
 use crate::session::Session;
-use crate::violation::{MemberWriter, Thrown, Violation, Writing};
+use crate::violation::{MemberWriter, Severity, Thrown, Violation, Writing};
 
 /// A finding of a terminal's list: the `k`-th of the receipt's columns, or one the kernel made.
 pub enum Row {
@@ -157,6 +156,76 @@ impl<'a> Shown<'a> {
                 _ => Cow::Owned(columns.line_of(k).to_string()),
             }),
         }
+    }
+    /// The finding the kernel holds, where it is one.
+    pub fn found(&self) -> Option<&'a Violation> {
+        match *self {
+            Shown::Found(v) => Some(v),
+            Shown::Row { .. } => None,
+        }
+    }
+    /// `element` and `message` as the finding holds them (a member the host holds is written by
+    /// [`Shown::text`]).
+    pub fn element(&self) -> &'a str {
+        match *self {
+            Shown::Found(v) => &v.element,
+            Shown::Row { columns, k, .. } => columns.element_of(k),
+        }
+    }
+    pub fn message(&self) -> &'a str {
+        match *self {
+            Shown::Found(v) => &v.message,
+            Shown::Row { columns, k, .. } => columns.message_of(k),
+        }
+    }
+    pub fn identity(&self) -> Option<&'a str> {
+        match *self {
+            Shown::Found(v) => v.identity.as_deref(),
+            Shown::Row { columns, k, .. } => columns.identity_of(k),
+        }
+    }
+    pub fn measured(&self) -> Option<f64> {
+        match *self {
+            Shown::Found(v) => v.measured,
+            Shown::Row { columns, k, .. } => columns.measured_of(k),
+        }
+    }
+    pub fn measured_unit(&self) -> Option<&'a str> {
+        match *self {
+            Shown::Found(v) => v.measured_unit.as_deref(),
+            Shown::Row { columns, k, .. } => columns.measured_unit_of(k),
+        }
+    }
+    pub fn related_files(&self) -> Option<&'a [String]> {
+        match *self {
+            Shown::Found(v) => v.related_files.as_deref(),
+            Shown::Row { columns, k, .. } => columns.related_files_of(k),
+        }
+    }
+    /// `v.severity ?? 'error'`.
+    pub fn severity_or_error(&self) -> Severity {
+        match *self {
+            Shown::Found(v) => v.severity_or_error(),
+            Shown::Row { columns, k, .. } => columns.severity_of(k).unwrap_or(Severity::Error),
+        }
+    }
+    /// A configuration finding: a row never is one.
+    pub fn bypass_filters(&self) -> bool {
+        self.found().is_some_and(|v| v.bypass_filters)
+    }
+    /// `v.file === ''`: no location ([`Violation::has_no_file`]).
+    pub fn has_no_file(&self) -> bool {
+        match *self {
+            Shown::Found(v) => v.has_no_file(),
+            Shown::Row { columns, k, .. } => columns.file_of(k).is_empty(),
+        }
+    }
+    /// Whether the host's object holds the member `key` as another kind than this finding holds
+    /// it ([`Violation::written`]): a row's never does.
+    pub fn writes(&self, key: &str) -> bool {
+        self.found()
+            .and_then(|v| v.written.as_ref())
+            .is_some_and(|w| w.member(key).is_some())
     }
     /// The remedy is the message itself (`remedy_repeats_message`).
     pub fn remedy_repeats_message(&self) -> bool {
@@ -351,23 +420,82 @@ pub struct RowsThrown {
     pub by_report: bool,
 }
 
-/// `executeCheck(violations, ctx, { format: 'terminal' })` ([`crate::terminal::execute_check`])
-/// over the receipt's columns: the filters, then `reportViolations` and the throw.
+/// The check options a terminal over columns takes: eess's own `Baseline` and `DiffFilter` (one
+/// the caller wrote is called back over the findings made, never here), and the format.
+pub struct RowsOptions<'a> {
+    pub baseline: Option<&'a crate::baseline::Baseline>,
+    pub diff: Option<&'a crate::diff_aware::DiffFilter>,
+    pub format: crate::report::OutputFormat,
+    pub writer: Option<&'a dyn MemberWriter>,
+}
+
+/// What `executeCheck` and `executeWarn` keep of the rows (`terminal.rs`'s `narrowed`):
+/// `applyFilters`, then the baseline, then the diff and its notice; and whether what is left is
+/// still the receipt itself. What a filter threw ends it: nothing is kept.
+fn narrowed_rows(
+    session: &mut Session,
+    columns: &Columns<'_>,
+    ctx: &RuleContext,
+    source: &mut dyn WaiverSource,
+    options: &RowsOptions,
+) -> (Vec<Row>, bool) {
+    let filtered = apply_filters_rows(session, columns, ctx, source, options.writer);
+    if session.has_raised() {
+        return (Vec::new(), false);
+    }
+    let (mut kept, mut same) = (filtered.kept, filtered.receipt_kept);
+    let stamps = Stamps::of(ctx);
+    if let Some(baseline) = options.baseline {
+        // A member the host holds is written where `hashViolation` reads it, after what was
+        // written before (finding 5873).
+        let holds = kept.iter().any(|r| match r {
+            Row::Made(v) => crate::violation::holds_written(std::slice::from_ref(v)),
+            Row::Given(_) => false,
+        });
+        if let (true, Some(w)) = (holds, options.writer) {
+            w.before(&session.writes_in_order());
+        }
+        let mut new = Vec::with_capacity(kept.len());
+        for r in kept {
+            let shown = r.shown(columns, &stamps);
+            match baseline.is_known_shown(shown, options.writer) {
+                Ok(known) if shown.bypass_filters() || !known => new.push(r),
+                Ok(_) => {}
+                Err(thrown) => {
+                    session.raise(thrown);
+                    return (Vec::new(), false);
+                }
+            }
+        }
+        kept = new;
+        same = false;
+    }
+    if let Some(diff) = options.diff {
+        let before = kept.len();
+        same &= diff.size() < 0;
+        kept.retain(|r| diff.keeps(r.shown(columns, &stamps)));
+        if let Some(notice) = session.active_notice(before.saturating_sub(kept.len()), None, None) {
+            session.write_stderr(&format!("{notice}\n"));
+        }
+    }
+    (kept, same)
+}
+
+/// `executeCheck(violations, ctx, options)` ([`crate::terminal::execute_check`]) over the
+/// receipt's columns: the filters, the baseline and the diff, then `reportViolations` and the throw.
 pub fn execute_check_rows(
     session: &mut Session,
     columns: &Columns<'_>,
     evidence: Option<Evidence>,
     ctx: &RuleContext,
     source: &mut dyn WaiverSource,
-    writer: Option<&dyn MemberWriter>,
+    options: &RowsOptions,
 ) -> Result<(), RowsThrown> {
-    let filtered = apply_filters_rows(session, columns, ctx, source, writer);
-    // What the filters threw ends the terminal.
-    if session.has_raised() || filtered.kept.is_empty() {
+    let (mut list, same) = narrowed_rows(session, columns, ctx, source, options);
+    // What a filter threw ends the terminal.
+    if session.has_raised() || list.is_empty() {
         return Ok(());
     }
-    let same = filtered.receipt_kept;
-    let mut list = filtered.kept;
     let count = list.len();
     // `collectResult(filtered, { … })`: every part of the evidence but `notRun`.
     let reported = evidence.clone().map(|e| Evidence {
@@ -388,31 +516,22 @@ pub fn execute_check_rows(
         }
     };
     let stamps = Stamps::of(ctx);
-    session.violations_written += list.len();
-    let made: Vec<&Violation> = list
-        .iter()
-        .filter_map(|r| match r {
-            Row::Made(v) => Some(v.as_ref()),
-            Row::Given(_) => None,
-        })
-        .collect();
-    session.before_report_of(&made, writer);
-    let cwd = session.cwd.clone();
-    let options = FormatOptions::in_folder(&cwd, session.color, writer);
-    let report = crate::format::format_shown(
-        list.iter().map(|r| r.shown(columns, &stamps)),
-        list.len(),
-        ctx.reason.as_deref(),
-        &options,
+    let shown: Vec<Shown<'_>> = list.iter().map(|r| r.shown(columns, &stamps)).collect();
+    let examined = gated.as_ref().map(|e| e.examined);
+    let reason = ctx.reason.as_deref();
+    crate::report::emit_shown(
+        session,
+        &shown,
+        options.format,
+        reason,
+        examined,
+        options.writer,
     );
-    session.write_made(report, |s, mut text| {
-        // `process.stderr.write(text + '\n')`: one write
-        text.push('\n');
-        s.write_stderr_owned(text);
-    });
-    let by_report = made
+    let by_report = shown
         .iter()
+        .filter_map(Shown::found)
         .any(|v| v.bypass_filters && crate::emitter::is_emitter_finding(v));
+    drop(shown);
     if by_report {
         return Err(RowsThrown {
             violations: list,
@@ -427,5 +546,50 @@ pub fn execute_check_rows(
         reason: ctx.reason.clone(),
         evidence: evidence.filter(|_| same),
         by_report,
+    })
+}
+
+/// `executeWarn(violations, ctx, options)` ([`crate::terminal::execute_warn_receipt`]) over the
+/// receipt's columns: what the filters, the baseline and the diff keep is written as warnings, and
+/// the configuration findings among it, which `.warn()` cannot soften, are thrown.
+pub fn execute_warn_rows(
+    session: &mut Session,
+    columns: &Columns<'_>,
+    evidence: Option<&Evidence>,
+    ctx: &RuleContext,
+    source: &mut dyn WaiverSource,
+    options: &RowsOptions,
+) -> Result<(), RowsThrown> {
+    let (list, same) = narrowed_rows(session, columns, ctx, source, options);
+    // What the filters threw ends the terminal before it writes anything (finding 5850).
+    if session.has_raised() {
+        return Ok(());
+    }
+    let stamps = Stamps::of(ctx);
+    let shown: Vec<Shown<'_>> = list.iter().map(|r| r.shown(columns, &stamps)).collect();
+    let examined = evidence.filter(|_| same).map(|e| e.examined);
+    let reason = ctx.reason.as_deref();
+    crate::terminal::write_warnings_shown(
+        session,
+        &shown,
+        reason,
+        options.format,
+        examined,
+        options.writer,
+    );
+    drop(shown);
+    // `severityFor(v, 'warn')`: only a configuration finding is an error, and no row is one.
+    let escalated: Vec<Row> = list
+        .into_iter()
+        .filter(|r| matches!(r, Row::Made(v) if v.bypass_filters))
+        .collect();
+    if escalated.is_empty() {
+        return Ok(());
+    }
+    Err(RowsThrown {
+        violations: escalated,
+        reason: ctx.reason.clone(),
+        evidence: None,
+        by_report: false,
     })
 }

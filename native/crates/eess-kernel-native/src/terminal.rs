@@ -4,10 +4,11 @@ use crate::baseline::Baseline;
 use crate::collect_result::{CollectResult, Evidence};
 use crate::diff_aware::DiffFilter;
 use crate::filters::{DiskWaivers, Exclusion, Flavor, RuleContext, WaiverSource, apply_filters};
-use crate::format::{FormatOptions, format_violations};
-use crate::format_github::format_violations_github;
-use crate::format_json::format_violations_json;
+use crate::format::{FormatOptions, format_shown};
+use crate::format_github::format_shown_github;
+use crate::format_json::format_shown_json;
 use crate::report::{OutputFormat, RuleError, report_violations_with};
+use crate::rows::Shown;
 use crate::session::Session;
 use crate::vacuity::{
     RuleFacts, expired_expect_empty_violation, unmet_expect_non_empty_violation,
@@ -397,13 +398,26 @@ fn write_warnings_with(
     examined: Option<i64>,
     writer: Option<&dyn MemberWriter>,
 ) {
+    let shown: Vec<Shown<'_>> = filtered.iter().map(Shown::Found).collect();
+    write_warnings_shown(session, &shown, reason, format, examined, writer);
+}
+
+/// [`write_warnings`] of findings each read where it lies (finding 6184).
+pub fn write_warnings_shown(
+    session: &mut Session,
+    filtered: &[Shown<'_>],
+    reason: Option<&str>,
+    format: OutputFormat,
+    examined: Option<i64>,
+    writer: Option<&dyn MemberWriter>,
+) {
     if filtered.is_empty() {
         return;
     }
-    session.before_report(filtered, writer);
+    session.before_report_of(filtered, writer);
     match format {
         OutputFormat::Json => {
-            let made = format_violations_json(
+            let made = format_shown_json(
                 filtered,
                 reason,
                 examined,
@@ -413,18 +427,18 @@ fn write_warnings_with(
             );
             session.write_made(made, |s, text| {
                 let text = s.json_report(text);
-                s.write_stderr(&text);
+                s.write_stderr_owned(text);
             });
         }
         OutputFormat::Github => {
-            let made = format_violations_github(filtered, "warning", &session.cwd.clone(), writer);
-            session.write_made(made, |s, text| s.write_stdout(&format!("{text}\n")));
+            let made = format_shown_github(filtered, "warning", &session.cwd.clone(), writer);
+            session.write_made(made, |s, text| s.write_stdout_owned(text + "\n"));
         }
         OutputFormat::Terminal => {
             let cwd = session.cwd.clone();
             let options = FormatOptions::in_folder(&cwd, session.color, writer);
-            let made = format_violations(filtered, reason, &options);
-            session.write_made(made, |s, text| s.write_stderr(&text));
+            let made = format_shown(filtered.iter().copied(), filtered.len(), reason, &options);
+            session.write_made(made, Session::write_stderr_owned);
         }
     }
 }
@@ -512,6 +526,8 @@ mod tests {
     use std::collections::HashSet;
 
     use super::*;
+    use crate::format::format_violations;
+    use crate::format_json::format_violations_json;
 
     /// A session whose cwd does not exist: the waiver comments read from disk find nothing.
     fn session() -> Session {

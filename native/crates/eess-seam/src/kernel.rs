@@ -77,7 +77,9 @@ use eess_kernel::report::{
     OutputFormat, PresetReportOptions, ReportMode, RuleError, finish_preset_with,
     report_violations_with,
 };
-use eess_kernel::rows::{Row, Stamps, apply_filters_rows, execute_check_rows};
+use eess_kernel::rows::{
+    Row, RowsOptions, Stamps, apply_filters_rows, execute_check_rows, execute_warn_rows,
+};
 use eess_kernel::session::{EdgeCoverage, UntestedReason};
 use eess_kernel::terminal::{
     ChangedFilter, CheckOptions, KnownFilter, execute_check, execute_warn_receipt,
@@ -1931,20 +1933,21 @@ fn row_refs(columns: &Columns, stamps: &Stamps, rows: &[Row]) -> Vec<Value> {
 /// terminal is judged over the findings made of them.
 fn by_rows(request: &Map<String, Value>) -> bool {
     let none = |key: &str| request.get(key).is_none_or(Value::is_null);
+    // A check option the caller wrote is called back over the findings made.
+    let not_callers = |key: &str| request.get(key).is_none_or(|v| v["caller"] != true);
     // A format that is no format is refused where the findings are made, in its place.
-    let format = format_of(request).ok();
-    none("baseline")
-        && none("diff")
+    let format = format_of(request).is_ok();
+    format
         && match request.get("terminal").and_then(Value::as_str) {
-            Some("violations") => format.is_some(),
-            Some("check") => format == Some(OutputFormat::Terminal),
+            Some("violations") => none("baseline") && none("diff"),
+            Some("check" | "warn") => not_callers("baseline") && not_callers("diff"),
             _ => false,
         }
 }
 
-/// `violations()` or `check()` over a receipt whose findings the host handed as columns, judged on
-/// the columns ([`eess_kernel::rows`]): the answer line [`terminal`] gives over the findings made of
-/// them.
+/// `violations()`, `check()` or `warn()` over a receipt whose findings the host handed as columns,
+/// judged on the columns ([`eess_kernel::rows`]): the answer line [`terminal`] gives over the
+/// findings made of them.
 fn terminal_rows(
     request: &Map<String, Value>,
     session: &mut Session,
@@ -1959,36 +1962,63 @@ fn terminal_rows(
         given: &sources,
         disk: DiskWaivers::default(),
     };
+    // As over the findings made: the format, then eess's own check options, read in that order.
+    let format = format_of(request)?;
+    let (baseline, diff) = known_filters(request)?;
     let callers = Callers::writing(host, Given::Rows(&columns));
-    let stamps = Stamps::of(&ctx);
-    let check = request.get("terminal").and_then(Value::as_str) == Some("check");
-    let (result, threw) = if check {
-        match execute_check_rows(
-            session,
-            &columns,
-            evidence,
-            &ctx,
-            &mut waivers,
-            Some(&callers),
-        ) {
-            Ok(()) => (json!({ "violations": [], "evidence": null }), Value::Null),
-            Err(thrown) => (
-                Value::Null,
-                json!({
-                    "violations": row_refs(&columns, &stamps, &thrown.violations),
-                    "reason": thrown.reason,
-                    "evidence": thrown.evidence,
-                    "from": if thrown.by_report { "report" } else { "terminal" },
-                }),
-            ),
-        }
-    } else {
-        let filtered = apply_filters_rows(session, &columns, &ctx, &mut waivers, Some(&callers));
-        (
-            json!({ "violations": row_refs(&columns, &stamps, &filtered.kept), "evidence": evidence }),
-            Value::Null,
-        )
+    let options = RowsOptions {
+        baseline: baseline.as_ref(),
+        diff: diff.as_ref(),
+        format,
+        writer: Some(&callers),
     };
+    let stamps = Stamps::of(&ctx);
+    let terminal = request.get("terminal").and_then(Value::as_str);
+    let ended = match terminal {
+        Some("check") => {
+            execute_check_rows(session, &columns, evidence, &ctx, &mut waivers, &options)
+        }
+        Some("warn") => {
+            let evidence = evidence.as_ref();
+            execute_warn_rows(session, &columns, evidence, &ctx, &mut waivers, &options)
+        }
+        _ => {
+            let filtered =
+                apply_filters_rows(session, &columns, &ctx, &mut waivers, Some(&callers));
+            let kept = row_refs(&columns, &stamps, &filtered.kept);
+            let result = json!({ "violations": kept, "evidence": evidence });
+            return rows_line(session, callers, &result, &Value::Null);
+        }
+    };
+    let (result, threw) = match ended {
+        Ok(()) => (json!({ "violations": [], "evidence": null }), Value::Null),
+        Err(thrown) => {
+            let mut threw = json!({
+                "violations": row_refs(&columns, &stamps, &thrown.violations),
+                "reason": thrown.reason,
+                "evidence": thrown.evidence,
+            });
+            if terminal == Some("check") {
+                threw["from"] = json!(if thrown.by_report {
+                    "report"
+                } else {
+                    "terminal"
+                });
+            }
+            (Value::Null, threw)
+        }
+    };
+    rows_line(session, callers, &result, &threw)
+}
+
+/// A terminal over columns' answer line ([`terminal_rows`]), its writes not yet in it: what it
+/// returned or threw, or what writing a member the host holds threw; or how the host failed.
+fn rows_line<H: FnMut(Value) -> Result<Value, String>>(
+    session: &mut Session,
+    callers: Callers<'_, H>,
+    result: &Value,
+    threw: &Value,
+) -> Result<(Value, Option<(usize, usize)>), String> {
     let (failed, made) = callers.ended();
     if let Some(failed) = failed {
         return Err(failed);

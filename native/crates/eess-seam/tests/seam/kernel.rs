@@ -1853,6 +1853,87 @@ fn a_terminal_judged_on_its_columns_answers_as_on_its_findings() {
     }
 }
 
+/// `warn()`, the json and github formats, and eess's own `Baseline` and `DiffFilter` over a
+/// receipt's columns are judged on the columns where they lie too (finding 6204), and each answers
+/// as the same terminal over the findings handed whole: what it writes, returns and throws.
+#[test]
+fn warn_every_format_and_the_filters_over_columns_answer_as_over_findings() {
+    let (dir, file, plain) = fixture("kernel-rows-formats");
+    let found: Vec<Value> = (0..12)
+        .map(|i| {
+            let at = [&file, &plain][i % 2];
+            let mut f = finding(at, (i as u32 * 2) % 5, &format!("E{i} é😀"));
+            if i % 5 == 0 {
+                f["ruleId"] = json!("their/rule");
+            }
+            if i % 4 == 1 {
+                f["severity"] = json!("warn");
+            }
+            if i % 3 == 0 {
+                f["codeFrame"] = json!(format!("> {i}"));
+                f["measured"] = json!(i);
+                f["measuredUnit"] = json!("ms");
+            }
+            if i % 6 == 0 {
+                f["relatedFiles"] = json!([plain]);
+            }
+            f
+        })
+        .collect();
+    // Known: every third finding by its hash under the folder as root; one measured finding
+    // accepted at or above its measure, one below.
+    let root = dir.to_string_lossy().to_string();
+    let hash = |i: usize| {
+        let v = eess_kernel::violation::from_host(&found[i], None).unwrap();
+        eess_kernel::baseline::hash_violation(&v, Some(&root))
+    };
+    let known: Vec<String> = (0..12).filter(|i| i % 3 == 1).map(hash).collect();
+    let baseline = json!({ "known": known, "root": root,
+        "accepted": [{ "hash": hash(3), "value": 5 }, { "hash": hash(9), "value": 4 }] });
+    let diff = json!({ "changed": [plain], "baseBranch": "main" });
+    let rule = json!({ "id": "my/rule", "reason": "it matters", "suggestion": "fix it",
+        "docs": "https://d", "describe": "a rule", "exclusions": [{ "regex": "E1 " }], "silent": [] });
+    let examined = json!({ "examined": 12 });
+    let cases = [
+        ("warn", json!({})),
+        ("warn", json!({ "format": "json" })),
+        ("warn", json!({ "format": "github" })),
+        ("check", json!({ "format": "json" })),
+        ("check", json!({ "format": "github" })),
+        ("check", json!({ "baseline": baseline })),
+        ("check", json!({ "diff": diff })),
+        (
+            "check",
+            json!({ "baseline": baseline, "diff": diff, "format": "json" }),
+        ),
+        (
+            "warn",
+            json!({ "baseline": baseline, "diff": diff, "format": "github" }),
+        ),
+        ("check", json!({ "format": "auto" })),
+    ];
+    for (terminal, extra) in cases {
+        let body = |receipt: Value| {
+            let mut b = json!({ "terminal": terminal, "rule": rule, "receipt": receipt });
+            for (k, v) in extra.as_object().unwrap() {
+                b[k] = v.clone();
+            }
+            request("eess", "terminal", Some(&dir), b)
+        };
+        let whole = body(json!({ "violations": found, "evidence": examined }));
+        let asked =
+            body(json!({ "columns": { "n": found.len() }, "ask": true, "evidence": examined }));
+        let answer = Engine::new().judge_with(&asked.to_string(), &mut |_| {
+            Ok(json!({ "columns": columns_of(&found) }).to_string())
+        });
+        assert_eq!(
+            answer,
+            Engine::new().judge(&whole.to_string()),
+            "{terminal} {extra}"
+        );
+    }
+}
+
 /// Findings as the host hands a receipt's columns: one list per member any finding has, `null`
 /// where a finding has none.
 fn columns_of(found: &[Value]) -> Value {

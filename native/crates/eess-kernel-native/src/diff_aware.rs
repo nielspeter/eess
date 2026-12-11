@@ -21,6 +21,18 @@ impl DiffFilter {
 
     /// `filterToChanged`: a configuration finding is kept wherever it is. A `file` the host holds
     /// is never one of the changed files (`files.has(v.file)` reads no member of it, finding 5873).
+    /// Whether [`DiffFilter::filter_to_changed`] keeps the finding, read where it lies (finding
+    /// 6184).
+    pub fn keeps(&self, v: crate::rows::Shown<'_>) -> bool {
+        let Some(files) = &self.changed else {
+            return true;
+        };
+        v.bypass_filters()
+            || (v.held("file").is_none() && files.contains(v.file()))
+            || v.related_files()
+                .is_some_and(|r| r.iter().any(|f| files.contains(f)))
+    }
+
     pub fn filter_to_changed(&self, violations: Vec<Violation>) -> Vec<Violation> {
         let Some(files) = &self.changed else {
             return violations;
