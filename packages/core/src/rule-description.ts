@@ -115,5 +115,18 @@ export function ruleDescriptionOf(
   // The sentence is the kernel's (finding 5956); each description is handed over as `join` writes it.
   const texts = (list: readonly { description: string }[]): string[] =>
     list.map((p) => [p.description].join(''))
-  return kernelText('ruleDescriptionOf', [texts(predicates), texts(conditions), subject ?? null])
+  const args = [texts(predicates), texts(conditions), subject ?? null]
+  // The kernel's sentence of the same texts is the same sentence: asked once (finding 6195; a
+  // terminal describes its rule up to five times). Every description is still read each time.
+  const key = JSON.stringify(args)
+  const known = described.get(key)
+  if (known !== undefined) return known
+  const sentence = kernelText('ruleDescriptionOf', args)
+  if (described.size >= DESCRIBED) described.clear()
+  described.set(key, sentence)
+  return sentence
 }
+
+/** The sentences the kernel made, by the texts they were made of (at most {@link DESCRIBED}). */
+const described = new Map<string, string>()
+const DESCRIBED = 1024
