@@ -186,6 +186,77 @@ const cases: [string, Make, boolean][] = [
   ['a line that is no line', (r) => [finding(r, 'E12', { line: -1 })], false],
 ]
 
+/**
+ * A rule whose condition's findings are read where it returns them: each member's getter counts
+ * its reads, and `describeRule()`, where the builder overrides it, renames a finding the
+ * condition returned, as a caller's code may between the condition and the terminal.
+ */
+function counted(renames: boolean): { reads: number; violations: string[]; check: string[] } {
+  const seen = { reads: 0 }
+  const kept: Record<string, unknown>[] = []
+  const make = (rule: string, element: string): Record<string, unknown> => {
+    const f: Record<string, unknown> = { rule, file: plainFile, line: 1, message: 'is found' }
+    let name = element
+    Object.defineProperty(f, 'element', {
+      enumerable: true,
+      get: () => (seen.reads++, name),
+      set: (v: string) => (name = v),
+    })
+    kept.push(f)
+    return f
+  }
+  const found: Condition<number> = {
+    description: 'be found',
+    evaluate: (_e: number[], context: ConditionContext): ArchViolation[] =>
+      [make(context.rule, 'E0'), make(context.rule, 'E1')].map(asFound),
+  }
+  class Renames extends Widgets {
+    override describeRule() {
+      for (const f of kept) f['element'] = 'renamed'
+      return super.describeRule()
+    }
+  }
+  const rule = () => (renames ? new Renames({}) : new Widgets({})).should().satisfy(found)
+  const violations = rule()
+    .violations()
+    .map((v) => v.element)
+  seen.reads = 0
+  const writes: string[] = []
+  const spy = vi.spyOn(process.stderr, 'write').mockImplementation((chunk) => {
+    writes.push(String(chunk))
+    return true
+  })
+  try {
+    rule().check()
+  } catch {
+    // What it throws is its report's: compared below.
+  } finally {
+    spy.mockRestore()
+  }
+  return {
+    reads: seen.reads,
+    violations,
+    check: writes.join('').match(/— \S+$/gmu) ?? [],
+  }
+}
+
+describe('a rule’s findings read once where its condition returns them (finding 6184)', () => {
+  it('reads each member once where nothing of the caller’s runs before the terminal', () => {
+    const once = counted(false)
+    expect(once.reads).toBe(2)
+    expect(once.violations).toEqual(['E0', 'E1'])
+    expect(once.check).toEqual(['— E0', '— E1'])
+  })
+
+  it('reads them again at the terminal after a describeRule() of the caller’s', () => {
+    const again = counted(true)
+    // Read where the condition returned them, and again after the caller's code renamed them.
+    expect(again.reads).toBe(4)
+    expect(again.violations).toEqual(['renamed', 'renamed'])
+    expect(again.check).toEqual(['— renamed', '— renamed'])
+  })
+})
+
 afterAll(() => rmSync(dir, { recursive: true, force: true }))
 
 afterEach(() => {

@@ -18,6 +18,7 @@ import { createRequire } from 'node:module'
 import { readFileSync } from 'node:fs'
 import { posix, relative } from 'node:path'
 import { availableParallelism } from 'node:os'
+import { types } from 'node:util'
 import { collectResult, hasEvidence } from './collect-result.js'
 import type { CollectResult, Evidence } from './collect-result.js'
 import { ArchConfigError, isArchConfigError, isArchRuleError } from './errors.js'
@@ -413,6 +414,9 @@ export function lacking(dialect: string, subject: string, what: string): never {
   return decline(dialect, subject, 'rule-kind-not-ported', `the engine answered no ${what}`)
 }
 
+/** How many calls back the engine has made: one more each time the caller's code may have run. */
+let calledBack = 0
+
 /**
  * The function a request's host calls are answered by: `host`, each call's text read and its answer
  * written, what it throws answered `{ threw }`. `nested`: a rule the caller's function builds and runs
@@ -421,6 +425,8 @@ export function lacking(dialect: string, subject: string, what: string): never {
  */
 function hostAnswering(host: HostCall, nested = true): (call: string) => string {
   return (call: string) => {
+    // A call back may run the caller's code: what was read before it may have changed since.
+    calledBack++
     // The host's function is the adopter's own code, called from inside a terminal: what it builds
     // is recorded, as at the top level (finding 4325).
     const outer = depth
@@ -1613,7 +1619,23 @@ const HOOKS = {
 interface Judging {
   plan: Record<string, unknown>
   elements?: unknown[]
-  answer: (call: Record<string, unknown>, returned: ArchViolation[]) => Record<string, unknown>
+  answer: (
+    call: Record<string, unknown>,
+    returned: ArchViolation[],
+    reads: ReadAt[],
+  ) => Record<string, unknown>
+}
+
+/**
+ * The findings one call back returned, read there (finding 6184): which of the host's findings
+ * they are (`from`, `n`), their columns as a terminal reads them ({@link plainFindings};
+ * `undefined` where they are not plain), and at which call back they were read ({@link calledBack}).
+ */
+interface ReadAt {
+  from: number
+  n: number
+  columns: Record<string, unknown> | undefined
+  at: number
 }
 
 /** The kernel rule `builder` is, as a plan and the host its functions are called back on. */
@@ -1630,18 +1652,27 @@ function judgingOf(builder: object, kind: KernelKind, select = false): Judging {
         kind,
         ...factsOf(builder, base, { fault: HOOKS.fault, cardinality: HOOKS.cardinality }),
       },
-      answer: (c, returned) => {
+      answer: (c, returned, reads) => {
         if (c['call'] === 'hook') return hookAnswer(builder, c)
         const collected = call(builder, 'collectViolations')
         const r = arrayOf(collected).filter(isRecord).map(asViolation)
-        // One at a time: a spread of a rule's violations is a call with one argument each, which
-        // throws `RangeError` past V8's limit (about 120,000; bug 0667, finding 6117).
-        for (const v of r) returned.push(v)
+        const from = returned.length
         const examined = member(collected, 'examined')
         const ev = (k: string): unknown => member(collected, k)
+        // Read once, here, as a terminal reads them, and pushed one at a time (finding 6184); the
+        // evidence read after them must run nothing of the caller's for that reading to stand at
+        // the terminal.
+        const columns = plainFindings(r, returned)
+        const evidenceRead = EVIDENCE.every((k) => readsNoCode(collected, k))
+        reads.push({
+          from,
+          n: r.length,
+          columns: evidenceRead ? columns : undefined,
+          at: calledBack,
+        })
         return {
           // Plain findings, of which the kernel reads nothing here, as their count (finding 6184).
-          ...(plainFindings(r) !== undefined
+          ...(columns !== undefined
             ? { plain: r.length }
             : { violations: [...r], keys: r.map((v) => Object.keys(v)) }),
           evidence:
@@ -1691,7 +1722,7 @@ function judgingOf(builder: object, kind: KernelKind, select = false): Judging {
   return {
     plan,
     elements,
-    answer: (c, returned) => {
+    answer: (c, returned, reads) => {
       switch (c['call']) {
         case 'select': {
           // The selection, the kernel's evaluation of the predicates (`partition`, finding 5586).
@@ -1721,9 +1752,12 @@ function judgingOf(builder: object, kind: KernelKind, select = false): Judging {
             }
           }
           const found = arrayOf(callIf(condition, 'evaluate', at(c), context))
-          for (const v of found) if (isRecord(v)) returned.push(asViolation(v))
-          // Plain findings, of which the kernel reads nothing here, as their count (finding 6184).
-          if (plainFindings(found) !== undefined) return { plain: found.length }
+          const from = returned.length
+          // Plain findings, of which the kernel reads nothing here, as their count, read once, here,
+          // as a terminal reads them (finding 6184).
+          const columns = plainFindings(found, returned)
+          reads.push({ from, n: found.length, columns, at: calledBack })
+          if (columns !== undefined) return { plain: found.length }
           return { violations: found, keys: found.map((v) => (isRecord(v) ? Object.keys(v) : [])) }
         }
         case 'hook':
@@ -2156,10 +2190,11 @@ function kernelJudged(
   builder: object,
   judging: Judging,
   returned: ArchViolation[],
+  reads: ReadAt[] = [],
 ): Record<string, unknown> {
   const subject = subjectOfBuilder(builder)
   const { answer, thrown } = askWithHost('eess', subject, { op: 'rule', plan: judging.plan }, (c) =>
-    judging.answer(c, returned),
+    judging.answer(c, returned, reads),
   )
   if (typeof answer['threw'] === 'string') {
     if (thrown !== undefined) throw thrown.error
@@ -2188,9 +2223,18 @@ function kernelEvidenced(builder: object): CollectResult {
     )
   }
   const returned: ArchViolation[] = []
-  const answer = kernelJudged(builder, judgingOf(builder, kind), returned)
-  const list: ArchViolation[] = []
-  for (const r of arrayOf(answer['violations'])) {
+  const reads: ReadAt[] = []
+  const answer = kernelJudged(builder, judgingOf(builder, kind), returned, reads)
+  const refs = arrayOf(answer['violations'])
+  // The host's own findings, all of them in order (one run, finding 6184), are the list itself.
+  const [first] = refs
+  const all =
+    refs.length === 1 &&
+    member(first, 'host') === 0 &&
+    (member(first, 'to') ?? 1) === returned.length &&
+    member(first, 'violation') === undefined
+  const list: ArchViolation[] = all ? returned : []
+  for (const r of all ? [] : refs) {
     // The host's own: `{ host }`, or a run of them, `{ host, to }` (finding 6184), pushed one at a
     // time (a spread of a rule's violations throws past V8's limit: bug 0667, finding 6117).
     const host = member(r, 'host')
@@ -2208,7 +2252,55 @@ function kernelEvidenced(builder: object): CollectResult {
   const receipt = collectResult(list, evidenceOf(recordOf(answer['evidence'])))
   judged('eess')
   nativeReceipts.set(receipt, true)
+  const read = readWhole(reads, refs)
+  if (read !== undefined) readAtTheCondition.set(receipt, { ...read, builder })
   return receipt
+}
+
+/**
+ * The columns read where the condition returned the receipt's findings (finding 6184): where one
+ * call back returned them all, plain, read last, and the receipt is them, in order, and nothing
+ * else (`refs`, the answer's, one run of them or none).
+ */
+function readWhole(
+  reads: readonly ReadAt[],
+  refs: readonly unknown[],
+): { columns: Record<string, unknown>; at: number } | undefined {
+  const [read] = reads
+  if (reads.length !== 1 || read === undefined || read.columns === undefined) return undefined
+  if (read.at !== calledBack) return undefined
+  if (refs.length === 0) return read.n === 0 ? { columns: read.columns, at: read.at } : undefined
+  const [ref] = refs
+  const host = member(ref, 'host')
+  const to = member(ref, 'to')
+  const whole =
+    refs.length === 1 &&
+    member(ref, 'violation') === undefined &&
+    host === read.from &&
+    (to === undefined ? read.n === 1 : to === read.from + read.n)
+  return whole ? { columns: read.columns, at: read.at } : undefined
+}
+
+/** The receipts whose findings were read where the condition returned them, and by which builder. */
+const readAtTheCondition = new WeakMap<
+  object,
+  { columns: Record<string, unknown>; at: number; builder: object }
+>()
+
+/**
+ * The columns of `receipt` read where its condition returned it (finding 6184), where nothing of
+ * the caller's can have run since: no call back ({@link calledBack}), and none of what a terminal
+ * runs before it reads the findings is the caller's ({@link runsNothingOfTheCaller}). Read once.
+ */
+function readBefore(
+  receipt: readonly ArchViolation[],
+  options: CheckOptions | undefined,
+): Record<string, unknown> | undefined {
+  const read = readAtTheCondition.get(receipt)
+  if (read === undefined) return undefined
+  readAtTheCondition.delete(receipt)
+  if (read.at !== calledBack || !runsNothingOfTheCaller(read.builder, options)) return undefined
+  return read.columns
 }
 
 /**
@@ -2315,11 +2407,29 @@ function kernelAsk(
     cwd: process.cwd(),
     env: envOf(),
     stdoutIsTerminal: process.stdout?.isTTY === true,
+    // A terminal's writes handed beside its answer line, not escaped into it (finding 6184).
+    ...(request['op'] === 'terminal' ? { beside: true } : {}),
     ...request,
   })
-  return recordOf(
-    JSON.parse(stdoutOf(h, judgedOn(h, body, host, false), 'eess', subject, 'reporting')),
-  )
+  return besideRead(stdoutOf(h, judgedOn(h, body, host, false), 'eess', subject, 'reporting'))
+}
+
+/**
+ * An answer line, read, each write whose text was handed beside it (`["stderr", { beside: n }]`,
+ * finding 6184) given that text: the next `n` code units after the line's line break.
+ */
+function besideRead(text: string): Record<string, unknown> {
+  const end = text.indexOf('\n')
+  const answer = recordOf(JSON.parse(end < 0 ? text : text.slice(0, end)))
+  let at = end + 1
+  for (const w of arrayOf(answer['writes'])) {
+    if (!Array.isArray(w)) continue
+    const units = member(w[1], 'beside')
+    if (typeof units !== 'number') continue
+    w[1] = text.slice(at, at + units)
+    at += units
+  }
+  return answer
 }
 
 /**
@@ -2809,24 +2919,48 @@ function reachesAsText(_value: unknown): _value is string {
  * one `JSON.stringify` writes as it is or leaves out), and none bypasses the filters: each member
  * read once, in its order, as `JSON.stringify` reads it, so the kernel reads the finding it would
  * have read from the object's JSON. `undefined` where one is not; else `{ n }`, with a column of
- * each member `gather` names that any finding holds.
+ * each member the kernel reads (the fifteen named below) that any finding holds. A column whose every
+ * finding's member is one and the same text, number or nothing is kept as that one while it is.
+ * Each finding that is an object is pushed onto `returned`, where given, in order.
  */
 function plainFindings(
   list: readonly unknown[],
-  gather?: ReadonlySet<string>,
+  returned?: ArchViolation[],
 ): Record<string, unknown> | undefined {
   const n = list.length
-  const columns: Record<string, unknown[]> = {}
+  // Each finding that is an object is the host's own, pushed one at a time as it is read (a spread
+  // of a rule's violations throws past V8's limit: bug 0667, finding 6117); where one is not plain,
+  // the rest are pushed unread.
+  const rest = (from: number): undefined => {
+    if (returned !== undefined)
+      for (let j = from; j < n; j++) {
+        const w = list[j]
+        if (isRecord(w)) returned.push(asViolation(w))
+      }
+    return undefined
+  }
+  const columns: Record<string, Column> = {}
   let i = 0
   const put = (k: string, x: unknown): void => {
-    if (gather?.has(k) === true) (columns[k] ??= new Array<unknown>(n).fill(null))[i] = x ?? null
+    const cell = x ?? null
+    const c = columns[k]
+    if (c === undefined) {
+      // Before `i`, none held it: as `null`, so it is the same for all while `cell` is `null`.
+      columns[k] =
+        i === 0 || cell === null
+          ? { first: cell, upTo: i + 1, cells: undefined }
+          : { first: null, upTo: 0, cells: materialised(n, null, 0, cell, i) }
+    } else if (c.cells !== undefined) c.cells[i] = cell
+    else if (cell === c.first && (c.upTo === i || cell === null)) c.upTo = i + 1
+    else c.cells = materialised(n, c.first, c.upTo, cell, i)
   }
   for (; i < n; i++) {
     const v = list[i]
-    if (!isRecord(v)) return undefined
+    if (!isRecord(v)) return rest(i + 1)
+    returned?.push(asViolation(v))
     const proto: unknown = Object.getPrototypeOf(v)
     if ((proto !== Object.prototype && proto !== null) || typeof v['toJSON'] === 'function')
-      return undefined
+      return rest(i + 1)
     // `for…in` is the object's own enumerable keys here: its prototype is `Object`'s or none.
     for (const k in v) {
       const x = v[k]
@@ -2836,7 +2970,7 @@ function plainFindings(
         case 'file':
         case 'message':
           // `undefined` is left out, and read as the kernel's default.
-          if (x !== undefined && (typeof x !== 'string' || !wellFormed(x))) return undefined
+          if (x !== undefined && (typeof x !== 'string' || !wellFormed(x))) return rest(i + 1)
           put(k, x)
           break
         case 'ruleId':
@@ -2847,7 +2981,7 @@ function plainFindings(
         case 'suggestion':
         case 'docs':
           if (x !== undefined && x !== null && (typeof x !== 'string' || !wellFormed(x)))
-            return undefined
+            return rest(i + 1)
           put(k, x)
           break
         case 'line':
@@ -2855,40 +2989,58 @@ function plainFindings(
             x !== undefined &&
             (typeof x !== 'number' || !Number.isInteger(x) || x < 0 || x > 0xffffffff)
           )
-            return undefined
+            return rest(i + 1)
           put(k, x)
           break
         case 'measured':
-          if (x !== undefined && x !== null && typeof x !== 'number') return undefined
+          if (x !== undefined && x !== null && typeof x !== 'number') return rest(i + 1)
           put(k, x)
           break
         case 'severity':
-          if (x !== undefined && x !== null && x !== 'error' && x !== 'warn') return undefined
+          if (x !== undefined && x !== null && x !== 'error' && x !== 'warn') return rest(i + 1)
           put(k, x)
           break
         case 'relatedFiles':
-          if (x !== undefined && x !== null && !textsOnly(x)) return undefined
+          if (x !== undefined && x !== null && !textsOnly(x)) return rest(i + 1)
           put(k, x)
           break
         case 'bypassFilters':
-          if (x !== undefined && x !== false) return undefined
+          if (x !== undefined && x !== false) return rest(i + 1)
           break
         default:
-          if (typeof x === 'object' ? x !== null : typeof x === 'bigint') return undefined
-          if (typeof x === 'string' && !wellFormed(x)) return undefined
+          if (typeof x === 'object' ? x !== null : typeof x === 'bigint') return rest(i + 1)
+          if (typeof x === 'string' && !wellFormed(x)) return rest(i + 1)
       }
     }
   }
   const out: Record<string, unknown> = { n }
-  for (const [k, cells] of Object.entries(columns)) {
-    const first = cells[0]
+  for (const [k, c] of Object.entries(columns)) {
     // One member every finding holds alike (a rule's sentence, its file) is sent once.
     out[k] =
-      (first === null || typeof first !== 'object') && cells.every((c) => c === first)
-        ? { all: first }
-        : cells
+      c.cells !== undefined
+        ? c.cells
+        : c.upTo === n || c.first === null
+          ? { all: c.first }
+          : materialised(n, c.first, c.upTo)
   }
   return out
+}
+
+/**
+ * A column of {@link plainFindings} as it is read: while every finding before `upTo` holds `first`
+ * (a text, a number or `null`; for `null`, every finding before the next), that alone; else `cells`.
+ */
+interface Column {
+  first: unknown
+  upTo: number
+  cells: unknown[] | undefined
+}
+/** `n` cells, `first` before `upTo` and `null` after, but the `at`-th, which is `cell`. */
+function materialised(n: number, first: unknown, upTo: number, cell?: unknown, at = -1): unknown[] {
+  const cells = new Array<unknown>(n).fill(null)
+  if (first !== null) cells.fill(first, 0, upTo)
+  if (at >= 0) cells[at] = cell
+  return cells
 }
 /** A list of texts only, as the kernel reads `relatedFiles` (a hole is `null` in its JSON). */
 function textsOnly(x: unknown): boolean {
@@ -2948,15 +3100,17 @@ function violationsOf(given: readonly ArchViolation[], refs: readonly Ref[]): Ar
       out.push(violationOf(r.violation))
       continue
     }
+    // Stamped in place, as the JavaScript filters stamp the receipt's own objects: each member
+    // the kernel set, in the filters' order, by one assignment each (`Object.assign` sets them so).
+    const set = r.set
+    const stamp: Record<string, unknown> | undefined = set === undefined ? undefined : {}
+    if (set !== undefined && stamp !== undefined)
+      for (const k of STAMPED) if (k in set) stamp[k] = set[k]
     // One at a time: a spread of a rule's violations throws past V8's limit (bug 0667).
     for (let i = r.at; i < (r.to ?? r.at + 1); i++) {
       const v = given[i]
       if (v === undefined) continue
-      if (r.set !== undefined) {
-        const set = r.set
-        // Stamped in place, as the JavaScript filters stamp the receipt's own objects.
-        for (const k of STAMPED) if (k in set) Object.assign(v, { [k]: set[k] })
-      }
+      if (stamp !== undefined) Object.assign(v, stamp)
       out.push(v)
     }
   }
@@ -3116,11 +3270,16 @@ function asked(
   receipt: readonly ArchViolation[],
   request: Record<string, unknown>,
   host?: HostCall,
+  options?: CheckOptions,
 ): Done {
   const held: unknown[] = []
-  // A terminal's receipt of plain findings, read here, as `JSON.stringify` read them: the columns
-  // of the members the terminal reads, handed when it asks for them (finding 6184).
-  const read = request['op'] === 'terminal' ? plainFindings(receipt, EVERY_MEMBER) : undefined
+  // A terminal's receipt of plain findings, read where its condition returned them where nothing
+  // of the caller's ran since, else here, as `JSON.stringify` read them: the columns of the members
+  // the terminal reads, handed when it asks for them (finding 6184).
+  const read =
+    request['op'] === 'terminal'
+      ? (readBefore(receipt, options) ?? plainFindings(receipt))
+      : undefined
   const data = receiptData(receipt, held, read)
   const columns: HostCall = (call) => {
     if (call['call'] !== 'columns')
@@ -3137,24 +3296,71 @@ function asked(
   )
 }
 
-/** Every member of a finding the kernel reads: what a terminal may ask for. */
-const EVERY_MEMBER: ReadonlySet<string> = new Set([
-  'rule',
-  'ruleId',
-  'element',
-  'file',
-  'line',
-  'relatedFiles',
-  'message',
-  'identity',
-  'measured',
-  'measuredUnit',
-  'because',
-  'codeFrame',
-  'suggestion',
-  'docs',
-  'severity',
-])
+/**
+ * Whether a terminal runs nothing the caller wrote between its rule's condition and its reading of
+ * the findings (finding 6184), so that what the condition returned, read there, is what it would
+ * read: `filterContext()` and `describeRule()` are the kernel's own, and what they and the
+ * terminal's request read (the builder's fields, its rule's metadata, each predicate's and
+ * condition's `description`, each exclusion, the check options) is data, read with no getter, no
+ * proxy's trap and no `toString` the caller wrote. Anything else is read again at the terminal.
+ */
+function runsNothingOfTheCaller(builder: object, options: CheckOptions | undefined): boolean {
+  const { rule, terminal } = kernelClasses
+  const own = rule !== undefined && builder instanceof rule ? rule : terminal
+  if (own === undefined || terminal === undefined) return false
+  const kernels = (name: string, base: abstract new (...a: never[]) => object): boolean =>
+    member(builder, name) === member(base.prototype, name)
+  if (!kernels('describeRule', own) || !kernels('filterContext', terminal)) return false
+  if (own === rule && !kernels('buildRuleDescription', own)) return false
+  if (!BUILDER_FIELDS.every((k) => readsNoCode(builder, k))) return false
+  const meta = member(builder, '_metadata')
+  if (meta !== undefined && !METADATA.every((k) => readsNoCode(meta, k))) return false
+  for (const field of ['_predicates', '_conditions']) {
+    for (const p of arrayOf(member(builder, field))) {
+      if (!readsNoCode(p, 'description')) return false
+      const d = member(p, 'description')
+      if (typeof d === 'object' ? d !== null : typeof d === 'function') return false
+    }
+  }
+  for (const x of arrayOf(member(builder, '_exclusions'))) {
+    // A pattern is read by RegExp's own `source` and `flags`: a pattern of RegExp itself, with no
+    // member of its own but `lastIndex`.
+    if (typeof x === 'string') continue
+    if (!isObj(x) || types.isProxy(x) || Object.getPrototypeOf(x) !== RegExp.prototype) return false
+    if (Reflect.ownKeys(x).some((k) => k !== 'lastIndex')) return false
+  }
+  return (
+    options === undefined || ['format', 'baseline', 'diff'].every((k) => readsNoCode(options, k))
+  )
+}
+
+/** The builder's fields a terminal reads before its request. */
+const BUILDER_FIELDS = [
+  '_reason',
+  '_metadata',
+  '_exclusions',
+  '_silentIndices',
+  '_expectAllExcluded',
+  '_predicates',
+  '_conditions',
+]
+/** The rule metadata `describeRule()` and a terminal's request read. */
+const METADATA = ['id', 'because', 'suggestion', 'docs', 'imperative']
+/** The evidence of a receipt a builder's own `collectViolations()` returns, as the host reads it. */
+const EVIDENCE = ['sourceEmpty', 'declaredEmpty', 'notRun', 'deadGlob', 'undecided']
+
+/**
+ * Whether reading `key` of `o` runs no code: `o` is no proxy, and `key` is absent or a value
+ * wherever along its prototypes it is found first.
+ */
+function readsNoCode(o: unknown, key: string): boolean {
+  for (let p: unknown = o; isObj(p); p = Object.getPrototypeOf(p)) {
+    if (types.isProxy(p)) return false
+    const d = Object.getOwnPropertyDescriptor(p, key)
+    if (d !== undefined) return 'value' in d
+  }
+  return true
+}
 
 /**
  * A request whose findings' members the host holds in `held`, asked: the kernel's answer line. Each
@@ -3276,6 +3482,7 @@ export function nativeExecuted(
       receipt,
       terminalRequest(terminal, receipt, ctx, options),
       callers.host,
+      options,
     )
   } catch (error) {
     // What a check option the caller wrote threw, thrown as eess's own call let it through.
