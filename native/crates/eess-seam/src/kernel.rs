@@ -225,19 +225,11 @@ fn answered(
 /// longest write's own text. The writes are the session's, taken, but the first `made` of each
 /// stream, which the host made already (finding 5759).
 fn beside(mut line: Value, session: &mut Session, made: (usize, usize)) -> String {
-    let mut seen = (0, 0);
+    let mut left = not_made(made);
     let writes: Vec<(&'static str, String)> = session
         .take_writes()
         .into_iter()
-        .filter(|(stream, _)| {
-            let (n, of) = if *stream == "stderr" {
-                (&mut seen.0, made.0)
-            } else {
-                (&mut seen.1, made.1)
-            };
-            *n += 1;
-            *n > of
-        })
+        .filter(|(stream, _)| left(stream))
         .collect();
     let units = |text: &str| -> usize {
         if text.is_ascii() {
@@ -1459,16 +1451,7 @@ fn terminal(
     };
     let format = format_of(request)?;
     let by_caller = |key: &str| request.get(key).is_some_and(|v| v["caller"] == true);
-    let baseline = match request.get("baseline") {
-        None | Some(Value::Null) => None,
-        Some(_) if by_caller("baseline") => None,
-        Some(given) => Some(Baseline::from_host(given)?),
-    };
-    let diff = match request.get("diff") {
-        None | Some(Value::Null) => None,
-        Some(_) if by_caller("diff") => None,
-        Some(given) => Some(DiffFilter::from_host(given)?),
-    };
+    let (baseline, diff) = known_filters(request)?;
     let callers = Callers::writing(host, given);
     let filter_new = |list: &[Violation], receipt: bool| callers.call("filterNew", list, receipt);
     let filter_to_changed =
@@ -1531,6 +1514,25 @@ fn terminal(
         threw.insert("from".to_string(), json!(from));
     }
     Ok((line, Some(made)))
+}
+
+/// The request's check options `baseline` and `diff` that eess made, as the host handed them; one
+/// the caller wrote (`{"caller": true}`) is called back, and is none of these.
+fn known_filters(
+    request: &Map<String, Value>,
+) -> Result<(Option<Baseline>, Option<DiffFilter>), String> {
+    let by_caller = |key: &str| request.get(key).is_some_and(|v| v["caller"] == true);
+    let baseline = match request.get("baseline") {
+        None | Some(Value::Null) => None,
+        Some(_) if by_caller("baseline") => None,
+        Some(given) => Some(Baseline::from_host(given)?),
+    };
+    let diff = match request.get("diff") {
+        None | Some(Value::Null) => None,
+        Some(_) if by_caller("diff") => None,
+        Some(given) => Some(DiffFilter::from_host(given)?),
+    };
+    Ok((baseline, diff))
 }
 
 /// `finishPreset(receipt, { report, expectEmpty, format, reason })`. The report mode is read by the
@@ -1761,21 +1763,29 @@ fn unmade<T: Clone>(
     writes: &[(&'static str, T)],
     made: (usize, usize),
 ) -> (Vec<(&'static str, T)>, (usize, usize)) {
-    let mut seen = (0, 0);
-    let left = writes
+    let mut left = not_made(made);
+    let unmade = writes
         .iter()
-        .filter(|(stream, _)| {
-            let (n, of) = if *stream == "stderr" {
-                (&mut seen.0, made.0)
-            } else {
-                (&mut seen.1, made.1)
-            };
-            *n += 1;
-            *n > of
-        })
+        .filter(|(stream, _)| left(stream))
         .cloned()
         .collect();
-    (left, seen)
+    let of = |s: &str| writes.iter().filter(|(stream, _)| *stream == s).count();
+    (unmade, (of("stderr"), of("stdout")))
+}
+
+/// Whether each write, asked in order by its stream, is past the first `made` of its stream (stderr,
+/// stdout), which the host made already.
+fn not_made(made: (usize, usize)) -> impl FnMut(&str) -> bool {
+    let mut seen = (0, 0);
+    move |stream| {
+        let (n, of) = if stream == "stderr" {
+            (&mut seen.0, made.0)
+        } else {
+            (&mut seen.1, made.1)
+        };
+        *n += 1;
+        *n > of
+    }
 }
 
 /// What a terminal did, as the answer line says it, its writes not yet in it.
@@ -1805,15 +1815,7 @@ fn refs(given: Given<'_>, out: &[Violation]) -> Vec<Value> {
     let mut run: Option<(usize, usize, Map<String, Value>)> = None;
     let close = |run: Option<(usize, usize, Map<String, Value>)>, refs: &mut Vec<Value>| {
         if let Some((at, to, set)) = run {
-            let mut r = Map::new();
-            r.insert("at".to_string(), json!(at));
-            if to > at + 1 {
-                r.insert("to".to_string(), json!(to));
-            }
-            if !set.is_empty() {
-                r.insert("set".to_string(), Value::Object(set));
-            }
-            refs.push(Value::Object(r));
+            refs.push(run_ref(at, to, set));
         }
     };
     for v in out {
@@ -1852,6 +1854,20 @@ fn refs(given: Given<'_>, out: &[Violation]) -> Vec<Value> {
     refs
 }
 
+/// A run of the receipt's own findings, `at` to the one before `to`, as an answer names it
+/// (`{"at", "to"?, "set"?}`), with what the filters stamped on each.
+fn run_ref(at: usize, to: usize, set: Map<String, Value>) -> Value {
+    let mut r = Map::new();
+    r.insert("at".to_string(), json!(at));
+    if to > at + 1 {
+        r.insert("to".to_string(), json!(to));
+    }
+    if !set.is_empty() {
+        r.insert("set".to_string(), Value::Object(set));
+    }
+    Value::Object(r)
+}
+
 /// A finding the kernel made, as an answer names it: its object, its keys in its constructor's
 /// order (finding 4357); a `file` the host holds named by its place (a refusal's, finding 5874).
 fn made_ref(v: &Violation) -> Value {
@@ -1878,21 +1894,13 @@ fn row_refs(columns: &Columns, stamps: &Stamps, rows: &[Row]) -> Vec<Value> {
     let mut run: Option<(usize, usize, [bool; 4])> = None;
     let close = |run: Option<(usize, usize, [bool; 4])>, refs: &mut Vec<Value>| {
         if let Some((at, to, set)) = run {
-            let mut r = Map::new();
-            r.insert("at".to_string(), json!(at));
-            if to > at + 1 {
-                r.insert("to".to_string(), json!(to));
-            }
             let mut stamped = Map::new();
             for (i, key) in KEYS.iter().enumerate() {
                 if let (true, Some(value)) = (set[i], rule[i]) {
                     stamped.insert((*key).to_string(), json!(value));
                 }
             }
-            if !stamped.is_empty() {
-                r.insert("set".to_string(), Value::Object(stamped));
-            }
-            refs.push(Value::Object(r));
+            refs.push(run_ref(at, to, stamped));
         }
     };
     for row in rows {
