@@ -46,17 +46,24 @@ and message can repeat across files.
 
 ## Root cause
 
-- `packages/core/src/violation.ts:228-230` — `subjectOf` returns
+At the native cutover baseline and accepted-list matching are eess-kernel-native's
+(crates/eess-kernel-native/src/baseline.rs `is_known`/`known_by`, about lines 664-680, matching the
+hash alone; `subject_of` in violation.rs, about line 476, has no file); the cited lines of
+packages/core/src/violation.ts, packages/ts/src/helpers/baseline.ts and core/terminal-builder.ts are
+gone or calls into it. The fix goes there with
+[plan 0532](../plans/0532-a-baseline-entry-matches-only-the-file-it-was-written-for.md)'s file check.
+
+- `packages/core/src/violation.ts` lines 228-230 at 8595143 — `subjectOf` returns
   `violation.identity ?? \`${violation.element}::${violation.message}\``.
-- `packages/ts/src/helpers/baseline.ts:237-248` hashes `rule::subjectOf(v)`.
-- `packages/core/src/baseline.ts:122-135` on `91b420a` was a second `hashViolation` with its own
+- `packages/ts/src/helpers/baseline.ts` lines 237-248 at 8595143 hashes `rule::subjectOf(v)`.
+- `packages/core/src/baseline.ts` lines 122-135 at 8595143 on `91b420a` was a second `hashViolation` with its own
   copy of the same fallback. [Bug 0389](./fixed/0389-an-accepted-warning-list-holds-the-authors-absolute-paths.md) routed both hashes through `portableSubjectOf`, without
   changing their values, so the fallback now has one definition.
-- `packages/ts/src/helpers/baseline.ts:86` documents the identity as "rule + file + content
+- `packages/ts/src/helpers/baseline.ts` line 86 at 8595143 documents the identity as "rule + file + content
   hash". The hash does not implement that, and `isKnown` matches on the hash alone.
 
-The same subject also keys `asSeverity('warn', { accepted })` (`packages/ts/src/core/terminal-builder.ts:140`, `isAccepted`) and
-`disambiguateIdentities`'s grouping (`packages/core/src/violation.ts:263`), so the same hole is in an accepted
+The same subject also keys `asSeverity('warn', { accepted })` (`packages/ts/src/core/terminal-builder.ts` line 140 at 8595143, `isAccepted`) and
+`disambiguateIdentities`'s grouping (`packages/core/src/violation.ts` line 263 at 8595143), so the same hole is in an accepted
 warning list.
 
 ## Fix
@@ -81,7 +88,7 @@ The options as they were put:
       named here before this record closes
 - [ ] a guard that does not depend on a list of producers, so the next producer cannot
       reopen it
-- [ ] the comments at `packages/ts/src/helpers/baseline.ts:86` and `packages/core/src/baseline.ts:11`
+- [ ] the comments at `packages/ts/src/helpers/baseline.ts` line 86 at 8595143 and `packages/core/src/baseline.ts:9`
       say what the hash actually covers
 - [ ] `npm run validate` green.
 

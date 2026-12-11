@@ -1,4 +1,5 @@
 import type { CollectResult } from '@nielspeter/eess'
+import { nativeCalled, nativePassed } from '@nielspeter/eess/internal'
 import type { SourceFile } from 'ts-morph'
 import type { ImportOptions } from '../core/import-options.js'
 import type { ArchProject } from '../core/project.js'
@@ -185,113 +186,127 @@ export function layeredArchitecture(
   p: ArchProject,
   options: LayeredArchitectureOptions,
 ): RuleBuilderLike[] | CollectResult {
-  const config = options
-  const constructed: string[] = []
-  validateOverrides(config.overrides, [...RULE_IDS])
-  const overrideProblems = overrideFindings(config.overrides, RULE_IDS)
+  return nativeCalled(
+    'layeredArchitecture',
+    '@nielspeter/eess-ts/presets',
+    nativePassed([p, options]),
+    () => {
+      const config = options
+      const constructed: string[] = []
+      validateOverrides(config.overrides, [...RULE_IDS])
+      const overrideProblems = overrideFindings(config.overrides, RULE_IDS)
 
-  const layerNames = Object.keys(options.layers)
-  const layerGlobs = Object.values(options.layers)
-  const sharedGlobs = options.shared ?? []
-  const builders: RuleBuilderLike[] = []
+      const layerNames = Object.keys(options.layers)
+      const layerGlobs = Object.values(options.layers)
+      const sharedGlobs = options.shared ?? []
+      const builders: RuleBuilderLike[] = []
 
-  // --- Layer order (slices) ---
-  const layerDef: Record<string, string> = {}
-  for (const [name, glob] of Object.entries(options.layers)) {
-    layerDef[name] = glob
-  }
-
-  builders.push(
-    ...collectRule(
-      slices(p)
-        .assignedFrom(layerDef)
-        .should()
-        .respectLayerOrder(layerNames, options.importOptions ?? {}),
-      {
-        id: 'preset/layered/layer-order',
-        because:
-          'an import against the declared layer order inverts the architecture — the outer layer becomes a dependency of the inner one',
-        suggestion:
-          'Depend inwards only. Move the shared piece into the inner layer, or invert the call with an interface the inner layer declares and the outer implements.',
-        imperative: 'Do NOT import outwards across layers — depend inwards only',
-      },
-      'error',
-      config,
-      constructed,
-    ),
-  )
-
-  // --- No cycles ---
-  builders.push(
-    ...collectRule(
-      slices(p).assignedFrom(layerDef).should().beFreeOfCycles(options.importOptions),
-      {
-        id: 'preset/layered/no-cycles',
-        because:
-          'layers in a cycle have no order, so the layering they are declared with means nothing. Since v0.48.0 a cycle formed by `export … from` (a barrel) IS detected; dynamic `import()` still is not, deliberately, because it is lazy and is usually the fix rather than the fault.',
-        suggestion:
-          'Break the cycle at its weakest edge: move the shared type into the inner layer, or invert one direction with an interface.',
-        imperative: 'Do NOT create an import cycle between layers',
-      },
-      'error',
-      config,
-      constructed,
-    ),
-  )
-
-  // --- Innermost isolation (strict mode) ---
-  if (options.strict && layerNames.length > 0) {
-    const innermostName = layerNames[layerNames.length - 1]
-    const innermostGlob = innermostName !== undefined ? options.layers[innermostName] : undefined
-    if (innermostName && innermostGlob) {
-      const allowedGlobs = [innermostGlob, ...sharedGlobs]
+      // --- Layer order (slices) ---
+      const layerDef: Record<string, string> = {}
+      for (const [name, glob] of Object.entries(options.layers)) {
+        layerDef[name] = glob
+      }
 
       builders.push(
         ...collectRule(
-          modules(p)
-            .that()
-            .resideInFolder(innermostGlob)
+          slices(p)
+            .assignedFrom(layerDef)
             .should()
-            // Forwarded, like `respectLayerOrder` and `beFreeOfCycles`. This is
-            // an isolation rule and `docs/presets.md` promises the option reaches
-            // them; measured before the fix, `{ ignoreTypeImports: true }` cleared
-            // `layer-order` and left `innermost-isolation` reporting the SAME
-            // erased edge — one preset answering the project's one question twice.
-            .onlyImportFromWithOptions(allowedGlobs, options.importOptions ?? {}),
+            .respectLayerOrder(layerNames, options.importOptions ?? {}),
           {
-            id: 'preset/layered/innermost-isolation',
+            id: 'preset/layered/layer-order',
             because:
-              'the innermost layer is the one everything else depends on, so any dependency it takes is inherited by the entire system',
+              'an import against the declared layer order inverts the architecture — the outer layer becomes a dependency of the inner one',
             suggestion:
-              'Keep it self-contained: move the dependency outwards, or express what it needs as an interface the innermost layer declares and an outer layer implements.',
-            imperative: 'Do NOT add dependencies to the innermost layer',
+              'Depend inwards only. Move the shared piece into the inner layer, or invert the call with an interface the inner layer declares and the outer implements.',
+            imperative: 'Do NOT import outwards across layers — depend inwards only',
           },
           'error',
           config,
           constructed,
         ),
       )
-    }
-  }
 
-  // --- Type imports only for specified layers ---
-  if (options.typeImportsAllowed && options.typeImportsAllowed.length > 0) {
-    builders.push(
-      ...applyTypeImportRules(p, options.typeImportsAllowed, layerGlobs, config, constructed),
-    )
-  }
+      // --- No cycles ---
+      builders.push(
+        ...collectRule(
+          slices(p).assignedFrom(layerDef).should().beFreeOfCycles(options.importOptions),
+          {
+            id: 'preset/layered/no-cycles',
+            because:
+              'layers in a cycle have no order, so the layering they are declared with means nothing. Since v0.48.0 a cycle formed by `export … from` (a barrel) IS detected; dynamic `import()` still is not, deliberately, because it is lazy and is usually the fix rather than the fault.',
+            suggestion:
+              'Break the cycle at its weakest edge: move the shared type into the inner layer, or invert one direction with an interface.',
+            imperative: 'Do NOT create an import cycle between layers',
+          },
+          'error',
+          config,
+          constructed,
+        ),
+      )
 
-  // --- Restricted packages ---
-  if (options.restrictedPackages) {
-    builders.push(...applyRestrictedPackages(p, options.restrictedPackages, config, constructed))
-  }
+      // --- Innermost isolation (strict mode) ---
+      if (options.strict && layerNames.length > 0) {
+        const innermostName = layerNames[layerNames.length - 1]
+        const innermostGlob =
+          innermostName !== undefined ? options.layers[innermostName] : undefined
+        if (innermostName && innermostGlob) {
+          const allowedGlobs = [innermostGlob, ...sharedGlobs]
 
-  // Unknown override keys FIRST: they say the configuration is wrong, which
-  // the reader needs before any finding produced under it (bug 0038).
-  // Constructed, not merely known: a rule whose option was never enabled, or that
-  // was overridden `off`, is not built — so a declaration naming it is dead.
-  return deliver(
-    [...overrideProblems, ...declaredEmptyFindings(config.expectEmpty, constructed), ...builders],
-    options,
+          builders.push(
+            ...collectRule(
+              modules(p)
+                .that()
+                .resideInFolder(innermostGlob)
+                .should()
+                // Forwarded, like `respectLayerOrder` and `beFreeOfCycles`. This is
+                // an isolation rule and `docs/presets.md` promises the option reaches
+                // them; measured before the fix, `{ ignoreTypeImports: true }` cleared
+                // `layer-order` and left `innermost-isolation` reporting the SAME
+                // erased edge — one preset answering the project's one question twice.
+                .onlyImportFromWithOptions(allowedGlobs, options.importOptions ?? {}),
+              {
+                id: 'preset/layered/innermost-isolation',
+                because:
+                  'the innermost layer is the one everything else depends on, so any dependency it takes is inherited by the entire system',
+                suggestion:
+                  'Keep it self-contained: move the dependency outwards, or express what it needs as an interface the innermost layer declares and an outer layer implements.',
+                imperative: 'Do NOT add dependencies to the innermost layer',
+              },
+              'error',
+              config,
+              constructed,
+            ),
+          )
+        }
+      }
+
+      // --- Type imports only for specified layers ---
+      if (options.typeImportsAllowed && options.typeImportsAllowed.length > 0) {
+        builders.push(
+          ...applyTypeImportRules(p, options.typeImportsAllowed, layerGlobs, config, constructed),
+        )
+      }
+
+      // --- Restricted packages ---
+      if (options.restrictedPackages) {
+        builders.push(
+          ...applyRestrictedPackages(p, options.restrictedPackages, config, constructed),
+        )
+      }
+
+      // Unknown override keys FIRST: they say the configuration is wrong, which
+      // the reader needs before any finding produced under it (bug 0038).
+      // Constructed, not merely known: a rule whose option was never enabled, or that
+      // was overridden `off`, is not built — so a declaration naming it is dead.
+      return deliver(
+        [
+          ...overrideProblems,
+          ...declaredEmptyFindings(config.expectEmpty, constructed),
+          ...builders,
+        ],
+        options,
+      )
+    },
   )
 }

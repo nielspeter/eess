@@ -4,6 +4,8 @@
 
 **Accepted** (March 2026)
 
+**Amended by** [ADR-025](./025-the-engines-are-native-and-the-host-languages-write-the-rules.md) (Accepted 2026-12-09): Vitest is the only runner of TypeScript tests; the native engines' recorded cases replay under `cargo test`, and the toolchain gains a pinned Rust toolchain.
+
 **Amended by** [ADR-020](./020-a-package-supports-a-runtime-only-where-ci-checks-it-there.md) (Accepted 2026-10-16) in its runtime half: a package may claim Bun where CI checks it there, and CI then runs vitest on the Bun runtime for that package. Local development on Node and npm stays, and Bun's own test runner stays out. The Enforcement row for "No Bun" is split accordingly.
 
 ## Context

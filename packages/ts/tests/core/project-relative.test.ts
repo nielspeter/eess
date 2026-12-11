@@ -4,12 +4,7 @@ import { Project } from 'ts-morph'
 import type { SourceFile } from 'ts-morph'
 import { project, workspace, resetProjectCache } from '../../src/core/project.js'
 import { resideInFolder } from '../../src/predicates/identity.js'
-import {
-  isProjectRelative,
-  rootFromTsConfigPath,
-  relativeToRoot,
-  rootOf,
-} from '../../src/core/project-relative.js'
+import { rootFromTsConfigPath, relativeToRoot, rootOf } from '../../src/core/project-relative.js'
 
 const fixture = path.resolve(import.meta.dirname, '../fixtures/workspace-roots')
 
@@ -29,15 +24,6 @@ describe('project-relative root registry (plan 0148 Phase 1)', () => {
     // by another. Reachable in a container that mounts the repo at `/`.
     expect(rootFromTsConfigPath('/tsconfig.json')).toBe('/')
     expect(rootFromTsConfigPath('')).toBeUndefined()
-  })
-
-  it('a ".." segment is a fault, not a project-relative glob', () => {
-    // `relativeToRoot` returns undefined for anything above the root,
-    // deliberately — so a `../` glob would normalize to nothing and be
-    // reported with causes that are not true.
-    expect(isProjectRelative('../x/**')).toBe(false)
-    expect(isProjectRelative('./x/**')).toBe(false)
-    expect(isProjectRelative('src/x/**')).toBe(true)
   })
 
   it('a file outside the project root is never matched relatively', () => {

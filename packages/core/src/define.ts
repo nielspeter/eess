@@ -1,4 +1,5 @@
 import type { Predicate } from './predicate.js'
+import { called as nativeCalled, passed as nativePassed } from './native-seam.js'
 import type { DeclaredGlobs } from './glob-site.js'
 import type { Condition, ConditionContext } from './condition.js'
 import type { ArchViolation } from './violation.js'
@@ -55,7 +56,14 @@ export function definePredicate<T>(
   test: (element: T) => boolean,
   globs?: DeclaredGlobs,
 ): Predicate<T> {
-  return { description, test, globs }
+  return nativeCalled(
+    'definePredicate',
+    '@nielspeter/eess',
+    nativePassed([description, test, globs]),
+    () => {
+      return { description, test, globs }
+    },
+  )
 }
 
 /**
@@ -92,5 +100,12 @@ export function defineCondition<T>(
   evaluate: (elements: T[], context: ConditionContext) => ArchViolation[],
   globs?: DeclaredGlobs,
 ): Condition<T> {
-  return { description, evaluate, globs }
+  return nativeCalled(
+    'defineCondition',
+    '@nielspeter/eess',
+    nativePassed([description, evaluate, globs]),
+    () => {
+      return { description, evaluate, globs }
+    },
+  )
 }

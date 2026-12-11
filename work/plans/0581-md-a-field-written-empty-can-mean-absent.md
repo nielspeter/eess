@@ -11,7 +11,7 @@
 - **Created:** 2026-11-01
 - **Decided on the review (2026-11-01), each overrulable:**
   - The member is `FieldOptions.empty?: 'unreadable' | 'absent'`, default `'unreadable'`
-    (`packages/md/src/model/fields.ts:85`).
+    (`packages/md/src/model/fields.ts:27`).
   - `'absent'` is keyed on a label **written** blank: the occurrence's `raw` is blank and its field
     ends at once (the next non-blank line is another label, a heading, a thematic break or the end
     of the region), decided before the caller's `value` runs. An occurrence that is empty only
@@ -24,13 +24,13 @@
 
 ## Problem
 
-`readFields` (`packages/md/src/model/fields.ts:277`) yields an occurrence whose cut value is empty
+`readFields` (`packages/md/src/model/fields.ts` line 277 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-md-native/src/fields.rs`)) yields an occurrence whose cut value is empty
 with the value `''`, and every reader reports it as unreadable. That is right by default, and it
 leaves a corpus whose convention is "blank means not yet" no way to write the optional rule for the
 blank case; the workaround an adopter reaches for turns its required-field rule green (the
 proposal's Measured row 4). The review found the proposal's mechanism keyed on the wrong set: "an
 occurrence whose values are all empty" is `isEmpty` after the cut
-(`packages/md/src/model/field-resolve.ts:37`), which holds for four shapes that are not written
+(`packages/md/src/model/field-resolve.ts` line 37 at 8595143 (deleted at the native cutover; now `proto/eess-native/crates/eess-md-native/src/field_reading.rs`)), which holds for four shapes that are not written
 empty, and under `'absent'` each would be silently dropped (its Critical 1).
 
 ## Phase 0: the proposal's changes, before this plan can be promoted
@@ -46,7 +46,7 @@ The review's recommended next step lists these. Each is closed when the proposal
       gets the verdict it would get without those lines; only the final "no field" cause is replaced
       by one naming the empty line.
 - [ ] The reworded message: a noun phrase opening with "no", naming the option and giving the fix,
-      with the `agreeWithFolder` F4 text verbatim (`packages/md/src/conditions/agree-with-folder.ts:377`)
+      with the `agreeWithFolder` F4 text verbatim (`packages/md/src/conditions/agree-with-folder.ts` line 377 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-md-native/src/agree_rule.rs`))
       and the F5-to-F4 routing change stated (Important 2).
 - [ ] Break class 1 restated against the condition form, `docs().should().haveField(spec)`
       (Important 3).
@@ -61,19 +61,19 @@ The review's recommended next step lists these. Each is closed when the proposal
       (Important 7).
 - [ ] The docs passage on optional and required fields (Important 8).
 - [ ] The `agreeWithFolder` region crash (it never calls `checkRegion`,
-      `packages/md/src/model/fields.ts:63`) is recorded as its own bug,
+      `packages/md/src/model/fields.ts` line 63 at 8595143) is recorded as its own bug,
       [bug 0588](../bugs/0588-agree-with-folder-never-checks-its-region.md). Before this plan is Ready, it
       says whether it closes that bug too: the one validator is their shared root cause.
 
 ## Phases
 
 1. **The reading, classified once.** `readFields` marks an occurrence written empty, with an
-   internal, unexported marker; `resolveField` (`packages/md/src/model/field-resolve.ts:48`),
-   `fieldVerdict` (`packages/md/src/model/field-verdict.ts:208`) and `fieldTerms`
-   (`packages/md/src/builders/vocabulary.ts:260`) apply it, branching on `=== 'absent'`. The
-   existing `'absent'` cause kind (`packages/md/src/model/field-verdict.ts:32`) carries the verdict;
+   internal, unexported marker; `resolveField` (`packages/md/src/model/field-resolve.ts` line 48 at 8595143),
+   `fieldVerdict` (`packages/md/src/model/field-verdict.ts` line 208 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-md-native/src/field_reading.rs`)) and `fieldTerms`
+   (`packages/md/src/builders/vocabulary.ts` line 260 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-md-native/src/terms_rule.rs`)) apply it, branching on `=== 'absent'`. The
+   existing `'absent'` cause kind (`packages/md/src/model/field-verdict.ts` line 32 at 8595143) carries the verdict;
    `predicateHaveField` already reads only `'unreadable'` as undecided
-   (`packages/md/src/builders/have-field.ts:84`). `checkFieldOptions` refuses an unknown `empty`
+   (`packages/md/src/builders/have-field.ts` line 84 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-md-native/src/field_reading.rs`)). `checkFieldOptions` refuses an unknown `empty`
    when the rule is built. The plan's Decisions say, in writing, how the option sits with
    [ADR-021](../../adr/021-a-predicate-that-cannot-judge-a-subject-says-so.md): the declaration
    makes one shape judgeable and everything else stays undecided; and that it qualifies, not

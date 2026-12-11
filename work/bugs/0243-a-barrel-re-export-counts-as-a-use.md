@@ -15,7 +15,7 @@
 
 ## Symptom
 
-`eess/no-unused-exports` (`arch.internal.rules.ts:134`) asserts that a module
+`eess/no-unused-exports` (`arch.internal.rules.ts:130`) asserts that a module
 under `packages/*/src` exports nothing unreferenced, excluding the entry points,
 _"because entry-point exports exist for consumers; internal ones must be used"_.
 
@@ -94,6 +94,12 @@ telling this repo to delete the accessor that lets `preset-dispatch.test.ts`
 exercise a finding constructor — the opposite of what 0190 wants.
 
 ## Fix
+
+At the native cutover the predicate is eess-ts-native's (`crates/eess-ts-native/src/unused.rs`,
+which follows every re-export as a reference), so a barrel re-export still counts as a use; the rule
+is `arch.internal.rules.ts` (about line 148). The four symbols measured (`ApplyResult`,
+`Describable`, `SharedCliConfig`, `isSilent`) are no longer on `packages/core/src/internal.ts`, so
+the count needs re-measuring.
 
 Narrow the predicate rather than widen the rule: **a re-export is not a use.**
 Scoped to `/internal`, a symbol needs at least one reference that is not an

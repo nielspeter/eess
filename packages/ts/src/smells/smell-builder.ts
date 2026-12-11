@@ -1,11 +1,10 @@
+import { notJudgedByTheEngine, notPlanned } from '../core/native-hooks.js'
 import type { ArchProject } from '../core/project.js'
 import type { CollectResult } from '../core/terminal-builder.js'
 import type { ArchViolation } from '@nielspeter/eess'
 import type { GlobNode } from '@nielspeter/eess'
-import { stampGlobs } from '@nielspeter/eess/internal'
-import { globAnyOf, collectResult } from '@nielspeter/eess'
+import { nativeSteps } from '@nielspeter/eess/internal'
 import { TerminalBuilder } from '../core/terminal-builder.js'
-import { isProjectRelative } from '../core/project-relative.js'
 
 /**
  * Base class for smell detector builders.
@@ -36,35 +35,11 @@ export abstract class SmellBuilder extends TerminalBuilder {
    */
   /** This family counts function bodies, not subjects — plan 0099. */
   protected override examinedUnitNoun(): string {
-    return 'function bodies'
+    return notJudgedByTheEngine('SmellBuilder.examinedUnitNoun()')
   }
 
   protected override narrowingHint(): string | undefined {
-    const applied = [`minLines(${String(this._minLines)})`]
-    if (this._folders.length > 0) applied.push(`inFolder(${this._folders.join(', ')})`)
-    if (this._ignorePaths.length > 0) applied.push(`ignorePaths(${this._ignorePaths.join(', ')})`)
-    if (this._ignoreTests) applied.push('ignoreTests()')
-    // The "you did not write it" clause is TRUE only while the value is still the
-    // default. Rendered with an author-written `.minLines(500)` it said
-    // "minLines(500) — minLines defaults to 5, a default you did not write",
-    // which is false on the path that produced it: an agent goes hunting for
-    // where 5 comes from and never touches the 500 that is the actual fault.
-    // ADR-009 rule 2, on an unsuppressable hard failure.
-    // States the filters as FACT, and does not claim they caused the emptiness.
-    //
-    // "Its own narrowing removed them" asserts removal. Measured on a types-only
-    // corpus with the default threshold: there were zero function bodies, so
-    // `minLines` removed nothing — the sentence named a false cause and pointed at
-    // a knob that `agentGuardrails` and `strictBoundaries` expose no setter for,
-    // on an unsuppressable hard failure. `narrowingHint()`'s own docstring
-    // promises the caller "names the possibility rather than asserting a cause it
-    // cannot verify"; this is the family honouring that rather than the base
-    // softening it afterwards.
-    const wroteItThemselves = this._minLines !== DEFAULT_MIN_LINES
-    return wroteItThemselves
-      ? `Its narrowing was: ${applied.join(', ')}.`
-      : `Its narrowing was: ${applied.join(', ')}` +
-          ` — minLines defaults to ${String(DEFAULT_MIN_LINES)}, a default you did not write.`
+    return notJudgedByTheEngine('SmellBuilder.narrowingHint()')
   }
 
   constructor(protected readonly project: ArchProject) {
@@ -123,39 +98,7 @@ export abstract class SmellBuilder extends TerminalBuilder {
    * form one `any` node rather than one node each.
    */
   override globs(): readonly GlobNode[] {
-    const trees: GlobNode[] = []
-    if (this._folders.length > 0) {
-      trees.push(
-        stampGlobs(
-          // `every()`, and it is wrong — left alone deliberately, because the
-          // other reading is wrong in the worse direction. One `base` is
-          // collapsed over a SET whose runtime decides per glob, so a mixed
-          // `inFolder(['src/a/**', '*/b/**'])` has no honest answer here:
-          // `every` declares `'absolute'` and reports the working relative glob
-          // as dead (a false RED), while `some` declares `'normalized'` and lets
-          // the genuinely dead `'*/b/**'` — which `readsRootRelativePath`
-          // withholds the second view from — escape the `unanchored` branch
-          // entirely (a false GREEN). ADR-009 takes the red.
-          //
-          // The real answer is a per-glob base, which needs `globAnyOf` to accept
-          // one per child — a kernel surface change, recorded as bug 0341 rather
-          // than ridden in on 0339.
-          globAnyOf(
-            this._folders,
-            'file-path',
-            this._folders.every((g) => isProjectRelative(g)) ? 'normalized' : 'absolute',
-          ),
-          'discovery',
-          (g) => `inFolder("${g.glob}")`,
-        ),
-      )
-    }
-    for (const glob of this._ignorePaths) {
-      trees.push(
-        stampGlobs(globAnyOf([glob], 'file-path'), 'exclusion', (g) => `ignorePaths("${g.glob}")`),
-      )
-    }
-    return trees
+    return notPlanned('SmellBuilder.globs()')
   }
 
   /** Group violation output by directory. */
@@ -181,7 +124,7 @@ export abstract class SmellBuilder extends TerminalBuilder {
 
   /** Delegate to detect() for the terminal builder pipeline. */
   protected collectViolations(): CollectResult {
-    return collectResult(this.detect(), { examined: this.examinedUnits() })
+    return notJudgedByTheEngine('SmellBuilder.collectViolations()')
   }
 
   /** Subclasses implement: run detection, return violations. */
@@ -201,3 +144,4 @@ export abstract class SmellBuilder extends TerminalBuilder {
   /** Subclasses implement: human-readable rule description. */
   protected abstract describe(): string
 }
+nativeSteps(SmellBuilder)

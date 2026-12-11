@@ -321,7 +321,7 @@ fails the build` and `accepts a repository that extends the base through an inte
   `BUGS.md` rows sat one line lower, since the board gained a row above them, and were found there.
   The dry run gave 700 fixes and 88 refusals (the table's 89, less one on an excluded line).
 - Judge 1 (Fable; seed 20261028) read the 94 fixes in the ts-archunit range, among them
-  [bug 0356](../../bugs/0356-project-memoizes-for-process-lifetime-so-a-module-scope-export-builds-every-project.md)'s line 69 carried from lane 2, and 20 sampled:
+  [bug 0356](../../bugs/fixed/0356-project-memoizes-for-process-lifetime-so-a-module-scope-export-builds-every-project.md)'s line 69 carried from lane 2, and 20 sampled:
   113 right, 1 wrong. That carried line names ts-archunit plans 0075 and 0076, the element- and
   module-edges caches, as the code comments under `packages/ts` show; it went into `JUDGED_WRONG`
   and was reworded by hand. No other fix in the lane targets ts-archunit plan 0075's eess namesake, and lane 2's
@@ -339,7 +339,7 @@ fails the build` and `accepts a repository that extends the base through an inte
   Judge 2 (Fable), given no reasons, read 72: every rewording and fence, and the 27 hand links in
   files naming ts-archunit with a number in its range. 66 right, 6 wrong, every one a change of
   meaning with the referent right: four rewordings altered verbatim quotes of source comments
-  ([bug 0233](../../bugs/0233-an-exclusion-that-suppresses-every-violation-is-silent.md)'s quoted `execute-rule.ts` comment and three in [bug 0351](../../bugs/0351-an-adr-citation-in-a-source-comment-is-gated-by-nothing.md)), one turned a recorded
+  ([bug 0233](../../bugs/fixed/0233-an-exclusion-that-suppresses-every-violation-is-silent.md)'s quoted `execute-rule.ts` comment and three in [bug 0351](../../bugs/0351-an-adr-citation-in-a-source-comment-is-gated-by-nothing.md)), one turned a recorded
   misnumbering into the corrected form, and one board row came to say the wrong ADR has no rules.
   Each was put right: the quotes are fenced whole as they stood at the base, the fix's own link
   inside one of them going with it, and the two sentences say what was cited and how.
@@ -348,8 +348,8 @@ fails the build` and `accepts a repository that extends the base through an inte
   its line 58, in inline code. [Bug 0183](../../bugs/0183-upstream-citations-are-pinned-to-a-moving-branch.md), which is about those links, keeps its URL visible in inline
   code.
 - **A wrong link shipped, and a retro read found two more.** The lane's review found that `--apply`
-  had linked [bug 0335](../../bugs/0335-the-binding-resolver-asks-the-checker-once-per-identifier.md)'s mention of the module-edges per-file cache, ts-archunit plan 0076
-  (`packages/ts/src/core/module-edges.ts` cites it), to eess's [plan 0076](../0076-broader-deterministic-autofix.md). [Bug 0335](../../bugs/0335-the-binding-resolver-asks-the-checker-once-per-identifier.md) does not name
+  had linked [bug 0335](../../bugs/fixed/0335-the-binding-resolver-asks-the-checker-once-per-identifier.md)'s mention of the module-edges per-file cache, ts-archunit plan 0076
+  (`packages/ts/src/core/module-edges.ts` cites it), to eess's [plan 0076](../0076-broader-deterministic-autofix.md). [Bug 0335](../../bugs/fixed/0335-the-binding-resolver-asks-the-checker-once-per-identifier.md) does not name
   ts-archunit, so no judge read it. The cause is the engine: its code under `packages/*/src` came
   from ts-archunit, its comments cite 136 numbers inside ts-archunit's range, and records copy them
   without naming the project. So the links lanes 2 to 4 had written to a number in that range were read. A first retro read
@@ -360,7 +360,7 @@ fails the build` and `accepts a repository that extends the base through an inte
   (`retro2-set.py`, kept with the evidence), and the 432 the first retro had not matched exactly were
   read by two more judges (Fable), each reason quoting the passage: 430 right, 2 wrong, the two the
   re-check had found by hand. Five wrong in all.
-  [Bug 0335](../../bugs/0335-the-binding-resolver-asks-the-checker-once-per-identifier.md)'s; [bug 0268](../../bugs/0268-doctor-gives-a-clean-bill-to-a-builder-that-enforces-nothing.md)'s, which is ts-archunit plan 0069, "no rule may certify nothing"
+  [Bug 0335](../../bugs/fixed/0335-the-binding-resolver-asks-the-checker-once-per-identifier.md)'s; [bug 0268](../../bugs/0268-doctor-gives-a-clean-bill-to-a-builder-that-enforces-nothing.md)'s, which is ts-archunit plan 0069, "no rule may certify nothing"
   (`packages/ts/src/cli/rule-file-findings.ts` cites it by name); and [ADR-013](../../../adr/013-the-kernel-takes-the-fact-not-the-project.md)'s, which is
   ts-archunit's ADR-008 rule 2, eess's [ADR-009](../../../adr/009-agent-first-failure-surfaces.md) rule 2, now written as both; and [proposal 007](../../proposals/007-ts-expose-terminalbuilder-declared-state.md)'s and [proposal 010](../../proposals/010-ts-performance-at-scale.md)'s, each a code comment's ts-archunit ADR-008, eess's [ADR-009](../../../adr/009-agent-first-failure-surfaces.md). Each is reworded. Two more links the fix had put inside
   [proposal 017](../../proposals/017-md-blocks-to-check-a-documents-shape.md)'s quoted examples of a reference "written as text" contradicted their sentence and
@@ -717,7 +717,7 @@ document. Every new number was reproduced at 4a43bcc4.
       [spike 0540](../../spikes/0540-one-join-over-every-source.md) (lines 47, 48, 54); ts-archunit plan 0075 excluded and reworded, the GitHub links left as
       recorded as fenced probe input, Decision 1 corrected)
 - [x] Phase 4 — `work/bugs/` (live) (carried from lane 2, for the judge:
-      [bug 0356](../../bugs/0356-project-memoizes-for-process-lifetime-so-a-module-scope-export-builds-every-project.md)'s
+      [bug 0356](../../bugs/fixed/0356-project-memoizes-for-process-lifetime-so-a-module-scope-export-builds-every-project.md)'s
       mention of a plan numbered 0075 at line 69, read as ts-archunit's; the ts-archunit GitHub
       links in [bug 0183](../../bugs/0183-upstream-citations-are-pinned-to-a-moving-branch.md) (line 22)
       and [bug 0538](../../bugs/0538-a-metric-baseline-never-tightens.md) (line 24); ts-archunit plan 0075 confirmed by judge 1 and reworded, the

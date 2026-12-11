@@ -29,7 +29,12 @@ exits 1.
 
 ## Root cause
 
-The instruction is a fixed string (`packages/ts/src/cli/commands/explain.ts:69-71`). `explain`
+At the native cutover the instruction is a fixed string in eess-ts-native
+(crates/eess-ts-native/src/hosted.rs `explain_agent`, about line 84);
+packages/ts/src/cli/commands/explain.ts (lines 69-71) is gone. The fix (name the rule files when no
+config does) goes there.
+
+The instruction is a fixed string (`packages/ts/src/cli/commands/explain.ts` lines 69-71 at 8595143). `explain`
 knows the rule files it was given, but the instruction never names them, so it is right only when
 a config names the rule files.
 

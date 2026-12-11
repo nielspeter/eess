@@ -33,7 +33,12 @@ missing `forms` from a plain-JavaScript caller (its method re-check, 2026-11-06)
 
 ## Root cause
 
-The field builders validate the region (`checkRegion`, `packages/md/src/model/fields.ts:63`, called by
+At the native cutover a field rule's labels are compiled in eess-md-native
+(`crates/eess-md-native/src/fields.rs` grammar `new`, about line 359) and the existing refusal of
+bad forms is in `src/judge.rs` about lines 1265 and 1286; `model/fields.ts` only calls them. The fix
+(refuse an empty or blank label beside the forms refusal) goes there.
+
+The field builders validate the region (`checkRegion`, `packages/md/src/model/fields.ts` line 63 at 8595143, called by
 each builder) but not the label or the forms. [ADR-022](../../adr/022-eess-mds-root-fixes-no-documents-shape.md) clause 1 makes both required with no default;
 an empty value defeats that the same way an omitted one would.
 

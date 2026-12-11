@@ -1,4 +1,4 @@
-import type { Diagram } from '../parser/generated/ast.js'
+import type { Diagram } from '../parser/ast.js'
 
 export interface ArchProject {
   readonly source: string

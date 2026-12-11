@@ -23,13 +23,13 @@ kernel's `notExistCondition` and these five are not.
 
 Each copy builds its finding differently. Measured 2026-10-18 on main:
 
-| copy                                                        | name in the message                                                                                        | finding built by                                                                              | code frame |
-| ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- | ---------- |
-| eess-ts `packages/ts/src/conditions/structural.ts:145`      | `getElementName(element)`                                                                                  | `createViolation` (`packages/ts/src/core/violation.ts`)                                       | yes        |
-| eess-ts `packages/ts/src/conditions/function.ts:56`         | `fn.getName() ?? '<anonymous>'`                                                                            | a literal: `rule`, `element`, `file`, `line`, `message`, `because` only                       | no         |
-| eess-ts `packages/ts/src/conditions/call.ts:58`             | `callNameForMessage(archCall, context)`, reading `context.identifyByArgument` (`conditions/call.ts:50-52`) | `createCallViolation` (`conditions/call.ts:19`), a literal of the same six fields             | no         |
-| eess-ts `packages/ts/src/conditions/jsx.ts:36`              | `` `<${el.getName()}>` ``                                                                                  | `createJsxViolation`, over `createViolation`                                                  | yes        |
-| eess-mermaid `packages/mermaid/src/conditions/class.ts:110` | `` `class ${c.name}` ``                                                                                    | `classViolation`, over mermaid's `createViolation` (`packages/mermaid/src/core/violation.ts`) | yes        |
+| copy                                                                                                                                                                         | name in the message                                                                                                         | finding built by                                                                                  | code frame |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- | ---------- |
+| eess-ts `packages/ts/src/conditions/structural.ts` line 145 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-ts-native/src/eval.rs`)                | `getElementName(element)`                                                                                                   | `createViolation` (`packages/ts/src/core/violation.ts`)                                           | yes        |
+| eess-ts `packages/ts/src/conditions/function.ts` line 56 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-ts-native/src/fn_eval.rs`)                | `fn.getName() ?? '<anonymous>'`                                                                                             | a literal: `rule`, `element`, `file`, `line`, `message`, `because` only                           | no         |
+| eess-ts `packages/ts/src/conditions/call.ts` line 58 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-ts-native/src/calls.rs`)                      | `callNameForMessage(archCall, context)`, reading `context.identifyByArgument` (`conditions/call.ts` lines 50-52 at 8595143) | `createCallViolation` (`conditions/call.ts` line 19 at 8595143), a literal of the same six fields | no         |
+| eess-ts `packages/ts/src/conditions/jsx.ts` line 36 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-ts-native`)                                    | `` `<${el.getName()}>` ``                                                                                                   | `createJsxViolation`, over `createViolation`                                                      | yes        |
+| eess-mermaid `packages/mermaid/src/conditions/class.ts` line 110 at 8595143 (deleted at the native cutover; now `proto/eess-native/crates/eess-mermaid-native/src/rules.rs`) | `` `class ${c.name}` ``                                                                                                     | `classViolation`, over mermaid's `createViolation` (`packages/mermaid/src/core/violation.ts`)     | yes        |
 
 So the migration is one call per copy, but not "one line each": each passes its own `name` and its
 own `toViolation`, and `function.ts`'s literal becomes a local constructor.
@@ -106,7 +106,7 @@ against what main actually emits rather than against what the old tests happened
   copies, a rule selecting exactly one element, asserted twice with `toStrictEqual`, which tells an
   absent key from one holding `undefined` (decision 3, round five):
   - **bare** (no `.rule()`, no `.because()`): no metadata, so eess-ts's `applyFilters` stamps
-    nothing (`packages/ts/src/core/execute-rule.ts:112-133` runs only when the rule has an id,
+    nothing (`packages/ts/src/core/execute-rule.ts` lines 112-133 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-kernel-native/src/terminal.rs`) runs only when the rule has an id,
     reason, `because`, `suggestion` or `docs`). The expected object is exactly the copy's own keys
     plus the terminal's `severity`. Measured on main for the `function.ts` copy:
     `rule, element, file, line, message, because, severity`, with `because` holding `undefined` and
@@ -123,7 +123,7 @@ against what main actually emits rather than against what the old tests happened
 - The `calls()` row with `identifyByArgument` set (coordinator's decision 4): a `calls()` rule
   selecting a call whose argument is a string literal, with `identifyByArgument: 0`, asserting the
   message names the call with its argument, and that an argument longer than 80 characters is
-  elided in the message and not in `element` (`conditions/call.ts:44-48`).
+  elided in the message and not in `element` (`conditions/call.ts` lines 44-48 at 8595143).
 - `packages/mermaid/tests/builders/class-rule-builder.test.ts`: the same two variants with
   `toStrictEqual`, over
   `classes(diagram(…)).that().haveNameMatching(/^Legacy$/).should().notExist()`. Measured on main:
@@ -155,7 +155,7 @@ byte-identity proof.
 - Phase 1's tests, green on main before Phase 2 and unedited after it.
 - Each dialect's existing `notExist` tests, green.
 - eess-ts's `it('no symbol behind @nielspeter/eess/internal is reachable from eess-ts')`
-  (`packages/ts/tests/standalone-surface.test.ts:91`), green: nothing new is exported.
+  (`packages/ts/tests/standalone-surface.test.ts:59`), green: nothing new is exported.
 
 **Sabotage rows**, run in a worktree after Phase 2. Each must turn its named test red:
 

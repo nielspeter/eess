@@ -11,7 +11,7 @@
 - **Origin:** self-found 2026-10-07, checking an inbound report whose own claim did not hold. The
   report said the block "drops `because` and `suggestion`". That is by design, and applies to eess-ts rules too:
   the block carries one imperative per rule and leaves `because`/`suggestion` to
-  `check --format json` (`packages/ts/src/cli/commands/explain.ts:104-105`).
+  `check --format json` (`packages/ts/src/cli/commands/explain.ts` lines 104-105 at 8595143).
 - **Reported:** 2026-10-07
 
 ## Symptom
@@ -39,13 +39,19 @@ Declaring `imperative` in `.rule({ … })` prints that text instead, which is th
 
 ## Root cause
 
+At the native cutover the agent block is eess-ts-native's (crates/eess-ts-native/src/hosted.rs
+`explain_agent`, about lines 76-114, with eval/queries.rs `imperative_of`, about lines 963-980);
+packages/ts/src/core/rule-declaration.ts is gone and cli/commands/explain.ts (37 lines) no longer
+builds bullets. The fix goes there; packages/core/src/rule-description.ts's comment (about lines
+66-72) still needs correcting.
+
 The bullet is `d.imperative ?? (d.rule || 'Follow the architecture rule.')`
-(`packages/ts/src/cli/commands/explain.ts:106`). Two paths reach a description that starts at the
+(`packages/ts/src/cli/commands/explain.ts` line 106 at 8595143). Two paths reach a description that starts at the
 selector, not at the subject:
 
 - **eess-ts rules.** `buildImperative` makes a "Do NOT / MUST" sentence only for exactly one
   condition; otherwise it returns the plain description
-  (`packages/ts/src/core/rule-declaration.ts:69-77`).
+  (`packages/ts/src/core/rule-declaration.ts` lines 69-77 at 8595143, deleted on the stripped tree, where the engine derives it).
 - **Kernel rules.** The kernel sets no `imperative`, so the renderer falls through to `d.rule`.
 
 The kernel's own comment rules this out as a concern: "`imperative` is read only by `eess-ts`'s

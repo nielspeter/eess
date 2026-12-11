@@ -34,8 +34,13 @@ it one.
 
 ## Root cause
 
+At the native cutover the no-State path of the ledger is in eess-md-native
+(`crates/eess-md-native/src/ledger.rs`, about lines 934-940), which lacks the `continues_item`
+filter the comparison path uses (about line 784); `packages/md/src/rules/ledger.ts` only calls it.
+The fix goes there.
+
 The no-state path reads `statesUnderAnotherLabel`'s `state` fact
-(`packages/md/src/rules/ledger.ts:393`): a value that starts with a state word, on any line of the
+(`packages/md/src/rules/ledger.ts` line 393 at 8595143): a value that starts with a state word, on any line of the
 header, indented or not (`PLAIN_LABEL` allows leading whitespace). The comparison that
 [bug 0627](./fixed/0627-a-state-under-another-label-beside-a-read-one-is-never-compared.md) added reads the same scanner's `whole` and `continuesItem` facts and skips a
 plain label continuing a list item; this path does not.

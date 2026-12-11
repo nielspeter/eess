@@ -39,7 +39,7 @@
 eess-md decides a link with a scheme is external before reading anything else, so
 `links().that().areInternal().should().resolve()` never looks at
 `https://github.com/<owner>/<repo>/blob/main/adr/0001-x.md`. Callers write the mapping by hand (this
-repository's `OWN_URL`, `scripts/check-corpus.mjs:1599`; eess's own example), and npm renders a package's
+repository's `OWN_URL`, `scripts/check-corpus.mjs:1618`; eess's own example), and npm renders a package's
 README without resolving relative links, so the absolute form is the only one that works there.
 
 **One mechanism, not two.** The shipped READMEs' absolute links are already checked by

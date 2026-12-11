@@ -1,5 +1,6 @@
-import type { Condition, ConditionContext } from '@nielspeter/eess'
-import type { ArchViolation } from '@nielspeter/eess'
+import type { Condition } from '@nielspeter/eess'
+import { nativePassed } from '@nielspeter/eess/internal'
+import { schemaCondition } from './schema-asked.js'
 import type { SchemaElement } from './schema-predicates.js'
 
 /**
@@ -12,32 +13,7 @@ import type { SchemaElement } from './schema-predicates.js'
  * @param names - Field names that must exist on the type
  */
 export function haveFields(...names: string[]): Condition<SchemaElement> {
-  return {
-    description: 'have fields ' + names.map((n) => `"${n}"`).join(', '),
-    evaluate(elements: SchemaElement[], context: ConditionContext): ArchViolation[] {
-      const violations: ArchViolation[] = []
-      for (const element of elements) {
-        const fields = element.objectType.getFields()
-        const fieldNames = Object.keys(fields)
-        for (const name of names) {
-          if (!fieldNames.includes(name)) {
-            violations.push({
-              rule: context.rule,
-              ruleId: context.ruleId,
-              element: element.typeName,
-              file: element.filePath ?? '<schema>',
-              line: 1,
-              message: `Type "${element.typeName}" is missing field "${name}"`,
-              because: context.because,
-              suggestion: context.suggestion,
-              docs: context.docs,
-            })
-          }
-        }
-      }
-      return violations
-    },
-  }
+  return schemaCondition('haveFields', names)
 }
 
 /**
@@ -48,32 +24,7 @@ export function haveFields(...names: string[]): Condition<SchemaElement> {
  * @param names - Argument names that must exist on the field
  */
 export function acceptArgs(...names: string[]): Condition<SchemaElement> {
-  return {
-    description: 'accept args ' + names.map((n) => `"${n}"`).join(', '),
-    evaluate(elements: SchemaElement[], context: ConditionContext): ArchViolation[] {
-      const violations: ArchViolation[] = []
-      for (const element of elements) {
-        if (!element.field) continue
-        const argNames = element.field.args.map((a) => a.name)
-        for (const name of names) {
-          if (!argNames.includes(name)) {
-            violations.push({
-              rule: context.rule,
-              ruleId: context.ruleId,
-              element: `${element.typeName}.${element.fieldName ?? element.field.name}`,
-              file: element.filePath ?? '<schema>',
-              line: 1,
-              message: `Field "${element.typeName}.${element.fieldName ?? element.field.name}" is missing argument "${name}"`,
-              because: context.because,
-              suggestion: context.suggestion,
-              docs: context.docs,
-            })
-          }
-        }
-      }
-      return violations
-    },
-  }
+  return schemaCondition('acceptArgs', names)
 }
 
 /**
@@ -88,40 +39,5 @@ export function acceptArgs(...names: string[]): Condition<SchemaElement> {
 export function haveMatchingResolver(
   resolverFileTexts: ReadonlyMap<string, string>,
 ): Condition<SchemaElement> {
-  return {
-    description: 'have matching resolver',
-    evaluate(elements: SchemaElement[], context: ConditionContext): ArchViolation[] {
-      const violations: ArchViolation[] = []
-      const allText = [...resolverFileTexts.values()].join('\n')
-
-      for (const element of elements) {
-        if (!element.field) continue
-        const fieldName = element.fieldName ?? element.field.name
-
-        // Check if any resolver file references this field name
-        // Look for: export function fieldName, export const fieldName,
-        // or TypeName.fieldName patterns
-        const patterns = [
-          new RegExp(`\\b${fieldName}\\b`),
-          new RegExp(`${element.typeName}\\.${fieldName}`),
-        ]
-
-        const hasResolver = patterns.some((p) => p.test(allText))
-        if (!hasResolver) {
-          violations.push({
-            rule: context.rule,
-            ruleId: context.ruleId,
-            element: `${element.typeName}.${fieldName}`,
-            file: element.filePath ?? '<schema>',
-            line: 1,
-            message: `Field "${element.typeName}.${fieldName}" has no matching resolver`,
-            because: context.because,
-            suggestion: context.suggestion,
-            docs: context.docs,
-          })
-        }
-      }
-      return violations
-    },
-  }
+  return schemaCondition('haveMatchingResolver', nativePassed([resolverFileTexts]))
 }

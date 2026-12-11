@@ -28,7 +28,6 @@ import fs from 'node:fs'
 import { workspace, project } from '../../src/core/project.js'
 import type { ArchProject } from '../../src/core/project.js'
 import { slices } from '../../src/builders/slice-rule-builder.js'
-import { edgesOf } from '../../src/core/module-edges.js'
 
 const FIXTURES = path.resolve(import.meta.dirname, '../fixtures')
 const cfg = (name: string): string => path.join(FIXTURES, name, 'tsconfig.json')
@@ -86,23 +85,6 @@ describe('workspace() resolves verbatimModuleSyntax per package (bug 0058)', () 
     const ws = workspace([cfg(ON_FIRST), cfg(OFF_SECOND)])
     expect(cyclesIn(ws, OFF_SECOND)).toEqual([])
     expect(cyclesIn(ws, ON_FIRST)).toEqual(['a -> b', 'b -> a'])
-  })
-
-  it('the edge classification itself is per package, not just the cycle verdict', () => {
-    // One level below the condition, so a future caller of `edgesOf` inherits the fix
-    // rather than re-deriving it. `erasesModuleRequest` is the field bug 0058 corrupted.
-    const ws = workspace([cfg(ON), cfg(OFF)])
-    const erasesFor = (fixture: string): boolean[] =>
-      ws
-        .getSourceFiles()
-        .filter((sf) => sf.getFilePath().includes(`/${fixture}/src/a/`))
-        .flatMap((sf) => edgesOf(sf).filter((e) => e.kind === 'import'))
-        .map((e) => e.erasesModuleRequest)
-
-    // The same statement, in byte-identical files: erased in the package whose tsconfig
-    // says so, and a live module request in the one whose tsconfig says so.
-    expect(erasesFor(ON)).toEqual([false])
-    expect(erasesFor(OFF)).toEqual([true])
   })
 
   it('a UNIFORM workspace is unaffected', () => {

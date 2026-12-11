@@ -60,7 +60,7 @@ describe('ClassRuleBuilder', () => {
           .and()
           .haveNameMatching(/^OrderService$/)
           .should()
-          .shouldExtend('BaseService')
+          .extend('BaseService')
           .check()
       }).not.toThrow()
     })
@@ -77,7 +77,7 @@ describe('ClassRuleBuilder', () => {
     it('areAbstract() filters to abstract classes', () => {
       // BaseService is abstract and exported
       expect(() => {
-        new ClassRuleBuilder(p).that().areAbstract().should().shouldExtend('SomethingElse').check()
+        new ClassRuleBuilder(p).that().areAbstract().should().extend('SomethingElse').check()
       }).toThrow(ArchRuleError) // BaseService doesn't extend anything
     })
 
@@ -88,7 +88,7 @@ describe('ClassRuleBuilder', () => {
           .that()
           .haveMethodNamed('getTotal')
           .should()
-          .shouldExtend('BaseService')
+          .extend('BaseService')
           .check()
       }).not.toThrow()
     })
@@ -185,40 +185,40 @@ describe('ClassRuleBuilder', () => {
       }).toThrow(ArchRuleError)
     })
 
-    it('shouldResideInFile() validates file location', () => {
+    it('resideInFile() after should() validates file location', () => {
       expect(() => {
         new ClassRuleBuilder(p)
           .that()
           .haveNameMatching(/^OrderService$/)
           .should()
-          .shouldResideInFile('**/good-service.ts')
+          .resideInFile('**/good-service.ts')
           .check()
       }).not.toThrow()
     })
 
-    it('shouldResideInFolder() validates folder location', () => {
+    it('resideInFolder() after should() validates folder location', () => {
       expect(() => {
         new ClassRuleBuilder(p)
           .that()
           .haveNameMatching(/^OrderService$/)
           .should()
-          .shouldResideInFolder('**/src/**')
+          .resideInFolder('**/src/**')
           .check()
       }).not.toThrow()
     })
 
-    it('shouldImplement() validates interface implementation', () => {
+    it('implement() after should() validates interface implementation', () => {
       const builder = new ClassRuleBuilder(p)
         .that()
         .haveNameMatching(/^OrderService$/)
         .should()
-        .shouldImplement('NonExistentInterface')
+        .implement('NonExistentInterface')
       expect(() => builder.check()).toThrow(ArchRuleError)
     })
   })
 
   describe('class-specific condition wiring', () => {
-    it('shouldExtend() asserts class hierarchy', () => {
+    it('extend() after should() asserts class hierarchy', () => {
       // All classes ending in Service should extend BaseService
       // (This includes BaseService itself which doesn't extend it -- should fail)
       expect(() => {
@@ -226,12 +226,12 @@ describe('ClassRuleBuilder', () => {
           .that()
           .haveNameMatching(/Service$/)
           .should()
-          .shouldExtend('BaseService')
+          .extend('BaseService')
           .check()
       }).toThrow(ArchRuleError)
     })
 
-    it('shouldHaveMethodNamed() asserts method presence', () => {
+    it('haveMethodNamed() after should() asserts method presence', () => {
       // OrderService and ProductService have getTotal
       expect(() => {
         new ClassRuleBuilder(p)
@@ -240,7 +240,7 @@ describe('ClassRuleBuilder', () => {
           .and()
           .haveNameMatching(/^(Order|Product)Service$/)
           .should()
-          .shouldHaveMethodNamed('getTotal')
+          .haveMethodNamed('getTotal')
           .check()
       }).not.toThrow()
     })
@@ -269,7 +269,7 @@ describe('ClassRuleBuilder', () => {
       // Rule 2: all services must have getTotal (EdgeCaseService doesn't)
       // EdgeCaseService has withOptionalChain, etc. but not getTotal
       expect(() => {
-        services.should().shouldHaveMethodNamed('getTotal').check()
+        services.should().haveMethodNamed('getTotal').check()
       }).toThrow(ArchRuleError)
     })
   })
@@ -281,7 +281,7 @@ describe('ClassRuleBuilder', () => {
           .that()
           .extend('BaseService')
           .should()
-          .shouldHaveMethodNamed('init')
+          .haveMethodNamed('init')
           .because('all services must implement init for lifecycle management')
           .check()
         expect.unreachable('should have thrown')

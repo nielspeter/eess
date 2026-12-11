@@ -1,11 +1,8 @@
-import {
-  type JsxElement,
-  type JsxSelfClosingElement,
-  type JsxAttribute,
-  type SourceFile,
-  type JsxAttributeLike,
-  Node,
-} from 'ts-morph'
+import type { JsxElement, JsxSelfClosingElement, SourceFile, Node } from 'ts-morph'
+import { nativeCalled, nativeDecline, nativePassed } from '@nielspeter/eess/internal'
+import { loadedTsMorph } from '../ts-morph-lazy.js'
+import { answeredFor, askedOfFile, heldNodesOf } from '../native-call.js'
+import { list, rec, str } from '../native-read.js'
 
 /**
  * Standard HTML tag names per the WHATWG HTML Living Standard.
@@ -188,50 +185,68 @@ export interface ArchJsxElement {
 }
 
 /**
- * Classify a tag name as HTML intrinsic or component.
- * - Dot-notation (contains '.') → always component
- * - Lowercase first char → HTML intrinsic
- * - Uppercase first char → component
+ * The caller's JSX element wrapped as an `ArchJsxElement`, in what the engine answered of it
+ * (`facts`, read when first asked: `JsxFact::handed`): its tag, whether it is HTML, its named
+ * attributes and whether it can hold children. `fromJsxElement`, `fromJsxSelfClosingElement`,
+ * `collectJsxElements` and a rule's view of an element all wrap a node this way; nothing is read
+ * off the node in JavaScript (findings 5320, 5630).
  */
-function isHtmlTag(tagName: string): boolean {
-  if (tagName.includes('.')) return false
-  const firstChar = tagName[0]
-  return firstChar !== undefined && firstChar === firstChar.toLowerCase()
-}
-
-/**
- * Type predicate for filtering JsxAttribute from JsxAttributeLike.
- * Narrows the type so downstream code doesn't need redundant checks.
- */
-function isNamedAttribute(a: JsxAttributeLike): a is JsxAttribute {
-  return Node.isJsxAttribute(a)
-}
-
-/**
- * Shared attribute accessors for both JsxElement and JsxSelfClosingElement.
- * Extracts attribute-access logic into a single place to avoid duplication.
- */
-function buildAttributeAccessors(getAttrs: () => JsxAttributeLike[]) {
-  function namedAttrs(): JsxAttribute[] {
-    return getAttrs().filter(isNamedAttribute)
+export function archJsxElementOf(
+  el: JsxElement | JsxSelfClosingElement,
+  facts: () => unknown,
+): ArchJsxElement {
+  let read:
+    | {
+        tagName: string
+        html: boolean
+        attributes: Array<{ name: string; value: string | undefined }>
+        children: boolean
+      }
+    | undefined
+  const known = (): NonNullable<typeof read> => {
+    if (read !== undefined) return read
+    const e = rec(facts())
+    read = {
+      tagName: str(e['name']) ?? '',
+      html: e['html'] === true,
+      attributes: list(e['attributes'])
+        .map((a) => list(a))
+        .map(([name, value]) => ({ name: String(name), value: str(value) })),
+      children: e['children'] === true,
+    }
+    return read
   }
-
   return {
-    getAttribute(name: string): string | undefined {
-      const attr = namedAttrs().find((a) => a.getNameNode().getText() === name)
-      if (!attr) return undefined
-      const init = attr.getInitializer()
-      if (!init) return undefined // valueless attribute
-      if (Node.isStringLiteral(init)) return init.getLiteralValue()
-      return init.getText()
-    },
-    hasAttribute(name: string): boolean {
-      return namedAttrs().some((a) => a.getNameNode().getText() === name)
-    },
-    getAttributeNames(): string[] {
-      return namedAttrs().map((a) => a.getNameNode().getText())
-    },
+    getName: () => known().tagName,
+    getSourceFile: () => el.getSourceFile(),
+    isHtmlElement: () => known().html,
+    isComponent: () => !known().html,
+    getAttribute: (name: string) => known().attributes.find((a) => a.name === name)?.value,
+    hasAttribute: (name: string) => known().attributes.some((a) => a.name === name),
+    getAttributeNames: () => known().attributes.map((a) => a.name),
+    hasChildren: () => known().children,
+    getNode: () => el,
+    getStartLineNumber: () => el.getStartLineNumber(),
   }
+}
+
+/**
+ * A JSX element the caller holds, wrapped in the engine's reading of its file (any file: TypeScript
+ * reads JSX in a `.js` file too), asked once per file and its text, the element found by its span.
+ */
+function heldJsxElement(el: JsxElement | JsxSelfClosingElement, subject: string): ArchJsxElement {
+  return archJsxElementOf(el, () => {
+    const found = answeredFor(el, 'collectJsxElements', 'anyFile', [{ anyFile: true }])
+    return (
+      found ??
+      nativeDecline(
+        'eess-ts',
+        subject,
+        'rule-kind-not-ported',
+        `a JSX element the caller's file ${el.getSourceFile().getFilePath()} holds at ${String(el.getStart())}:${String(el.getEnd())} that the engine did not read`,
+      )
+    )
+  })
 }
 
 /**
@@ -239,8 +254,7 @@ function buildAttributeAccessors(getAttrs: () => JsxAttributeLike[]) {
  */
 // eess-exclude eess/no-unused-exports: consumed by the test suite; the build tsconfig this gate reads excludes tests, so `src` is the only usage it can see
 export function fromJsxElement(el: JsxElement): ArchJsxElement {
-  const opening = el.getOpeningElement()
-  return jsxElementOf(el, opening.getTagNameNode().getText(), () => opening.getAttributes(), true)
+  return heldJsxElement(el, 'fromJsxElement()')
 }
 
 /**
@@ -248,36 +262,7 @@ export function fromJsxElement(el: JsxElement): ArchJsxElement {
  */
 // eess-exclude eess/no-unused-exports: consumed by the test suite; the build tsconfig this gate reads excludes tests, so `src` is the only usage it can see
 export function fromJsxSelfClosingElement(el: JsxSelfClosingElement): ArchJsxElement {
-  return jsxElementOf(el, el.getTagNameNode().getText(), () => el.getAttributes(), false)
-}
-
-/**
- * The `ArchJsxElement` shape, from whichever node carries the tag.
- *
- * `<X>…</X>` and `<X />` differ in exactly two things — where the attributes
- * hang, and whether children are possible — and the two constructors were
- * otherwise byte-identical, which `no-copy-paste` reported at 91%. The rest is
- * a definition, not a coincidence: `isComponent` is `!isHtmlElement` and must
- * stay so, since an element that answered false to both would be excluded by
- * every JSX rule at once and reported by none.
- */
-function jsxElementOf(
-  el: JsxElement | JsxSelfClosingElement,
-  tagName: string,
-  attributes: () => JsxAttributeLike[],
-  hasChildren: boolean,
-): ArchJsxElement {
-  const htmlTag = isHtmlTag(tagName)
-  return {
-    getName: () => tagName,
-    getSourceFile: () => el.getSourceFile(),
-    isHtmlElement: () => htmlTag,
-    isComponent: () => !htmlTag,
-    ...buildAttributeAccessors(attributes),
-    hasChildren: () => hasChildren,
-    getNode: () => el,
-    getStartLineNumber: () => el.getStartLineNumber(),
-  }
+  return heldJsxElement(el, 'fromJsxSelfClosingElement()')
 }
 
 /**
@@ -287,18 +272,40 @@ function jsxElementOf(
  * Collects both JsxElement (has children) and JsxSelfClosingElement (no children).
  * JsxFragment nodes are intentionally excluded — they have no tag name or attributes.
  * Nested JSX elements ARE collected (consistent with collectCalls).
+ *
+ * Which elements, their tags, whether each is HTML and their named attributes are the engine's
+ * reading of the file (finding 5320); each node is the caller's own, found by its span.
  */
 export function collectJsxElements(sourceFile: SourceFile): ArchJsxElement[] {
-  const filePath = sourceFile.getFilePath()
-  if (!filePath.endsWith('.tsx') && !filePath.endsWith('.jsx')) return []
-
-  const elements: ArchJsxElement[] = []
-  sourceFile.forEachDescendant((node) => {
-    if (Node.isJsxElement(node)) {
-      elements.push(fromJsxElement(node))
-    } else if (Node.isJsxSelfClosingElement(node)) {
-      elements.push(fromJsxSelfClosingElement(node))
-    }
-  })
-  return elements
+  return nativeCalled(
+    'collectJsxElements',
+    '@nielspeter/eess-ts',
+    nativePassed([sourceFile]),
+    () => {
+      const answered = list(askedOfFile(sourceFile, 'collectJsxElements', ''))
+      const held =
+        answered.length === 0
+          ? new Map<string, Node>()
+          : heldNodesOf(sourceFile, [
+              loadedTsMorph().SyntaxKind.JsxElement,
+              loadedTsMorph().SyntaxKind.JsxSelfClosingElement,
+            ])
+      return answered.map((v): ArchJsxElement => {
+        const e = rec(v)
+        const kind = str(e['kind']) ?? ''
+        const found = held.get(`${String(e['start'])}:${String(e['end'])}`)
+        const el =
+          loadedTsMorph().Node.isJsxElement(found) ||
+          loadedTsMorph().Node.isJsxSelfClosingElement(found)
+            ? found
+            : nativeDecline(
+                'eess-ts',
+                'collectJsxElements()',
+                'rule-kind-not-ported',
+                `a JSX element the engine found that the caller's file ${sourceFile.getFilePath()} does not hold (${kind} at ${String(e['start'])})`,
+              )
+        return archJsxElementOf(el, () => v)
+      })
+    },
+  )
 }

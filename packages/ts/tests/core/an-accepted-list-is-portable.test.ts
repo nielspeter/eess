@@ -16,7 +16,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { Project } from 'ts-morph'
 import { modules, TerminalBuilder, collectResult } from '../../src/index.js'
-import { portableTokens, subjectOf } from '@nielspeter/eess/internal'
+import { subjectOf } from '@nielspeter/eess/internal'
 import type { ArchViolation, CollectResult } from '@nielspeter/eess'
 import type { ArchProject } from '../../src/core/project.js'
 
@@ -173,29 +173,6 @@ describe('bug 0389: a portable entry never accepts a different finding (spike 03
     // same name. Accepted by the maintainer 2026-10-06. If this row turns red, the residual is gone.
     expect(fixedThenNew({ pkgA: ['gitdir', 'same'], pkgB: ['gitdir', 'same'] })).toEqual(['warn'])
   })
-
-  it('whole path tokens, not substrings: a root that spells a path segment keeps two files apart', () => {
-    // Bug 0391's shape. Under a root `/app`, the old substring scrub turned both into one subject.
-    const repo = { root: '/app', name: 'acme' }
-    expect(portableTokens('/app/src/app/user.ts::m', repo)).toBe('<root:acme>/src/app/user.ts::m')
-    expect(portableTokens('/app/src/appuser.ts::m', repo)).toBe('<root:acme>/src/appuser.ts::m')
-    expect(portableTokens('/app2/src/x.ts::m', repo)).toBe('/app2/src/x.ts::m')
-  })
-
-  it('the rest of a path is kept as written, so a backslash names a different file', () => {
-    // On POSIX, `src\\a.ts` is one file name, not a path into `src`.
-    const repo = { root: '/r', name: 'acme' }
-    expect(portableTokens('/r/src\\a.ts::m', repo)).toBe('<root:acme>/src\\a.ts::m')
-    expect(portableTokens('/r/src/a.ts::m', repo)).toBe('<root:acme>/src/a.ts::m')
-  })
-
-  it.skipIf(path.sep === '\\')(
-    'a backslash at the root prefix is part of a file name, not a separator, on POSIX',
-    () => {
-      const repo = { root: '/r', name: 'acme' }
-      expect(portableTokens('/r\\src/a.ts::m', repo)).toBe('/r\\src/a.ts::m')
-    },
-  )
 
   it('the builder replaces whole tokens: a path that spells the root again keeps it', () => {
     const repo = path.join(layout({ repo: ['gitdir', 'acme'] }), 'repo')

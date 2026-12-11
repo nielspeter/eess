@@ -149,11 +149,10 @@ Two exceptions, both from renames rather than from the format:
 Everything else carries over. Do not regenerate in bulk "to be safe" — a
 regeneration accepts whatever drift the old baseline was holding back.
 
-## Optional: `crossLayer` is deprecated
+## Optional: `crossLayer` or `crossProject`
 
-Not required to migrate. `crossLayer()` still works; it now carries an
-`@deprecated` tag pointing at [`crossProject`](/cross-project), which supersedes it
-**for pairings that are key equality**.
+Not required to migrate. `crossLayer()` still works.
+[`crossProject`](/cross-project) is the API for **pairings that are key equality**.
 
 If your `.mapping(fn)` is not key equality — prefix matching, directory nesting,
 "imports its schema" — or if you use `satisfyPairCondition`, keep `crossLayer`. See

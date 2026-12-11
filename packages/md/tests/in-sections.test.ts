@@ -247,7 +247,15 @@ describe('inSections: the elements inside matching sections (plan 0503)', () => 
 
   it('the .excluding() key does not change when a rule gains a section scope', () => {
     const c = of({ 'a.md': ['## A', '', '- [ ] x'] })
-    const plain = taskItems(c).that().areOpen().should().notExist().excluding('a.md:3').violations()
+    // The exclusion suppresses the rule's one finding, which is declared (bug 0233).
+    const plain = taskItems(c)
+      .that()
+      .areOpen()
+      .should()
+      .notExist()
+      .excluding('a.md:3')
+      .expectAllExcluded()
+      .violations()
     const scoped = taskItems(c)
       .that()
       .areOpen()
@@ -256,6 +264,7 @@ describe('inSections: the elements inside matching sections (plan 0503)', () => 
       .should()
       .notExist()
       .excluding('a.md:3')
+      .expectAllExcluded()
       .violations()
     expect(plain).toHaveLength(0)
     expect(scoped).toHaveLength(0)

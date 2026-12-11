@@ -360,7 +360,7 @@ is now its own record (see "The split").
   0388 and rename rows are inferred, not measured): `filterNew` adds the
   description-change meta-finding ("the rule was edited", `was` and `now` identical) and its Fix
   is "regenerate the baseline", which forgives the new finding again. The cause is
-  in `renamedRuleFor` (`packages/ts/src/helpers/baseline-diagnostics.ts:54-64`): once the matcher
+  in `renamedRuleFor` (`packages/ts/src/helpers/baseline-diagnostics.ts` lines 54-64 at 8595143 (deleted at the native cutover; now `proto/eess-native/crates/eess-kernel-native/src/baseline.rs`)): once the matcher
   checks the file, `hasEntry` is false for a hash match in another file, and the lookup
   `knownSubjects.get(hashSubject(…))` that follows has no file in its key, so the match reads as
   "the rule was renamed". eess-ts cannot accept a single entry, so no
@@ -402,7 +402,7 @@ recorded-root comparison, separator normalisation (a baseline written with `\` s
 POSIX), the file-naming attribution (the 0388 fixture reports `b`, no description-change finding,
 and a Fix that is not "regenerate"), and, if grouping is per file, the edit rows (each asserting no description-change finding too)
 and one row per re-keyed consumer, including the escalation text at
-`deferredWarningMessage` (`packages/ts/src/core/terminal-builder.ts:149`), which explains a cross-file collision
+`deferredWarningMessage` (`packages/ts/src/core/terminal-builder.ts:134`), which explains a cross-file collision
 per-file grouping removes. They are Tier-2 suite rows; the replacement case below is also a
 `check:nonvacuity` row. This repo keeps no baseline, so its own gates never exercise the matcher.
 
@@ -415,8 +415,8 @@ per-file grouping removes. They are Tier-2 suite rows; the replacement case belo
   the key. The substring scrub `portableSubjectOf` keeps for the hashes is [bug 0391](../bugs/0391-the-identity-scrub-replaces-the-root-inside-a-path.md)'s. For builders that name no project, `accepted` still compares raw subjects.
 - The grouping key equals the hash key only if every copy uses one definition. Kernel
   `hashViolation` used to inline its own fallback; since [bug 0389](../bugs/fixed/0389-an-accepted-warning-list-holds-the-authors-absolute-paths.md) both hashes go through
-  `portableSubjectOf` (`packages/core/src/baseline.ts:129`). Still open:
-  `packages/ts/src/core/terminal-builder.ts:97` re-spells `groupKeyOf`, and moves to the shared
+  `portableSubjectOf` (`packages/core/src/baseline.ts` line 129 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-kernel-native/src/baseline.rs`)). Still open:
+  `packages/ts/src/core/terminal-builder.ts:94` re-spells `groupKeyOf`, and moves to the shared
   function.
 - A finding with an empty `file` keeps today's `element::message` form; nothing
   discriminates better, and it should not move for nothing.
@@ -493,7 +493,7 @@ an input moved, which is what happens here.
 **Regeneration is a door, and it has to be shut or named.** A plain `baseline` run on
 an old-scheme file writes new-scheme entries for everything it sees, and that
 re-forgives every inheritance. Today it prints only an informational line
-(`packages/ts/src/helpers/baseline.ts:589-597`). Generating over a baseline whose
+(`packages/ts/src/helpers/baseline.ts` lines 589-597 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-kernel-native/src/baseline.rs`)). Generating over a baseline whose
 version is older is refused unless `--migrate`, or an override named in the flag
 itself, is passed. **The refusal lives in `generateBaseline`, not only in the CLI**, so
 the programmatic door is shut too; that is a new throw in public API, and the changeset
@@ -503,7 +503,7 @@ deleted.
 **`check` against an old baseline is one finding, not N "new" ones:** "baseline is
 version 5; run `--migrate`". Under E this is eess-ts only: Phase 1 changes eess-ts's
 identities, and E changes no kernel hash, so the kernel baseline (which has no version,
-`packages/core/src/baseline.ts:85`) gains the file check and nothing to migrate.
+`packages/core/src/baseline.ts:56`) gains the file check and nothing to migrate.
 
 **One door cannot be shut, and the release notes name it:** deleting the file and
 generating afresh is indistinguishable from first use, and it re-forgives everything.
@@ -682,7 +682,7 @@ That is followed here, in this order:
   owned by [plan 0532](./0532-a-baseline-entry-matches-only-the-file-it-was-written-for.md), which flips its KNOWN-GAP test; collisions 1 and 2 stay in 0159, because their
   members sit in one file and are indistinguishable by content, so the file check cannot separate
   them, and their producers (`dependency.ts`, duplicate bodies) do not call `identifyMatches`.
-- [bug 0233](../bugs/0233-an-exclusion-that-suppresses-every-violation-is-silent.md): stays its own
+- [bug 0233](../bugs/fixed/0233-an-exclusion-that-suppresses-every-violation-is-silent.md): stays its own
   bug, homed with Proposed [ADR-018](../../adr/018-a-string-that-names-code-is-resolved-or-the-rule-says-why-not.md), whose rule 1 makes it "an application of rule 1 (the universal
   half)" and whose C1 row names it. It is about what an exclusion suppresses, not about what
   identifies a finding.
@@ -712,7 +712,7 @@ That is followed here, in this order:
   second choice depends on this plan: violation identity has to be trustworthy first.
   The decision is held in Proposed
   [ADR-018](../../adr/018-a-string-that-names-code-is-resolved-or-the-rule-says-why-not.md)
-  and [bug 0233](../bugs/0233-an-exclusion-that-suppresses-every-violation-is-silent.md).
+  and [bug 0233](../bugs/fixed/0233-an-exclusion-that-suppresses-every-violation-is-silent.md).
   This plan is upstream of that decision and does not make it. [Spike 0386](../spikes/0386-strings-that-name-code.md) links back
   to this plan.
 

@@ -190,8 +190,9 @@ export const CHECKS: Record<string, CheckEntry> = {
  * Generated once from the published surface and reviewed; a NEW name appearing here without a
  * decision is what the completeness assertion refuses.
  *
- * Runtime enumeration cannot see type-only exports — they are erased. Those are covered by the
- * static/runtime pairing in `tests/docs/deprecated-symbols.test.ts`, not here.
+ * Runtime enumeration cannot see type-only exports — they are erased. They were covered by the
+ * static/runtime pairing in `tests/docs/deprecated-symbols.test.ts`, not here, until the native
+ * release removed the deprecated API that test read.
  */
 export const NO_CORPUS: readonly string[] = [
   // A family whose input IS its argument has no corpus to be empty OF, so the zero-subject
@@ -222,8 +223,6 @@ export const NOT_CHECKS: readonly string[] = [
   //    violation constructor — nothing you can call `.check()` on. Listed rather
   //    than defaulted, per this file's own rule: "we thought about this one" and
   //    "we forgot this one" must not look the same.
-  './presets:dispatchRule',
-  './presets:finishPreset',
   '.:STRICT_FAMILY_SIZE',
   // Bug 0278: restored beside the constant they give meaning to. A predicate
   // and a resolver, not something you call `.check()` on.
@@ -253,7 +252,6 @@ export const NOT_CHECKS: readonly string[] = [
   './graphql:resolveFieldReturning',
   './graphql:returnListOf',
   './graphql:typesNamed',
-  './presets:validateOverrides',
   './rules/architecture:classMustCall',
   './rules/architecture:mustCall',
   './rules/code-quality:noMagicNumbers',
@@ -401,12 +399,11 @@ export const NOT_CHECKS: readonly string[] = [
   '.:formatViolationsGitHub',
   '.:formatViolationsJson',
   '.:formatViolationsPlain',
-  // Both names are published: bug 0224 renamed this to say what it actually
-  // handles (a function EXPRESSION initializer too, not only an arrow), and kept
-  // the old name as a @deprecated alias. The rename landed without this row, so
-  // the matrix reded on an unclassified export — caught by CI, which runs
-  // `test:matrix`; `npm run validate` does not.
-  '.:fromArrowVariableDeclaration',
+  // Bug 0224 renamed this to say what it actually handles (a function
+  // EXPRESSION initializer too, not only an arrow); the old name was removed in
+  // the native release. The rename landed without this row, so the matrix reded
+  // on an unclassified export — caught by CI, which runs `test:matrix`;
+  // `npm run validate` does not.
   '.:fromFunctionInitializerDeclaration',
   '.:fromCallExpression',
   '.:fromFunctionDeclaration',

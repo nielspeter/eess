@@ -1,22 +1,16 @@
-import type { ClassDeclaration, ParameterDeclaration } from 'ts-morph'
-import type { Condition, ConditionContext } from '@nielspeter/eess'
-import type { ArchViolation } from '@nielspeter/eess'
-import { elementCondition } from './helpers.js'
-import { createViolation, getElementName } from '../core/violation.js'
+import { recordedCondition } from '../core/recorded.js'
+import { nativePassed } from '@nielspeter/eess/internal'
+import type { ClassDeclaration } from 'ts-morph'
+import type { Condition } from '@nielspeter/eess'
 import type { TypeMatcher } from '../helpers/type-matchers.js'
-import { extendsByName, implementsByName } from '../helpers/heritage.js'
 
 /**
  * Assert that classes extend the named base class, directly or through intermediate classes
  * (bug 0295, ADR-017) — at each level written as its name, or through an aliased import, a
  * namespace member or a mixin call.
  */
-export function shouldExtend(className: string): Condition<ClassDeclaration> {
-  return elementCondition<ClassDeclaration>(
-    `extend "${className}"`,
-    (cls) => extendsByName(cls, className),
-    (cls) => `${getElementName(cls)} does not extend "${className}"`,
-  )
+export function shouldExtend(_className: string): Condition<ClassDeclaration> {
+  return recordedCondition('shouldExtend', '@nielspeter/eess-ts', nativePassed([_className]))
 }
 
 /**
@@ -24,39 +18,25 @@ export function shouldExtend(className: string): Condition<ClassDeclaration> {
  * ancestor class's, or through an interface that extends it (bug 0295, ADR-017) — at each level
  * as written, or through an aliased import.
  */
-export function shouldImplement(interfaceName: string): Condition<ClassDeclaration> {
-  return elementCondition<ClassDeclaration>(
-    `implement "${interfaceName}"`,
-    (cls) => implementsByName(cls, interfaceName),
-    (cls) => `${getElementName(cls)} does not implement "${interfaceName}"`,
-  )
+export function shouldImplement(_interfaceName: string): Condition<ClassDeclaration> {
+  return recordedCondition('shouldImplement', '@nielspeter/eess-ts', nativePassed([_interfaceName]))
 }
 
 /**
  * Assert that classes have a method with the given name.
  */
-export function shouldHaveMethodNamed(name: string): Condition<ClassDeclaration> {
-  return elementCondition<ClassDeclaration>(
-    `have method named "${name}"`,
-    (cls) => cls.getMethod(name) !== undefined,
-    (cls) => `${getElementName(cls)} does not have method "${name}"`,
-  )
+export function shouldHaveMethodNamed(_name: string): Condition<ClassDeclaration> {
+  return recordedCondition('shouldHaveMethodNamed', '@nielspeter/eess-ts', nativePassed([_name]))
 }
 
 /**
  * Assert that classes do NOT have any methods matching the regex.
  */
-export function shouldNotHaveMethodMatching(regex: RegExp): Condition<ClassDeclaration> {
-  return elementCondition<ClassDeclaration>(
-    `not have methods matching ${String(regex)}`,
-    (cls) => !cls.getMethods().some((m) => regex.test(m.getName())),
-    (cls) => {
-      const matching = cls
-        .getMethods()
-        .filter((m) => regex.test(m.getName()))
-        .map((m) => m.getName())
-      return `${getElementName(cls)} has methods matching ${String(regex)}: ${matching.join(', ')}`
-    },
+export function shouldNotHaveMethodMatching(_regex: RegExp): Condition<ClassDeclaration> {
+  return recordedCondition(
+    'shouldNotHaveMethodMatching',
+    '@nielspeter/eess-ts',
+    nativePassed([_regex]),
   )
 }
 
@@ -71,90 +51,18 @@ export function shouldNotHaveMethodMatching(regex: RegExp): Condition<ClassDecla
  * The function-level counterpart (`functions(p).should().acceptParameterOfType(...)`)
  * reads a set accessor as its own function, `Class.set x` (bug 0315).
  */
-export function acceptParameterOfType(matcher: TypeMatcher): Condition<ClassDeclaration> {
-  return {
-    description: 'accept parameter of matching type',
-    evaluate(elements: ClassDeclaration[], context: ConditionContext): ArchViolation[] {
-      const violations: ArchViolation[] = []
-      for (const cls of elements) {
-        const allParams = [
-          ...cls.getConstructors().flatMap((c) => c.getParameters()),
-          ...cls.getMethods().flatMap((m) => m.getParameters()),
-          ...cls.getSetAccessors().flatMap((s) => s.getParameters()),
-        ]
-        const hasMatch = allParams.some((p) => matcher(p.getType()))
-        if (!hasMatch) {
-          violations.push(
-            createViolation(
-              cls,
-              `${getElementName(cls)} has no parameter with matching type`,
-              context,
-            ),
-          )
-        }
-      }
-      return violations
-    },
-  }
+export function acceptParameterOfType(_matcher: TypeMatcher): Condition<ClassDeclaration> {
+  return recordedCondition(
+    'classAcceptParameterOfType',
+    '@nielspeter/eess-ts',
+    nativePassed([_matcher]),
+  )
 }
 
-/**
- * Assert that NO parameter across the class's constructors, methods,
- * and set accessors has a type matching the given matcher.
- *
- * Reports one violation **per parameter** whose type satisfies `matcher`,
- * with actionable messages including the member name and parameter name.
- *
- * **Scope note:** This scans constructors, methods, AND set accessors.
- * The function-level counterpart (`functions(p).should().notAcceptParameterOfType(...)`)
- * reads a set accessor as its own function, `Class.set x` (bug 0315).
- */
-/**
- * Scan parameters of class members (constructors, methods, set accessors) for
- * types matching the given matcher. Returns a violation for each matching parameter.
- */
-function scanParametersForType(
-  cls: ClassDeclaration,
-  typeMatcher: TypeMatcher,
-  context: ConditionContext,
-): ArchViolation[] {
-  const violations: ArchViolation[] = []
-  const className = getElementName(cls)
-
-  const members: Array<{ memberName: string; params: ParameterDeclaration[] }> = [
-    ...cls.getConstructors().map((c) => ({ memberName: 'constructor', params: c.getParameters() })),
-    ...cls.getMethods().map((m) => ({ memberName: m.getName(), params: m.getParameters() })),
-    ...cls.getSetAccessors().map((s) => ({ memberName: s.getName(), params: s.getParameters() })),
-  ]
-
-  for (const { memberName, params } of members) {
-    for (const param of params) {
-      if (typeMatcher(param.getType())) {
-        const paramName = param.getName()
-        const typeText = param.getType().getText()
-        violations.push(
-          createViolation(
-            cls,
-            `${className}.${memberName} parameter "${paramName}" has type "${typeText}"`,
-            context,
-          ),
-        )
-      }
-    }
-  }
-
-  return violations
-}
-
-export function notAcceptParameterOfType(matcher: TypeMatcher): Condition<ClassDeclaration> {
-  return {
-    description: 'not accept parameter of matching type',
-    evaluate(elements: ClassDeclaration[], context: ConditionContext): ArchViolation[] {
-      const violations: ArchViolation[] = []
-      for (const cls of elements) {
-        violations.push(...scanParametersForType(cls, matcher, context))
-      }
-      return violations
-    },
-  }
+export function notAcceptParameterOfType(_matcher: TypeMatcher): Condition<ClassDeclaration> {
+  return recordedCondition(
+    'classNotAcceptParameterOfType',
+    '@nielspeter/eess-ts',
+    nativePassed([_matcher]),
+  )
 }

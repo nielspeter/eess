@@ -8,6 +8,8 @@ sent five back to the root, a sixth was caught auditing the final list, and two
 more were never internal), and the rows below
 were rewritten against what shipped rather than what was intended.
 
+**Amended by** [ADR-025](./025-the-engines-are-native-and-the-host-languages-write-the-rules.md) (Accepted 2026-12-09) in rule 1: `TerminalBuilder` and `RuleBuilder` stay exported while the frozen TypeScript engines need them, documented as no extension contract; removing them at the cutover release is a break under rule 4.
+
 The classification was the work, and it was judgment, exactly as the Context
 predicted. The procedure used: seed with symbols taught by `docs/` or a package
 README (requiring a code-ish mention — `red` and `bold` matched plain English
@@ -82,7 +84,7 @@ against the kernel symbols **the whole package's `src/**` imports**
 (`scripts/lib/family-re-exports.mjs:11`). Those are not the same set. A
 consumer needs to *name* a kernel symbol only when the dialect's public surface
 exposes it; `shallowClone` is called once, inside a method body
-(`packages/ts/src/core/terminal-builder.ts:667`), and no consumer will ever
+(`packages/ts/src/core/terminal-builder.ts:652`), and no consumer will ever
 name it — yet the rule forces it onto eess-ts's published barrel, where
 `check:docs-code` then reports it as undocumented public API. It is neither.
 
@@ -101,7 +103,7 @@ could simply be narrowed and no new entry point would be needed. It cannot be.
 The third looks principled: `tsc` emits `import type { X } from
 '@nielspeter/eess'` into a `.d.ts` only when `X` is needed to describe the
 public type surface. It correctly keeps `GlobNode`, which is a public return
-type (`packages/ts/src/core/terminal-builder.ts:533`), and correctly drops
+type (`packages/ts/src/core/terminal-builder.ts:518`), and correctly drops
 `shallowClone`. It is still wrong, and this repo's own code proves it: the
 instrument reports `not`, `and` and `or` as surplus for eess-mermaid and
 eess-md, while `family.rules.ts:22` reads

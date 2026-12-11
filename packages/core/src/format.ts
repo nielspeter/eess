@@ -1,7 +1,5 @@
+import { called as nativeCalled, kernelFormatted, passed as nativePassed } from './native-seam.js'
 import type { ArchViolation } from './violation.js'
-import { remedyRepeatsMessage } from './violation.js'
-import { bold, red, cyan, dim } from './ansi.js'
-import path from 'node:path'
 
 /**
  * Format options for violation output.
@@ -11,63 +9,6 @@ export interface FormatOptions {
   cwd?: string
   /** Whether to include code frames in output. Default: true */
   codeFrames?: boolean
-}
-
-/** Format a single violation into a rich terminal section. */
-function formatSingleViolation(
-  v: ArchViolation,
-  index: number,
-  total: number,
-  cwd: string,
-  showCodeFrames: boolean,
-  reason: string | undefined,
-): string {
-  const counter = bold(red(`Architecture Violation [${String(index + 1)} of ${String(total)}]`))
-  // The id first, when it is not the description itself (an `emitter/*` finding's is): it is the
-  // handle an exclusion comment, a preset's `overrides` and an ADR row name (bug 0606).
-  const ruleLine = `  ${dim('Rule:')} ${namedRule(v)}`
-  // `message` is printed for BOTH shapes, and it used to be printed for neither
-  // — a located violation rendered only `file:line — element`, so the one
-  // sentence saying what is actually wrong was dropped from the default surface
-  // for every ordinary violation. Nothing failed when this was fixed, because
-  // nothing pinned it either way; `formatViolationsPlain` had always printed it,
-  // so the two formatters disagreed about what a violation IS.
-  //
-  // A config-level finding has no source location: `path.relative(cwd, '')`
-  // renders as the cwd and ':0' is noise, so it gets the message alone.
-  const location = v.file
-    ? `  ${v.message}\n  ${cyan(path.relative(cwd, v.file) + ':' + String(v.line))} ${dim('—')} ${v.element}`
-    : `  ${v.message}`
-  const codeLine = showCodeFrames && v.codeFrame ? `\n${v.codeFrame}` : ''
-
-  const whyText = v.because ?? reason
-  const whyLine = whyText ? `  ${dim('Why:')} ${whyText}` : ''
-  // Suppressed whenever the `location` slot above already printed this exact
-  // text, which is now BOTH shapes — see the note there. It used to be
-  // `!v.file && remedyRepeatsMessage(v)`, and that asymmetry was load-bearing
-  // and pinned, because a located violation did not render `message` at all: its
-  // `Fix:` line was the remedy's only appearance. Rendering `message` for both
-  // shapes removed the premise, and the `!v.file` half became a defect —
-  // measured, two occurrences of the remedy for a located finding whose
-  // suggestion is its message.
-  //
-  // So do not "restore" the asymmetry from the old comment: check whether this
-  // formatter still prints `message` for a located violation first.
-  const fixLine = v.suggestion && !remedyRepeatsMessage(v) ? `  ${dim('Fix:')} ${v.suggestion}` : ''
-  const docsLine = v.docs ? `  ${dim('Docs:')} ${v.docs}` : ''
-
-  const parts = [counter, '', ruleLine, '', location]
-  if (codeLine) parts.push(codeLine)
-  if (whyLine) parts.push(whyLine)
-  if (fixLine) parts.push(fixLine)
-  if (docsLine) parts.push(docsLine)
-
-  return parts.join('\n')
-}
-
-/** A violation's rule as the text formats name it: `<id> — <description>`, or one when they agree. */
-function namedRule(v: ArchViolation): string {
-  return v.ruleId !== undefined && v.ruleId !== v.rule ? `${v.ruleId} — ${v.rule}` : v.rule
 }
 
 /**
@@ -81,17 +22,15 @@ export function formatViolations(
   reason?: string,
   options?: FormatOptions,
 ): string {
-  if (violations.length === 0) return ''
-
-  const cwd = options?.cwd ?? process.cwd()
-  const showCodeFrames = options?.codeFrames ?? true
-  const total = violations.length
-
-  const sections = violations.map((v, i) =>
-    formatSingleViolation(v, i, total, cwd, showCodeFrames, reason),
+  return nativeCalled(
+    'formatViolations',
+    '@nielspeter/eess',
+    nativePassed([violations, reason, options]),
+    () => {
+      // The native kernel's formatter (finding 5201): colour as the run writes it.
+      return kernelFormatted('formatViolations', violations, [reason ?? null, options ?? null])
+    },
   )
-
-  return sections.join('\n\n')
 }
 
 /**
@@ -103,32 +42,12 @@ export function formatViolations(
  * not use this; the run's detail is written by `writeReport`.
  */
 export function formatViolationsPlain(violations: ArchViolation[], reason?: string): string {
-  if (violations.length === 0) return ''
-
-  const header = `Architecture violation${violations.length === 1 ? '' : 's'} (${String(violations.length)} found)`
-  const reasonLine = reason ? `\nReason: ${reason}` : ''
-
-  const details = violations
-    .map((v, i) => {
-      // A configuration finding has no source location — it reports that a RULE
-      // enforces nothing, not that a line is wrong — so it carries `file: ''`
-      // and a `line` that means nothing. Rendering it produced a bare `(:1)`
-      // (bug 0047). The rich formatter and the GitHub formatter
-      // (`format-github.ts:58`) both already special-case this; plain and JSON
-      // were the two that did not.
-      const where = v.file === '' ? '' : ` (${v.file}:${String(v.line)})`
-      // The rule's id, when it has one (bug 0606): the handle an author acts on.
-      const id = v.ruleId === undefined ? '' : `[${v.ruleId}] `
-      const parts = [
-        `  [${String(i + 1)}/${String(violations.length)}] ${id}${v.element}: ${v.message}${where}`,
-      ]
-      if (v.codeFrame) parts.push(v.codeFrame)
-      // This format always renders `message`, so a remedy identical to it is
-      // already shown — see `remedyRepeatsMessage`.
-      if (v.suggestion && !remedyRepeatsMessage(v)) parts.push(`  Fix: ${v.suggestion}`)
-      return parts.join('\n')
-    })
-    .join('\n\n')
-
-  return `${header}${reasonLine}\n\n${details}`
+  return nativeCalled(
+    'formatViolationsPlain',
+    '@nielspeter/eess',
+    nativePassed([violations, reason]),
+    () => {
+      return kernelFormatted('formatViolationsPlain', violations, [reason ?? null])
+    },
+  )
 }

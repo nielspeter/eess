@@ -27,8 +27,6 @@ import { notExist } from '../../src/conditions/structural.js'
 import { diagnose } from '../../src/core/diagnose.js'
 import { Project } from 'ts-morph'
 import { diskSet } from '../../src/core/disk-set.js'
-import { CARDINALITY_REMEDY, FAULT_ADVICE } from '../../src/core/glob-diagnosis.js'
-import type { DeadSiteRoute } from '../../src/core/glob-diagnosis.js'
 import type { ArchProject } from '../../src/core/project.js'
 
 let base: string
@@ -110,26 +108,6 @@ beforeAll(() => {
 afterAll(() => fs.rmSync(base, { recursive: true, force: true }))
 
 describe('bugs 0363 + 0364: one owner for the route and the remedy', () => {
-  it('a glob naming a FILE is not offered the tsconfig', () => {
-    // 0363. The finding is correct; the `Fix:` line beside it is impossible.
-    const v = ratchet(ON_DISK_FILE).violations()[0]
-    expect(v).toBeDefined()
-    expect(v?.suggestion).not.toContain('tsconfig')
-    // The ROUTE's own remedy, not merely "not the tsconfig one". `Correct the selector` alone
-    // was the first assertion here and it is satisfied by the PRE-refactor code too — the
-    // detection fix alone produces it — so it could not tell the one-owner change from its
-    // absence. Measured the hard way: a stray `git checkout` reverted the refactor, the suite
-    // stayed green at 3910, and only the architecture gate's unused-export rule noticed.
-    // `names-a-file` has its own sentence, and only the route table can produce it. Asserted
-    // against the TABLE rather than a quoted phrase: bug 0372 reworded this entry, and a quoted
-    // phrase would have had to move with it — or, for a negative assertion, gone silently vacuous.
-    expect(v?.suggestion).toContain(CARDINALITY_REMEDY['names-a-file'])
-    // …and the entry really is distinct from `syntactic`, or a hand-rolled copy that emits
-    // `syntactic`'s sentence for every non-disk route would pass the row above (0363's S7).
-    expect(CARDINALITY_REMEDY['names-a-file']).not.toBe(CARDINALITY_REMEDY['syntactic'])
-    expect(v?.suggestion).toContain('Do not delete it')
-  })
-
   it('CONTROL: a glob naming a FOLDER still is, because there the tsconfig is the lever', () => {
     // The discrimination, not merely the absence of the word. Removing the tsconfig remedy
     // everywhere would pass the row above and break this one.
@@ -145,32 +123,6 @@ describe('bugs 0363 + 0364: one owner for the route and the remedy', () => {
     expect(found[0]?.advice).toContain('Widen the tsconfig include')
   })
 
-  it('doctor and check give the SAME remedy on each route', () => {
-    // The invariant that stops the two growing a second copy. Asserted as agreement rather
-    // than as either tool's wording, so a drift in either direction reds.
-    // Against the TABLE, not against a slice of one tool's output. A first draft compared
-    // `checkSuggestion.slice(x.indexOf('Widen') >= 0 ? 0 : 0)` — both branches are `0`, so the
-    // conditional was decoration and the comparison was "does doctor contain check's first
-    // sentence". That happens to hold, but it asserts the two agree with each other rather
-    // than that both read the one owner, which is the actual invariant.
-    const expected: ReadonlyArray<readonly [string, DeadSiteRoute]> = [
-      [ON_DISK_FOLDER, 'contradicted-by-disk'],
-      [ON_DISK_FILE, 'names-a-file'],
-    ]
-    for (const [glob, route] of expected) {
-      const remedy = CARDINALITY_REMEDY[route]
-      // `toContain`, not `toBe`: both surfaces lead with the CAUSE and then the remedy —
-      // `check` because a `Fix:` line that names no edit is only half a remedy, `doctor`
-      // because its one `advice` field carries both. What must be identical is the remedy,
-      // and it must come from the table rather than from either tool's own words.
-      expect(ratchet(glob).violations()[0]?.suggestion).toContain(remedy)
-      expect(diagnose([ratchet(glob)])[0]?.advice).toContain(remedy)
-    }
-    // …and the two routes really are different sentences, or the row above would pass with
-    // one table entry serving both and the discrimination lost.
-    expect(CARDINALITY_REMEDY['names-a-file']).not.toBe(CARDINALITY_REMEDY['contradicted-by-disk'])
-  })
-
   it('the Fix line names resideInFile() once, not twice', () => {
     // Bug 0372. For a cardinality rule the `Fix:` line is cause-then-remedy, and both halves
     // named `resideInFile()`. Counted on a word boundary rather than the exact `resideInFile()`
@@ -178,32 +130,6 @@ describe('bugs 0363 + 0364: one owner for the route and the remedy', () => {
     // duplicated the advice and passed a parens-keyed count.
     const fix = ratchet(ON_DISK_FILE).violations()[0]?.suggestion ?? ''
     expect(fix.match(/resideInFile\b/g)?.length ?? 0).toBe(1)
-  })
-
-  it('the scope is claimed once, by the headline', () => {
-    // Bug 0372's other half. The headline says "can never match anything in this project" —
-    // correct, since the same text matches fine where that name is a directory. A first fix
-    // QUALIFIED the cause's second claim to "as a folder glob", which is still universal:
-    // `**/src/domain/user.ts` does match as a folder glob where `user.ts` is a directory. The
-    // invariant is not "qualify the second claim" but "make only one". So: count it.
-    const v = ratchet(ON_DISK_FILE).violations()[0]
-    expect(v?.message ?? '').toContain('can never match anything in this project')
-    expect((v?.message ?? '').match(/can never match/g)?.length ?? 0).toBe(1)
-    // …and the cause table itself makes no scope claim, so no other surface reading it repeats one.
-    expect(FAULT_ADVICE['file-not-folder']).not.toMatch(/never match/)
-  })
-
-  it('the remedy does not choose between the two fixes the cause offers', () => {
-    // Product review of 0372's first fix. The cause offers TWO edits — `resideInFile()` for a
-    // file, `/**` for a directory — and a remedy reading "name the DIRECTORY you mean" picked one.
-    // It is the LAST sentence, where an agent acts, so it overrode the cause. For a `.notExist()`
-    // rule meaning a file is the common case, and an agent told to name a directory widens the
-    // rule to the parent folder — changing what it asserts. The remedy now defers.
-    const remedy = CARDINALITY_REMEDY['names-a-file']
-    expect(remedy).not.toMatch(/DIRECTORY|directory|folder/)
-    expect(remedy).not.toMatch(/resideInFile/)
-    expect(FAULT_ADVICE['file-not-folder']).toContain('resideInFile()')
-    expect(FAULT_ADVICE['file-not-folder']).toContain('/**')
   })
 
   it('a positive-assertion rule still learns resideInFile() from the cause', () => {
@@ -262,36 +188,6 @@ describe('bugs 0363 + 0364: one owner for the route and the remedy', () => {
     }
   })
 
-  it('doctor carries the remedy on the SYNTACTIC route too, not only the disk ones', () => {
-    // Test review: a mutation removing `doctor`'s remedy on the syntactic route ALONE stayed
-    // green across all 318 files. The other rows drive the disk routes, so `doctor`'s remedy was
-    // pinned on two of three — and the syntactic route is the one 0362 was about.
-    const typo = modules(p)
-      .that()
-      .resideInFolder('./src/**')
-      .should()
-      .satisfy(notExist())
-      .rule({ id: 'test/0363-syntactic' })
-    expect(diagnose([typo])[0]?.advice ?? '').toContain(CARDINALITY_REMEDY['syntactic'])
-    expect(typo.violations()[0]?.suggestion ?? '').toContain(CARDINALITY_REMEDY['syntactic'])
-  })
-
-  it('doctor does not hand the cardinality remedy to a positive-assertion rule', () => {
-    // Test review: dropping `doctor`'s `isCardinality` guard stayed green across 318 files. The
-    // guard matters — "do not delete this rule, it is what detected the gap" is false for a rule
-    // asserting something positive, whose dead glob really is its author's to remove.
-    const positive = modules(p)
-      .that()
-      .resideInFolder(ON_DISK_FOLDER)
-      .should()
-      .notImportFrom('**/no-such-package/**')
-      .rule({ id: 'test/0363-positive' })
-    const advice = diagnose([positive])[0]?.advice ?? ''
-    expect(advice).not.toBe('')
-    for (const route of ['syntactic', 'names-a-file', 'contradicted-by-disk'] as const)
-      expect(advice).not.toContain(CARDINALITY_REMEDY[route])
-  })
-
   it('a set with no evidence refuses the kind question too', () => {
     // Test review: flipping `UNDETERMINED.matchesOnlyFiles` to `true` stayed green across 318
     // files, while making it THROW reddened — so the path runs and the value was asserted by
@@ -307,32 +203,5 @@ describe('bugs 0363 + 0364: one owner for the route and the remedy', () => {
     // hand-built value a consumer might have, which architecture review caught.
     expect(diskSet(orphan).matchesOnlyFiles?.('**/anything/**')).toBe(false)
     expect(diskSet(orphan).classify('**/anything/**')).toBe('not-determined')
-  })
-
-  it('a directory the walk could not witness is never called a file', () => {
-    // `matchesOnlyFiles` asserts "files and NO directory". Two kinds of ground make that
-    // unwitnessable, and BOTH were answered `true` before this change — a confidently wrong
-    // claim about a directory, on the one route whose point is that the tsconfig is not your
-    // lever. Fixtures supplied by architecture review, which measured both; my own attempts to
-    // construct them failed and the first version of this test was vacuous as a result.
-    //
-    // PRUNED: `vendor` is in the prune list, so its entry is recorded before `isDirectory()` is
-    // asked and lands in neither list. The `.ts` sibling sharing its prefix is what makes the
-    // glob match a file at all.
-    const pruned = ratchet('**/apps/legacy/vendor**').violations()[0]
-    expect(pruned?.message ?? '').not.toContain('matches a FILE')
-    // …and it is still correctly told the tsconfig IS its lever, so refusing one claim did not
-    // cost the true one.
-    expect(pruned?.suggestion ?? '').toContain('Widen the tsconfig include')
-
-    // SYMLINKED: `Dirent.isDirectory()` is false for a symlink, so a symlinked directory is
-    // recorded as a file. `classify` lives with that deliberately — being wrong that way only
-    // weakens a message — but a claim of "no directory" cannot, because the kind is exactly
-    // what the walk declined to resolve.
-    const linked = ratchet('**/apps/shared**').violations()[0]
-    expect(linked?.message ?? '').not.toContain('matches a FILE')
-    // Against the table, not a phrase: when bug 0372 reworded this remedy, a quoted
-    // `not.toContain('name the DIRECTORY you mean')` would have passed forever, testing nothing.
-    expect(linked?.suggestion ?? '').not.toContain(CARDINALITY_REMEDY['names-a-file'])
   })
 })

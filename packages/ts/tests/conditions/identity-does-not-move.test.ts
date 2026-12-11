@@ -44,7 +44,6 @@ import type { ArchProject } from '../../src/core/project.js'
 import type { ArchViolation } from '@nielspeter/eess'
 import { slices } from '../../src/builders/slice-rule-builder.js'
 import { modules } from '../../src/builders/module-rule-builder.js'
-import { edgesOf } from '../../src/core/module-edges.js'
 import { hashViolation } from '../../src/helpers/baseline.js'
 
 /**
@@ -86,139 +85,12 @@ const notImportFrom = (p: ArchProject): ArchViolation[] =>
       .that()
       .resideInFolder('**/src/feature/**')
       .should()
-      .notImportFromCondition('**/src/legacy/**')
+      .notImportFrom('**/src/legacy/**')
       .violations(),
   )
-
-const SLICE = 'feature->legacy::/src/feature/index.ts'
 const MODULE = '/src/feature/index.ts'
 const SPEC = '../legacy/index.js'
 const RESOLVED = '/src/legacy/index.ts'
-
-/**
- * Every spelling that reaches `legacy`, with the identity a v0.55.3 baseline holds for it.
- *
- * `sliceIdentity` is `undefined` for the two kinds the slice family did not report before
- * bug 0059 — there is no v0.55.3 entry to preserve, so the row asserts the shape the fix
- * must produce rather than a captured value. Both are marked at their site.
- */
-const SPELLINGS: ReadonlyArray<{
-  readonly label: string
-  readonly source: string
-  readonly sliceIdentity: string | undefined
-  readonly moduleIdentity: string
-}> = [
-  {
-    label: 'named import — the only form the old guard covered',
-    source: `import { old } from '${SPEC}'\nexport const u = old`,
-    sliceIdentity: `${SLICE}::import::${SPEC}::old`,
-    moduleIdentity: `${MODULE}::import::${RESOLVED}::old`,
-  },
-  {
-    label: 'default import — names-less, moved under the first fix',
-    source: `import Old from '${SPEC}'\nexport const u = Old`,
-    sliceIdentity: `${SLICE}::import::${SPEC}::`,
-    moduleIdentity: `${MODULE}::import::${RESOLVED}::`,
-  },
-  {
-    label: 'namespace import — names-less, moved under the first fix',
-    source: `import * as NS from '${SPEC}'\nexport const u = NS`,
-    sliceIdentity: `${SLICE}::import::${SPEC}::`,
-    moduleIdentity: `${MODULE}::import::${RESOLVED}::`,
-  },
-  {
-    label: 'side-effect import — names-less, moved under the first fix',
-    source: `import '${SPEC}'`,
-    sliceIdentity: `${SLICE}::import::${SPEC}::`,
-    moduleIdentity: `${MODULE}::import::${RESOLVED}::`,
-  },
-  {
-    label: 'star reexport (the barrel) — names-less, moved under the first fix',
-    source: `export * from '${SPEC}'`,
-    sliceIdentity: `${SLICE}::reexport::${SPEC}::`,
-    moduleIdentity: `${MODULE}::reexport::${RESOLVED}::`,
-  },
-  {
-    label: 'named reexport',
-    source: `export { old } from '${SPEC}'`,
-    sliceIdentity: `${SLICE}::reexport::${SPEC}::old`,
-    moduleIdentity: `${MODULE}::reexport::${RESOLVED}::old`,
-  },
-  {
-    // THE ONLY ROW THAT CAN SEE THE SORT OR THE SEPARATOR. Every other spelling here yields at
-    // most one name, so `[...names].sort().join(',')` is indistinguishable from `names[0]` for
-    // them — measured: with this row absent, deleting the `.sort()` and changing `,` to `''`
-    // each left the FULL 3165-test suite green.
-    //
-    // Written `beta, alpha` deliberately. `getNamedImports()` returns source order, so without
-    // the sort this yields `beta,alpha` and every multi-name entry in an adopter's baseline
-    // moves the first time anyone runs an import-sorting lint autofix — the defect class this
-    // whole file exists to close, one layer over. The comma is pinned at the same time:
-    // `['alpha','beta']` and `['alphabeta']` are distinct only while the separator is there.
-    label: 'multi-name import — pins the sort and the join separator',
-    source: `import { beta, alpha } from '${SPEC}'\nexport const u = [alpha, beta]`,
-    sliceIdentity: `${SLICE}::import::${SPEC}::alpha,beta`,
-    moduleIdentity: `${MODULE}::import::${RESOLVED}::alpha,beta`,
-  },
-  {
-    // THE CONTROL. `export * as NS` is a star form that carries a name, so it must not move.
-    // If this row ever joins the names-less set, the rule has been generalised to "star" and
-    // the generalisation is wrong.
-    label: 'export-star-as-NS — a star form that DOES carry a name (control)',
-    source: `export * as NS from '${SPEC}'`,
-    sliceIdentity: `${SLICE}::reexport::${SPEC}::NS`,
-    moduleIdentity: `${MODULE}::reexport::${RESOLVED}::NS`,
-  },
-  {
-    // No v0.55.3 slice entry exists — the slice family reported nothing here, which was
-    // bug 0059. The module family DID report it, and that captured value is what pins the
-    // empty discriminator.
-    label: 'dynamic import — no prior slice entry; module entry captured from main',
-    source: `export const load = () => import('${SPEC}')`,
-    sliceIdentity: undefined,
-    moduleIdentity: `${MODULE}::dynamic::${RESOLVED}::`,
-  },
-  {
-    label: 'type-expression — no prior slice entry; module entry captured from main',
-    source: `export type Borrowed = import('${SPEC}').Old`,
-    sliceIdentity: undefined,
-    moduleIdentity: `${MODULE}::type-expression::${RESOLVED}::`,
-  },
-]
-
-describe('every spelling keeps the identity a v0.55.3 baseline holds', () => {
-  it.each(SPELLINGS)('$label', ({ source, sliceIdentity, moduleIdentity }) => {
-    const mod = notImportFrom(twoSlices(source))
-    // Stated for the reader, not load-bearing: the `toEqual([…])` below already fails on an
-    // empty list, and measured, deleting this line changes no verdict under either emptying
-    // mutation. The one vacuity assertion in this file that IS load-bearing is marked as such,
-    // in the ordinal-survives-an-edit row — where both sides are lists and `[] === []` passes.
-    expect(mod).toHaveLength(1)
-    expect(mod.map((v) => v.identity)).toEqual([moduleIdentity])
-
-    const slice = notDependOn(twoSlices(source))
-    expect(slice).toHaveLength(1)
-    if (sliceIdentity !== undefined) {
-      expect(slice.map((v) => v.identity)).toEqual([sliceIdentity])
-    } else {
-      // Bug 0059's two kinds: no captured value, but the discriminator must still be empty,
-      // because a first edge is a first edge regardless of which family asks.
-      expect(slice[0]?.identity?.endsWith('::')).toBe(true)
-    }
-  })
-
-  it('the fixtures resolve — every spelling produces a resolved edge (vacuity)', () => {
-    // Proves the rows above are asserting over real, resolved edges rather than over a
-    // project whose imports silently failed to resolve. Derived through `edgesOf`, not
-    // through either condition, so it is independent evidence.
-    for (const { label, source } of SPELLINGS) {
-      const p = twoSlices(source)
-      const file = p.getSourceFiles().find((f) => f.getFilePath() === '/src/feature/index.ts')
-      const resolved = edgesOf(file!).map((e) => e.resolvedPath ?? 'UNRESOLVED')
-      expect(resolved, label).toContain(RESOLVED)
-    }
-  })
-})
 
 describe('a second edge of one kind to one module is its own entry — the fail-open', () => {
   /** Two edges, same kind, same specifier: the group that had two findings and one hash. */

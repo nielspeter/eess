@@ -47,7 +47,7 @@ describe('modules() — full fluent chain', () => {
     })
   })
 
-  describe('notImportFromCondition', () => {
+  describe('notImportFrom after should()', () => {
     it('domain modules do not import from infra', () => {
       expect(() => {
         modules(p)
@@ -56,19 +56,14 @@ describe('modules() — full fluent chain', () => {
           .and()
           .haveNameMatching(/^(?!typed-service)/) // exclude type-import fixture (plan 0038)
           .should()
-          .notImportFromCondition('**/infra/**')
+          .notImportFrom('**/infra/**')
           .check()
       }).not.toThrow()
     })
 
     it('bad modules import from infra (violation)', () => {
       expect(() => {
-        modules(p)
-          .that()
-          .resideInFolder('**/bad/**')
-          .should()
-          .notImportFromCondition('**/infra/**')
-          .check()
+        modules(p).that().resideInFolder('**/bad/**').should().notImportFrom('**/infra/**').check()
       }).toThrow(ArchRuleError)
     })
   })
@@ -94,7 +89,7 @@ describe('modules() — full fluent chain', () => {
           .that()
           .resideInFolder('**/bad/**')
           .should()
-          .notImportFromCondition('**/infra/**')
+          .notImportFrom('**/infra/**')
           .because('domain must be independent of infrastructure')
           .check()
         expect.unreachable('should have thrown')
@@ -109,12 +104,7 @@ describe('modules() — full fluent chain', () => {
 
     it('.warn() does not throw on violations', () => {
       expect(() => {
-        modules(p)
-          .that()
-          .resideInFolder('**/bad/**')
-          .should()
-          .notImportFromCondition('**/infra/**')
-          .warn()
+        modules(p).that().resideInFolder('**/bad/**').should().notImportFrom('**/infra/**').warn()
       }).not.toThrow()
     })
   })

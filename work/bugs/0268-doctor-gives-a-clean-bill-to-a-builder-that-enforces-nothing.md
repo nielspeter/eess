@@ -39,6 +39,12 @@ there are none.
 
 ## Root cause
 
+At the native cutover `diagnose()` is eess-ts-native's
+(`crates/eess-ts-native/src/eval/diagnose.rs`, about line 428; doctor's text and JSON in
+`src/hosted.rs` about line 256 and `src/cli/doctor.rs` about line 206);
+`packages/ts/src/core/diagnose.ts` keeps the `DiagnosableRule` interface but hands the rules to the
+engine, so the fix is in the engine and the glue's capability read.
+
 `runDoctor` builds its findings from `diagnose(loaded)`, and every capability
 `diagnose()` inspects is **optional** on the interface it accepts
 (`packages/ts/src/core/diagnose.ts`, `DiagnosableRule`): `globs?`,

@@ -1,17 +1,28 @@
-import { Node, SyntaxKind } from 'ts-morph'
+import { refusedAsJavaScriptRefuses } from '../string-pattern.js'
+import { notJudgedByTheEngine } from '../core/native-hooks.js'
+import { nativeCalled, nativePassed } from '@nielspeter/eess/internal'
+import { nativeSteps } from '@nielspeter/eess/internal'
 import type { ClassDeclaration } from 'ts-morph'
-import { descendantsOfKind } from '../core/descendant-cache.js'
 import { RuleBuilder } from '../core/rule-builder.js'
 import type { ArchProject } from '../core/project.js'
 import type { ExpressionMatcher } from '../helpers/matchers.js'
-import {
-  classContain,
-  classNotContain,
-  classUseInsteadOf,
-  classNotHaveEmptyBody,
-} from '../conditions/body-analysis.js'
 
 // Identity predicates (plan 0003)
+
+// Class-specific predicates (this plan)
+
+// Structural conditions (plan 0004)
+
+// Class-specific conditions (this plan)
+
+import type { TypeMatcher } from '../helpers/type-matchers.js'
+import {
+  haveNameMatching as conditionHaveNameMatching,
+  resideInFile as conditionResideInFile,
+  resideInFolder as conditionResideInFolder,
+  beExported as conditionBeExported,
+  notExist as conditionNotExist,
+} from '../conditions/structural.js'
 import {
   haveNameMatching as identityHaveNameMatching,
   haveNameStartingWith as identityHaveNameStartingWith,
@@ -21,8 +32,14 @@ import {
   areExported as identityAreExported,
   areNotExported as identityAreNotExported,
 } from '../predicates/identity.js'
-
-// Class-specific predicates (this plan)
+import {
+  shouldExtend as conditionExtend,
+  shouldImplement as conditionImplement,
+  shouldHaveMethodNamed as conditionHaveMethodNamed,
+  shouldNotHaveMethodMatching as conditionNotHaveMethodMatching,
+  acceptParameterOfType as conditionAcceptParameterOfType,
+  notAcceptParameterOfType as conditionNotAcceptParameterOfType,
+} from '../conditions/class.js'
 import {
   extend as predicateExtend,
   implement as predicateImplement,
@@ -33,30 +50,6 @@ import {
   haveMethodMatching as predicateHaveMethodMatching,
   havePropertyNamed as predicateHavePropertyNamed,
 } from '../predicates/class.js'
-
-// Structural conditions (plan 0004)
-import {
-  resideInFile as conditionResideInFile,
-  resideInFolder as conditionResideInFolder,
-  haveNameMatching as conditionHaveNameMatching,
-  beExported as conditionBeExported,
-  notExist as conditionNotExist,
-} from '../conditions/structural.js'
-import { createElementCache, SOLE_POPULATION } from '../core/element-cache.js'
-
-// Class-specific conditions (this plan)
-import {
-  shouldExtend as conditionExtend,
-  shouldImplement as conditionImplement,
-  shouldHaveMethodNamed as conditionHaveMethodNamed,
-  shouldNotHaveMethodMatching as conditionNotHaveMethodMatching,
-  acceptParameterOfType as conditionAcceptParameterOfType,
-  notAcceptParameterOfType as conditionNotAcceptParameterOfType,
-} from '../conditions/class.js'
-
-import type { TypeMatcher } from '../helpers/type-matchers.js'
-
-// Member property conditions (plan 0030)
 import {
   havePropertyNamed as memberHavePropertyNamed,
   notHavePropertyNamed as memberNotHavePropertyNamed,
@@ -65,23 +58,14 @@ import {
   haveOnlyReadonlyProperties as memberHaveOnlyReadonlyProperties,
   maxProperties as memberMaxProperties,
 } from '../conditions/members.js'
+import {
+  classContain,
+  classNotContain,
+  classUseInsteadOf,
+  classNotHaveEmptyBody,
+} from '../conditions/body-analysis.js'
 
-/** One collection per project, shared by every rule built from it (plan 0075). */
-const cache = createElementCache<ClassDeclaration>()
-
-/**
- * Rule builder for ClassDeclaration elements.
- *
- * Created by the `classes(p)` entry point. Provides class-specific
- * predicates and conditions alongside the identity predicates and
- * structural conditions from the foundation plans.
- */
-/** Whether a class lies inside another class, where that class's body search already reads it. */
-function isInsideAClass(cls: ClassDeclaration): boolean {
-  return cls
-    .getAncestors()
-    .some((ancestor) => Node.isClassDeclaration(ancestor) || Node.isClassExpression(ancestor))
-}
+// Member property conditions (plan 0030)
 
 export class ClassRuleBuilder extends RuleBuilder<ClassDeclaration> {
   constructor(project: ArchProject) {
@@ -89,30 +73,7 @@ export class ClassRuleBuilder extends RuleBuilder<ClassDeclaration> {
   }
 
   protected getElements(): ClassDeclaration[] {
-    return cache.get(this.project, SOLE_POPULATION, () => {
-      const classes: ClassDeclaration[] = []
-      for (const sourceFile of this.project.getSourceFiles()) {
-        // Every class declaration in the file, not only the top-level ones (bug 0321):
-        // `export namespace N { export class Inner {} }` is an ordinary class that
-        // `sourceFile.getClasses()` does not answer for, so no class rule reached it — and a class
-        // declared inside a function was invisible the same way.
-        //
-        // A class EXPRESSION is still not selected: this builder's element type is
-        // `ClassDeclaration` from its predicates to `searchClassBody`, and widening it is a
-        // separate change with its own question — what an anonymous class is called when an
-        // identity predicate asks. Its MEMBERS are read by the function rules since bug 0321.
-        // Through the shared walk cache, as every other walk in this package is: this is now a
-        // whole-AST walk per file where it used to be a top-level statement scan.
-        for (const cls of descendantsOfKind(sourceFile, SyntaxKind.ClassDeclaration)) {
-          // A class INSIDE another class is not its own subject: the enclosing class's body search
-          // already reads everything in it, so collecting both reported one `eval` twice — three
-          // times at two levels of nesting. Measured by the enforcement review of bug 0321, which
-          // is the same hazard the function collection guards against with `isInsideAFunction`.
-          if (Node.isClassDeclaration(cls) && !isInsideAClass(cls)) classes.push(cls)
-        }
-      }
-      return classes
-    })
+    return notJudgedByTheEngine('ClassRuleBuilder.getElements()')
   }
 
   // --- Identity predicate methods (plan 0003) ---
@@ -122,6 +83,7 @@ export class ClassRuleBuilder extends RuleBuilder<ClassDeclaration> {
    * After `.should()`: assert matched classes have names matching the pattern.
    */
   haveNameMatching(pattern: RegExp | string): this {
+    refusedAsJavaScriptRefuses(pattern)
     const regex = typeof pattern === 'string' ? new RegExp(pattern) : pattern
     return this.dualUse(conditionHaveNameMatching(regex), identityHaveNameMatching(pattern))
   }
@@ -279,16 +241,6 @@ export class ClassRuleBuilder extends RuleBuilder<ClassDeclaration> {
 
   // --- Structural condition methods (plan 0004) ---
 
-  /** @deprecated Use `resideInFile()` after `.should()` instead. */
-  shouldResideInFile(glob: string): this {
-    return this.addCondition(conditionResideInFile(glob))
-  }
-
-  /** @deprecated Use `resideInFolder()` after `.should()` instead. */
-  shouldResideInFolder(glob: string): this {
-    return this.addCondition(conditionResideInFolder(glob))
-  }
-
   /**
    * Asserts that the selected classes are exported.
    *
@@ -307,27 +259,7 @@ export class ClassRuleBuilder extends RuleBuilder<ClassDeclaration> {
     return this.addCondition(conditionNotExist())
   }
 
-  /** @deprecated Use `haveNameMatching()` after `.should()` instead. */
-  conditionHaveNameMatching(pattern: RegExp): this {
-    return this.addCondition(conditionHaveNameMatching(pattern))
-  }
-
   // --- Class-specific condition methods ---
-
-  /** @deprecated Use `extend()` after `.should()` instead. */
-  shouldExtend(className: string): this {
-    return this.addCondition(conditionExtend(className))
-  }
-
-  /** @deprecated Use `implement()` after `.should()` instead. */
-  shouldImplement(interfaceName: string): this {
-    return this.addCondition(conditionImplement(interfaceName))
-  }
-
-  /** @deprecated Use `haveMethodNamed()` after `.should()` instead. */
-  shouldHaveMethodNamed(name: string): this {
-    return this.addCondition(conditionHaveMethodNamed(name))
-  }
 
   /**
    * Asserts that the selected classes do not have a method matching `regex`.
@@ -452,6 +384,7 @@ export class ClassRuleBuilder extends RuleBuilder<ClassDeclaration> {
     return this.addCondition(classNotHaveEmptyBody())
   }
 }
+nativeSteps(ClassRuleBuilder)
 
 /**
  * Entry point for class architecture rules.
@@ -463,5 +396,7 @@ export class ClassRuleBuilder extends RuleBuilder<ClassDeclaration> {
  * classes(p).that().extend('BaseService').should().beExported().check()
  */
 export function classes(project: ArchProject): ClassRuleBuilder {
-  return new ClassRuleBuilder(project)
+  return nativeCalled('classes', '@nielspeter/eess-ts', nativePassed([project]), () => {
+    return new ClassRuleBuilder(project)
+  })
 }

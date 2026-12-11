@@ -33,6 +33,12 @@ into a display string.
 
 ## Root cause
 
+At the native cutover `packages/crossvalidate/src/it-title.ts` is gone and the re-lexing is in
+eess-crossvalidate-native (`crates/eess-crossvalidate-native/src/it_title.rs`, over the enriched
+name built in `src/ts.rs`, about line 160); `ArchCall` (`packages/ts/src/models/arch-call.ts`) still
+has no literal-argument accessor. The accessor and the raw-vs-evaluated decision now land in the
+engine's call reading and in ArchCall.
+
 `ArchCall`'s public surface — `getName`, `getObjectName`, `getMethodName`,
 `getArguments`, `getNode`, `getSourceFile`, `getStartLineNumber` — has no "give
 me argument N as a string literal". `getName({ withArgument })` was built for

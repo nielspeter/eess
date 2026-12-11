@@ -1,6 +1,14 @@
 import type { Predicate } from './predicate.js'
+import { called as nativeCalled, passed as nativePassed } from './native-seam.js'
 import { combineGlobs, negateGlobs } from './glob-site.js'
-import { kleene, negatedTest } from './undecided.js'
+import {
+  combinedTest,
+  kleene,
+  matcherOf,
+  negatedTest,
+  negatedTwoValued,
+  negatedUndecided,
+} from './undecided.js'
 
 /**
  * A function that tests a value against a condition.
@@ -27,12 +35,22 @@ export type Matcher<V> = (value: V) => boolean
 export function not<T>(input: Predicate<T>): Predicate<T>
 export function not<V>(input: Matcher<V>): Matcher<V>
 export function not<T, V>(input: Predicate<T> | Matcher<V>): Predicate<T> | Matcher<V> {
+  return nativeCalled('not', '@nielspeter/eess', nativePassed([input]), () => {
+    return negation(input)
+  })
+}
+
+/**
+ * The body of `not()`, which eess-ts's `not()` shares (ADR-025 clause 17): every negation is a
+ * tree the kernel compiles.
+ */
+export function negation<T, V>(input: Predicate<T> | Matcher<V>): Predicate<T> | Matcher<V> {
   if (typeof input === 'function') {
-    return (value: V) => !input(value)
+    return matcherOf([input])
   }
   return {
     description: `not (${input.description})`,
-    test: (element: T) => !input.test(element),
+    test: negatedTwoValued(input),
     // Negation-normal-form push-down: `op` inverts as well as `polarity`.
     // `not(unsatisfiable)` selects everything, so a negated site is
     // over-selection rather than vacuity and can never be a fault — but a
@@ -41,7 +59,7 @@ export function not<T, V>(input: Predicate<T> | Matcher<V>): Predicate<T> | Matc
     globs: input.globs && negateGlobs(input.globs),
     // ADR-021: unknown stays unknown under negation, and `test` above throws on it as the input's does.
     ...(input.undecided && {
-      undecided: (element: T) => input.undecided?.(element) ?? [],
+      undecided: negatedUndecided(input),
       test: negatedTest(input),
     }),
   }
@@ -60,7 +78,7 @@ export function not<T, V>(input: Predicate<T> | Matcher<V>): Predicate<T> | Matc
  * author wrote and pass on the rest. Refusing at composition time is the only
  * point where the mistake is still visible.
  */
-export function assertHomogeneous<T, V>(
+function assertHomogeneous<T, V>(
   inputs: (Predicate<T> | Matcher<V>)[],
   matcherNoun = 'Matcher',
 ): void {
@@ -87,7 +105,9 @@ export function assertHomogeneous<T, V>(
 export function and<T>(...predicates: Predicate<T>[]): Predicate<T>
 export function and<V>(...matchers: Matcher<V>[]): Matcher<V>
 export function and<T, V>(...inputs: (Predicate<T> | Matcher<V>)[]): Predicate<T> | Matcher<V> {
-  return combine(inputs, 'all')
+  return nativeCalled('and', '@nielspeter/eess', inputs, () => {
+    return combine(inputs, 'all')
+  })
 }
 
 /**
@@ -106,7 +126,9 @@ export function and<T, V>(...inputs: (Predicate<T> | Matcher<V>)[]): Predicate<T
 export function or<T>(...predicates: Predicate<T>[]): Predicate<T>
 export function or<V>(...matchers: Matcher<V>[]): Matcher<V>
 export function or<T, V>(...inputs: (Predicate<T> | Matcher<V>)[]): Predicate<T> | Matcher<V> {
-  return combine(inputs, 'any')
+  return nativeCalled('or', '@nielspeter/eess', inputs, () => {
+    return combine(inputs, 'any')
+  })
 }
 
 /**
@@ -129,25 +151,27 @@ export function or<T, V>(...inputs: (Predicate<T> | Matcher<V>)[]): Predicate<T>
  *
  * Inputs that declare no globs become retained opaque children rather than
  * being dropped: dropping them is what would red `or(deadGlob, byName)`.
+ *
+ * eess-ts's `and()` and `or()` share it, with their noun for the function kind (ADR-025 clause 17).
  */
-function combine<T, V>(
+export function combine<T, V>(
   inputs: (Predicate<T> | Matcher<V>)[],
   op: 'all' | 'any',
+  matcherNoun = 'Matcher',
 ): Predicate<T> | Matcher<V> {
-  assertHomogeneous(inputs)
-  const holds = <X>(xs: readonly X[], f: (x: X) => boolean): boolean =>
-    op === 'all' ? xs.every(f) : xs.some(f)
-
+  assertHomogeneous(inputs, matcherNoun)
+  // The kernel judges every combination (`every` for `'all'`, `some` for `'any'`, finding 5587).
   if (typeof inputs[0] === 'function') {
-    const matchers = inputs.filter((input): input is Matcher<V> => typeof input === 'function')
-    const fn: Matcher<V> = (value) => holds(matchers, (m) => m(value))
-    return fn
+    return matcherOf(
+      inputs.filter((input): input is Matcher<V> => typeof input === 'function'),
+      op,
+    )
   }
   const predicates = inputs.filter((input): input is Predicate<T> => typeof input !== 'function')
   return {
     description: predicates.map((p) => p.description).join(op === 'all' ? ' and ' : ' or '),
     // Replaced by `kleene`'s `test` below when an input can be undecided: the spread comes after.
-    test: (element: T) => holds(predicates, (p) => p.test(element)),
+    test: combinedTest(predicates, op),
     // ADR-021: an input that can be undecided puts the pair on the one truth table, which overrides
     // the two-valued `test` above; inputs that cannot keep it, and pay nothing.
     ...(predicates.some((p) => p.undecided) && kleene(predicates, op)),

@@ -3,7 +3,7 @@ import { Project, SyntaxKind } from 'ts-morph'
 import path from 'node:path'
 import {
   fromFunctionDeclaration,
-  fromArrowVariableDeclaration,
+  fromFunctionInitializerDeclaration,
   collectFunctions,
 } from '../../src/models/arch-function.js'
 
@@ -60,11 +60,11 @@ describe('ArchFunction model', () => {
     })
   })
 
-  describe('fromArrowVariableDeclaration', () => {
+  describe('fromFunctionInitializerDeclaration', () => {
     const parseBaz = routesSf
       .getVariableDeclarations()
       .find((v) => v.getName() === 'parseBazOrder')!
-    const archFn = fromArrowVariableDeclaration(parseBaz)
+    const archFn = fromFunctionInitializerDeclaration(parseBaz)
 
     it('getName() returns variable name', () => {
       expect(archFn.getName()).toBe('parseBazOrder')

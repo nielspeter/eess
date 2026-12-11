@@ -41,10 +41,15 @@ describe('a corpus root that matches no file is refused (bug 0465)', () => {
     expect(() => corpus({ cwd: fixture, roots: ['a-typo/**', 'b-typo/**'] })).not.toThrow()
   })
 
-  it('a root that matches files but no Markdown, beside a live root, is not refused', () => {
-    // Callers list code globs as roots beside their documents. Bug 0465's
-    // Resolution records this as a residual: such a root contributes nothing.
-    expect(() => corpus({ cwd: fixture, roots: ['docs/**', 'src/**'] })).not.toThrow()
+  it('a root that matches files but no Markdown, beside a live root, is refused unless declared (bug 0478)', () => {
+    // Such a root contributes nothing, so it is refused as a dead root is; a code glob listed
+    // beside the documents on purpose is named in `expectEmptyRoots`.
+    expect(() => corpus({ cwd: fixture, roots: ['docs/**', 'src/**'] })).toThrow(
+      /corpus root 'src\/\*\*' matches files but no Markdown document/,
+    )
+    expect(() =>
+      corpus({ cwd: fixture, roots: ['docs/**', 'src/**'], expectEmptyRoots: ['src/**'] }),
+    ).not.toThrow()
   })
 
   it('a root whose files are all ignored is named as ignored, not as matching nothing', () => {

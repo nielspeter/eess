@@ -10,11 +10,17 @@
 
 ## Symptom
 
+At the native cutover the merge is eess-kernel-native
+(`crates/eess-kernel-native/src/collect_result.rs`, about lines 109-110), which pushes
+`emitter/source-empty` whenever a member is source-empty and examined zero, as stock 8595143's
+collect-result.ts (line 175) did; the gate's early return is in the kernel's report path, not
+report.ts (line 157).
+
 `mergeCollectResults` adds `emitter/source-empty` when any member has `sourceEmpty` and examined zero
-(`packages/core/src/collect-result.ts:175`), even when that member already carries the terminal's
+(`packages/core/src/collect-result.ts` line 175 at 8595143), even when that member already carries the terminal's
 own finding for it ("this rule's source loaded zero units", `zeroLoadedSourceViolation`). The
 emitter's gate does not: it returns at `violations.length > 0`
-(`packages/core/src/report.ts:157`) before its `sourceEmpty` branch, and the comment there says the
+(`packages/core/src/report.ts` line 157 at 8595143) before its `sourceEmpty` branch, and the comment there says the
 branch exists for a hand-assembled receipt, because a terminal that loaded nothing already reports
 it. The two seams disagree about the same receipt.
 

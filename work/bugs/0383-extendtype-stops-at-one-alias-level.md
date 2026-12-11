@@ -26,6 +26,12 @@ resolved symbol, or through the member interface's `extends` chain. Measured wit
 | `SubClass & {c}` by `extendType('BaseClass')`                       | **no** (`BaseClass & {c}` is)           |
 | `typeof cfg & {c}`, a conditional type                              | no                                      |
 
+At the native cutover extendType's alias reading is eess-ts-native's
+(crates/eess-ts-native/src/element_reads.rs `extends`, about lines 239-252, one intersection level),
+fed by the host checker read for nested members; intersectionNames in
+packages/ts/src/predicates/type.ts is gone (extendType is a recorded predicate there). The fix goes
+there, after the wrapper ruling.
+
 The cause: `intersectionNames` (`packages/ts/src/predicates/type.ts`) only climbs a member
 that resolves to an interface. A member that is itself an intersection alias has no symbol; a
 bare type reference never reaches the intersection reader; a generic wrapper is not a plain

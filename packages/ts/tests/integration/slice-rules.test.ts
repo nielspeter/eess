@@ -118,6 +118,7 @@ describe('slices() — full fluent chain', () => {
           .should()
           .beFreeOfCycles()
           .excluding(/feature-b.*feature-a/)
+          .expectAllExcluded()
           .check()
       }).not.toThrow()
     })

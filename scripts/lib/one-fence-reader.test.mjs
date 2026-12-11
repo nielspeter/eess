@@ -34,14 +34,16 @@ const FENCE_READER = [
 /**
  * The closed set of homes, each with its reason. A new one is a decision, recorded in bug 0287's
  * successor, not a line added here to turn a red green.
+ *
+ * It is empty: both homes read their fences in the native engines now (ADR-025), so no code this
+ * repo ships or runs reads a fence with a regex. The owner, `proseText` in
+ * `packages/md/src/model/prose.ts`, is one call to eess-md-native, whose parser pairs the fences;
+ * the kernel's mask (`packages/core/src/mask-non-comment.ts`, ADR-012's conservative line loop) was
+ * deleted, and eess-kernel-native masks code before it reads an exclusion comment. The test that
+ * each home was still scanned and still matched went with them: it held a home to its reason, and
+ * there is no home left to hold.
  */
-const HOMES = {
-  // The owner: every reader of a document's prose in the family goes through it.
-  'packages/md/src/model/prose.ts': 'the owner, proseText (bug 0287)',
-  // The kernel masks code spans before it reads an exclusion comment. It cannot depend on the
-  // markdown dialect's parser, so it keeps a conservative line loop of its own (ADR-012).
-  'packages/core/src/mask-non-comment.ts': 'the kernel borrows a lexer it cannot own (ADR-012)',
-}
+const HOMES = {}
 
 /**
  * Code this repo ships or runs: every package's source, the scripts that gate it, the kit, the workflow
@@ -103,23 +105,6 @@ test('only its homes read a markdown fence with a regex', (t) => {
   )
 })
 
-test('every home is scanned and still matched — either half emptied would pass on nothing', () => {
-  const unscanned = Object.keys(HOMES).filter((f) => !allScanned.includes(f))
-  assert.deepEqual(
-    unscanned,
-    [],
-    `a home is not in the scanned set: ${unscanned.join(', ')} — the roots no longer reach it, so ` +
-      `nothing under them is checked either`,
-  )
-  const unmatched = Object.keys(HOMES).filter((f) => !readsAFence(readFileSync(f, 'utf8')))
-  assert.deepEqual(
-    unmatched,
-    [],
-    `the fence patterns no longer match: ${unmatched.join(', ')} — either a pattern broke, or that home ` +
-      `stopped reading fences with a regex and should leave HOMES`,
-  )
-})
-
 test('the pattern matches the copy it replaced', () => {
   // The regex all four copies carried, verbatim.
   assert.ok(readsAFence('const FENCE_RE = /(```|~~~)[\\s\\S]*?\\1/g'))
@@ -129,5 +114,4 @@ test('every root contributed files — an emptied root is a check of nothing', (
   const empty = ROOTS.filter((root) => (scanned.get(root) ?? []).length === 0)
   assert.deepEqual(empty, [], `no code files under ${empty.join(', ')}`)
   assert.ok(ROOTS.length >= 4, `ROOTS collapsed to ${ROOTS.length}`)
-  assert.ok(Object.keys(HOMES).length >= 2, 'HOMES collapsed')
 })

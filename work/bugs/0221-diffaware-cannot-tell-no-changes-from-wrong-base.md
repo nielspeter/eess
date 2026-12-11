@@ -12,7 +12,7 @@
 
 ## Symptom
 
-`diffAware(baseBranch = 'main')` (`packages/core/src/diff-aware.ts:60`) resolves nothing and
+`diffAware(baseBranch = 'main')` (`packages/core/src/diff-aware.ts:42`) resolves nothing and
 reads nothing:
 
 - it takes a **branch name**, defaulting to `'main'` — no `origin/main` fallback, no
@@ -44,6 +44,12 @@ git switch -c probe main
 Contrast `git diff nonexistent...HEAD`, which errors and therefore reports everything.
 
 ## Root cause
+
+At the native cutover the filter is built in eess-kernel-native
+(`crates/eess-kernel-native/src/diff_aware.rs` `diff_aware`, about lines 85-117): a git failure
+gives DiffFilter(None, reports all), empty output an empty set (filters all, silent), as stock;
+`packages/core/src/diff-aware.ts` is a call into it and `packages/ts/src/helpers/diff-aware.ts` a
+re-export, so there is one site, not two.
 
 `DiffFilter(null)` and `DiffFilter(new Set())` encode "no filtering" and "filter everything"
 — but the function has no third state for "I could not establish a basis". So the _safest_

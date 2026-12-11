@@ -67,9 +67,9 @@ Markdown-fence extraction of mermaid diagrams is built, shipped and dogfooded.
   `{ lang, value, line }`, and every document carries
   `packages/md/src/model/document.ts:64`.
 - `eess-crossvalidate`'s `md-mermaid` binding consumes exactly that: it selects
-  mermaid fences at `packages/crossvalidate/src/md-mermaid.ts:186` and feeds the
+  mermaid fences at `packages/crossvalidate/src/md-mermaid.ts:69` and feeds the
   fence string straight to `diagram()` at
-  `packages/crossvalidate/src/md-mermaid.ts:88`.
+  `packages/crossvalidate/src/md-mermaid.ts` line 88 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-crossvalidate-native/src/mermaid_bind.rs`).
 
   > **These pointers went stale TWICE.** Re-anchored once after
   > [bug 0209](../bugs/fixed/0209-md-mermaid-crashes-on-a-non-classdiagram-fence.md)
@@ -86,13 +86,13 @@ Markdown-fence extraction of mermaid diagrams is built, shipped and dogfooded.
   > citing prose claims. The claim itself is unchanged: fence extraction ships.
 
 - Its sibling `md-mermaid-er` does the same for ER, selecting on fence **content**
-  at `packages/crossvalidate/src/md-mermaid-er.ts:58`.
+  at `packages/crossvalidate/src/md-mermaid-er.ts` line 58 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-crossvalidate-native/src/mermaid_bind.rs`).
 
 Verified by running it: `diagram(fenceString)` parses a lifted fence today. The
 entry point at
-`packages/mermaid/src/core/diagram.ts:7` takes _either_
+`packages/mermaid/src/core/diagram.ts` line 7 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-mermaid-native/src/model.rs`) takes _either_
 a file path _or_ a diagram string — the
-`packages/mermaid/src/core/diagram.ts:5` branch decides
+`packages/mermaid/src/core/diagram.ts` line 5 at 8595143 branch decides
 which. Reading a fence needs no new capability.
 
 **This is the fourth proposal in this lane to ask for something that exists**
@@ -111,8 +111,8 @@ Grammars are Langium, one file per type, and they are **small**:
 
 Adding a type costs one `.langium` grammar, one `parse-*.ts`, and its `collect*`
 functions — the shape both existing parsers already follow
-(`packages/mermaid/src/index.ts:21`,
-`packages/mermaid/src/index.ts:62`). The mechanism is not the
+(`packages/mermaid/src/index.ts:23`,
+`packages/mermaid/src/index.ts:64`). The mechanism is not the
 hard part.
 
 ## What the survey leaves
@@ -346,7 +346,7 @@ non-vacuity harness in its gates.
 - **Ask 1 is OQ2, asked about `sequenceDiagram`.** It needs no binding: a parser plus a check
   that the diagram agrees with itself. OQ2 asks whether that is enough for a dialect whose thesis
   is that drift fails the build, and names `validateReferences`
-  (`packages/mermaid/src/parser/validate-diagram.ts:12`) as the mechanism. The Review found that `validateReferences` has no production caller, and it checks class diagrams
+  (`packages/mermaid/src/parser/validate-diagram.ts` line 12 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-mermaid-native/src/model.rs`)) as the mechanism. The Review found that `validateReferences` has no production caller, and it checks class diagrams
   only (it reads `ast.classes`), so this ask would also need a sequence parser and validator. This
   is the first consumer to ask OQ2's question, for a second diagram kind.
 - **Ask 2 is not in this record or in [proposal 003](./003-future-dialect-candidates.md).** [Proposal 003](./003-future-dialect-candidates.md)'s OpenAPI entry binds a spec to
@@ -358,7 +358,7 @@ non-vacuity harness in its gates.
 **What the consumer was told.** None of the three can be expressed with released packages.
 eess-mermaid models `classDiagram` and `erDiagram` only, and `eess-crossvalidate`'s fence reader
 compares class diagrams only and skips a `sequenceDiagram` fence
-(`packages/crossvalidate/src/md-mermaid.ts:42`, `:92-93`). A
+(`packages/crossvalidate/src/md-mermaid.ts:29`, `:92-93`). A
 project-local check script with its own non-vacuity fixture is the honest stopgap, labelled as the
 project's check, not as eess-mermaid's. It was asked not to file in this repository, because the maintainer decides what is recorded
 from an inbound question, and these asks are recorded here as evidence on OQ2, OQ3 and Ask B.
@@ -407,7 +407,7 @@ parses at all — and for a reason OQ2 does not consider: the manifesto's "the A
 validator checks … at every layer: spec, schema, rule, diagram" (`docs/manifesto.md:155`). An agent
 edited a diagram, broke it, and no validator ran. Today `md-mermaid` parses a `classDiagram` fence
 and reports one that fails, but skips every other legal kind by design
-(`packages/crossvalidate/src/md-mermaid.ts:86-100`), so this defect passes every eess gate.
+(`packages/crossvalidate/src/md-mermaid.ts` lines 86-100 at 8595143), so this defect passes every eess gate.
 
 ## Ask C — every Mermaid fence parses (added 2026-10-12)
 
@@ -444,10 +444,10 @@ adds Ask C's row.
 
 **Survey.** _Partly exists:_ `embeddedDiagramsMatchCode` already reports a `classDiagram` fence
 that fails eess-mermaid's Langium grammar, at the Markdown file and fence line
-(`packages/crossvalidate/src/md-mermaid.ts:90-118`), and skips every other legal kind by its
+(`packages/crossvalidate/src/md-mermaid.ts` lines 90-118 at 8595143), and skips every other legal kind by its
 `FOREIGN_HEADER` list (`:41-42`, `:187-192`). _Precedent:_ eess-ts loads its optional `graphql` peer
 through one guarded loader that reports a missing or broken install (`packages/ts/package.json:109-116`,
-`packages/ts/src/graphql/schema-loader.ts:84-145`). _Genuinely new:_ parsing every kind, by the
+`packages/ts/src/graphql/schema-loader.ts:83-144`). _Genuinely new:_ parsing every kind, by the
 `mermaid` package; no eess package depends on it. _Dogfood:_ this repository's own corpus
 (`work/`, `adr/`, `docs/`) holds 9 `mermaid` fences — 6 at a document's top level, all of which
 parse with `mermaid` 11.17.2 (measured), and 3 nested in a list, which no eess reader sees.
@@ -534,7 +534,7 @@ contracts, and the record leaves them open:
 - The empty-corpus criterion reads as a user opt-out the kernel deliberately does not offer
   (`packages/core/src/cardinality.ts`); it should name the existing mechanism or make "no fences" a
   configuration finding.
-- The pointer `md-mermaid.ts:86-100` resolves but cites the options interface; the skip is at
+- The pointer `md-mermaid.ts` lines 86-100 at 8595143 resolves but cites the options interface; the skip is at
   `:41-42` and `:187-192`.
 
 **Found by this review, filed separately:** md-mermaid tells an author to "fix the diagram syntax"
@@ -566,7 +566,7 @@ review of this record followed, and its corrections are applied here.
 
 - _Exists:_
   - `MdDocument.codeBlocks`, at any depth once #204 merges;
-  - the preamble walk `declaredKind` (`packages/crossvalidate/src/md-mermaid.ts:47` when written), which
+  - the preamble walk `declaredKind` (`packages/crossvalidate/src/md-mermaid.ts` line 47 at 8595143 when written), which
     [plan 0214](../plans/completed/0214-extract-the-diagram-kind-predicate.md) moved to eess-mermaid as `diagramKind` (`packages/mermaid/src/parser/diagram-kind.ts:10`);
   - the optional-peer precedent: eess-ts `graphql`, `packages/ts/package.json:112`;
   - `.expectEmpty()` (`packages/core/src/cardinality.ts:37`);

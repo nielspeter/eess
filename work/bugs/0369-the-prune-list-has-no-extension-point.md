@@ -14,6 +14,11 @@
 
 ## Symptom
 
+At the native cutover the disk walk is eess-ts-native's (crates/eess-ts-native/src/vacuity.rs, prune
+list about lines 370-405 and ENTRY_BUDGET 500_000 about line 406), copied from stock 8595143; PRUNE
+is no longer in packages/ts/src/core/disk-set.ts. A new option goes there and through the host
+glue's builder.
+
 `PRUNE` in `packages/ts/src/core/disk-set.ts` is a module constant referenced nowhere else.
 An adopter whose repository holds a large generated tree the list does not name has no way
 to say so: the walk enters it, spends the budget, and — since 0359 — reports exhaustion
@@ -54,7 +59,7 @@ silence, and this project's whole subject is gates that stop being able to fail.
   — the fix that made this the residual rather than the lever.
 - [0368](../spikes/0368-what-the-exhaustion-finding-can-tell-an-adopter-to-do.md) — the
   measurement that ranked it third.
-- [0356](./0356-project-memoizes-for-process-lifetime-so-a-module-scope-export-builds-every-project.md)
+- [0356](./fixed/0356-project-memoizes-for-process-lifetime-so-a-module-scope-export-builds-every-project.md)
   — the other open question about what `project()` should accept.
 
 ## Verification

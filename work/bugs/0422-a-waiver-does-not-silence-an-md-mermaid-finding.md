@@ -47,10 +47,16 @@ embeddedDiagramsMatchCode(corpus({ roots: ['a.md'] }), project('tsconfig.json'),
 
 **Wider than the table, measured by PR #213's review:** the `eess-exclude-start` / `-end` block form is
 ignored too. The kernel's only caller of `parseExclusionComments` is its rule execution
-(`packages/core/src/execute-rule.ts:151`), which the hand-built crossvalidate presets do not pass
+(`packages/core/src/execute-rule.ts` line 151 at 8595143), which the hand-built crossvalidate presets do not pass
 through, so this likely holds for every crossvalidate preset, not only md-mermaid.
 
 ## Root cause
+
+At the native cutover md-mermaid's parse findings are hand-built by eess-crossvalidate-native
+(crates/eess-crossvalidate-native/src/mermaid_bind.rs, about lines 169-200 and 374) and not routed
+through the kernel's waiver filter; packages/core/src/execute-rule.ts (line 151) and
+packages/crossvalidate/src/shared.ts (grammarGapRemedy) are gone. The fix routes them as
+corr::violations already are.
 
 Not traced. The crossvalidate presets build their findings by hand and hand them to `finishPreset`;
 exclusion comments are applied in the kernel's rule execution, which a hand-built preset may never

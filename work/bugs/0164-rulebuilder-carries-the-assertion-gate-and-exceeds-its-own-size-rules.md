@@ -53,6 +53,11 @@ has a number, which is what this record is for.
 
 ## Fix
 
+Half is gone before 8595143: `eess/max-class-lines` (now 150 code lines) has no carve-out and
+RuleBuilder passes it. What remains is `eess/max-methods`: `arch.internal.rules.ts` still excludes
+`RuleBuilder` by name among nine builders, and `packages/core/src/rule-builder.ts` is still a
+TypeScript class at the cutover (host glue).
+
 Split `RuleBuilder`. Candidate seams, none ruled:
 
 1. Move the predicate/condition accumulation (`addPredicate`, `addCondition`,

@@ -47,6 +47,12 @@ npm run check:diagram 2>&1 >/dev/null | grep '✓'
 
 ## Root cause
 
+At the native cutover the summary line and JSON summary are the kernel's
+(`crates/eess-kernel-native/src/cli.rs` `Summary::line`, about line 386, and the JSON summary about
+line 484); stock's `packages/ts/src/cli/commands/check.ts` lines 215-216 and
+`packages/mermaid/src/cli/commands/check.ts` lines 39-52 are gone. The denominator, once its design
+is picked, goes there.
+
 `packages/ts/src/cli/commands/check.ts`'s `runCheck` returns the error count
 directly after `writeReport` and the two footnote notices. There is no summary
 branch. `packages/mermaid/src/cli/commands/check.ts:39-52` has one, added with
@@ -55,7 +61,7 @@ the sibling dialect and never mirrored.
 ### Corrected 2026-08-21 — "never mirrored" was wrong; it was a REGRESSION
 
 **This diagnosis was false, and the falseness was load-bearing.** `eess-ts` had
-the emitter. It is on `main` at `packages/ts/src/cli/commands/check.ts:215-216`
+the emitter. It is on `main` at `packages/ts/src/cli/commands/check.ts` lines 215-216 at 8595143
 and it ships in published `eess-ts@0.2.1` (`git show v0.2.1:packages/ts/src/cli/commands/check.ts`).
 
 **The commit that removed it cannot be cited by sha.** It was the wholesale
@@ -98,7 +104,7 @@ That makes this a design question, not a copy-paste, and it is why the fix is no
 built here:
 
 - widen `RuleBuilderLike` with an optional `examinedUnits?: () => number` (the
-  duck-typed shape `core/diagnose.ts:62` already uses), or
+  duck-typed shape `core/diagnose.ts:48` already uses), or
 - have the CLI count source files in the loaded project, which is honest about
   corpus size but says nothing about what any rule selected, or
 - decide the rule/file count is the intended signal and correct `CLAUDE.md`'s

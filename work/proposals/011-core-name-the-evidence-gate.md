@@ -9,7 +9,7 @@
 
 [ADR-014](../../adr/014-the-emitter-refuses-a-verdict-without-evidence.md) requires every emitter to refuse a verdict it has no evidence for. The
 mechanism is one kernel function, `withEvidenceGate`
-(`packages/core/src/report.ts:100`). _Corrected 2026-11-01 (review): the function is now at `packages/core/src/report.ts:101`._ It is **private** — not exported from the
+(`packages/core/src/report.ts` line 100 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-kernel-native/src/report.rs`)). _Corrected 2026-11-01 (review): the function is now at `packages/core/src/report.ts` line 101 at 8595143._ It is **private** — not exported from the
 root, not from `@nielspeter/eess/internal`.
 
 So every caller that wants _"gate this receipt and hand me the findings"_ reaches
@@ -102,7 +102,7 @@ only names it — so the criteria are about the seam not going quietly inert.
   CLI — the CLI door is gated and would pass regardless, which is exactly the
   false-green shape that made this residual worth stating. _Corrected 2026-11-01 (review): the
   silent drop is in `generateBaseline`, not `collectViolations`: it filters out `bypassFilters`
-  findings and writes the file anyway (`packages/core/src/baseline.ts:203-208`), so a criterion met
+  findings and writes the file anyway (`packages/core/src/baseline.ts` lines 203-208 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-kernel-native/src/baseline.rs`)), so a criterion met
   through the helper alone closes nothing. The sink is recorded as
   [bug 0595](../bugs/fixed/0595-generate-baseline-drops-a-configuration-finding-without-a-word.md)._
 - **Explicitly deferred:** if the answer is "document it, do not close it", the
@@ -155,9 +155,9 @@ scripts against `packages/core/dist`, 0.04 to 0.26 s each, and no tracked file w
 ### Existing code survey, corrected
 
 - **A is new as a surface, not as a capability.** `withEvidenceGate`
-  (`packages/core/src/report.ts:101`) is in neither the root nor `/internal`, and no dialect names
+  (`packages/core/src/report.ts` line 101 at 8595143) is in neither the root nor `/internal`, and no dialect names
   one. But `finishPreset(x, { report: 'return' })` is root-public and already answers "would this
-  pass?": the gate runs at `packages/core/src/report.ts:305`. Naming it adds discoverability, not
+  pass?": the gate runs at `packages/core/src/report.ts` line 305 at 8595143. Naming it adds discoverability, not
   power. It is already written by hand once, as the inline `gate` in
   `scripts/nonvacuity/bad-emitter-remedies.mjs:27`.
 - **B is already true by construction, with one caveat.** The compound equals the gate only when
@@ -169,7 +169,7 @@ scripts against `packages/core/dist`, 0.04 to 0.26 s each, and no tracked file w
   (`packages/ts/src/helpers/baseline-generator.ts:26`, exported at `packages/ts/src/index.ts:319`)
   takes `violations()` builders and drops `examined`.
 - **The call sites at HEAD** are 5 in eess-ts, 1 in eess-mermaid
-  (`packages/mermaid/src/cli/commands/check.ts:154`, from
+  (`packages/mermaid/src/cli/commands/check.ts` line 154 at 8595143, from
   [bug 0269](../bugs/fixed/0269-eess-mermaids-check-door-greenlights-a-builder-that-enforces-nothing.md)),
   6 in scripts, and the nonvacuity helper.
 - **Since 2026-09-07**, [plan 0235](../plans/completed/0235-the-emitter-takes-a-receipt.md) retyped
@@ -226,10 +226,10 @@ scripts against `packages/core/dist`, 0.04 to 0.26 s each, and no tracked file w
    `scripts/nonvacuity/bad-emitter-remedies.mjs:27`, by import.
 3. **C names the wrong sink, so its criterion can be met while the break stays open.**
    `generateBaseline` drops `bypassFilters` findings without a word and writes the file anyway
-   (`packages/core/src/baseline.ts:203-208`). Measured: a gated `emitter/no-receipt` receipt
+   (`packages/core/src/baseline.ts` lines 203-208 at 8595143). Measured: a gated `emitter/no-receipt` receipt
    produced a `count: 0` baseline and did not throw. So gating `collectViolations` alone satisfies
    "driven through the helper" and closes nothing. The CLI door refuses here
-   (`packages/ts/src/cli/commands/baseline.ts:101`); the library sink does not. C is restated as two
+   (`packages/ts/src/cli/commands/baseline.ts` line 101 at 8595143); the library sink does not. C is restated as two
    break classes, each with its own falsifier:
    - the helper's return value reads as a pass for a builder that certified nothing;
    - `generateBaseline` writes a baseline over a receipt that carries a configuration finding.
@@ -251,7 +251,7 @@ scripts against `packages/core/dist`, 0.04 to 0.26 s each, and no tracked file w
    A is additive. This is evidence for the author's question, not a ruling on it.
 2. **A named gate that does not throw is a silent green when its result is thrown away**, and the
    proposal does not name that break class. `reportViolations` throws on an emitter finding for
-   exactly this reason (`packages/core/src/report.ts:230-235`, [ADR-014](../../adr/014-the-emitter-refuses-a-verdict-without-evidence.md) §5). The author picks a
+   exactly this reason (`packages/core/src/report.ts` lines 230-235 at 8595143, [ADR-014](../../adr/014-the-emitter-refuses-a-verdict-without-evidence.md) §5). The author picks a
    precedent: return only, like the compound, paired with a Tier-1 rule in `arch.rules.ts` against
    a bare call as a statement and a stated adopter ceiling; or return and throw on an emitter
    finding, like `reportViolations`, saying which of the 12 sites must catch to keep per-file
@@ -269,7 +269,7 @@ scripts against `packages/core/dist`, 0.04 to 0.26 s each, and no tracked file w
    acceptance criteria pin idempotence.
 4. **Core's `collectViolations` swallows every throw that is not an `ArchRuleError`, and its
    docstring does not say so.** It keeps only `instanceof ArchRuleError`
-   (`packages/core/src/baseline-generator.ts:29-37`), and `ArchConfigError` is not a subclass
+   (`packages/core/src/baseline-generator.ts` lines 29-37 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-kernel-native/src/baseline.rs`)), and `ArchConfigError` is not a subclass
    (`packages/core/src/errors.ts:83`). Measured and reproduced: a builder throwing `ArchConfigError`,
    beside one throwing `TypeError`, gives 0 violations and no throw, so a misconfigured rule writes a
    clean baseline through the documented programmatic route. This is an
@@ -278,7 +278,7 @@ scripts against `packages/core/dist`, 0.04 to 0.26 s each, and no tracked file w
    [bug 0586](../bugs/fixed/0586-the-kernels-collect-violations-swallows-a-configuration-error.md), linked
    from C and not folded into this proposal.
 5. **The defect an adopter can see is in the docs of root-public API.** `finishPreset`'s docstring
-   says `return` "hands the violations back untouched" (`packages/core/src/report.ts:282-283`), and
+   says `return` "hands the violations back untouched" (`packages/core/src/report.ts:134-135`), and
    `docs/api-reference.md` says the emitters "hand the same value back" and describes `return`
    without the gate. Since [plan 0235](../plans/completed/0235-the-emitter-takes-a-receipt.md) all
    three are false whenever the gate fires, and they invert the truth: a reader concludes that the
@@ -298,7 +298,7 @@ scripts against `packages/core/dist`, 0.04 to 0.26 s each, and no tracked file w
    and nothing a stranger could confuse with `hasEvidence`. `docs/api-reference.md` says how the
    gate differs from `hasEvidence`.
 8. **A gate on the root moves eess-ts too.** `agentGuardrails` finds emitters by callee name
-   (`packages/ts/src/presets/agent-guardrails.ts:142`), so a new name is a rule change an adopter can
+   (`packages/ts/src/presets/agent-guardrails.ts:141`), so a new name is a rule change an adopter can
    see. Its import leg still catches a runtime import outside rule files, so there is no hole, but
    the callee list goes stale. On the root, A is a minor for core, eess-ts and eess-mermaid. In
    `/internal`, it is a core minor and a patch for eess-ts and eess-mermaid.
@@ -332,7 +332,7 @@ Recorded here, not fixed in the text above:
 - The Priority line still says "four packages and eight scripts", although the Affects paragraph
   retracts the eight as recalled. The correction was made once and the claim survives beside it,
   which is [bug 0267](../bugs/0267-the-freeze-checks-links-not-premises.md)'s habit.
-- `packages/core/src/report.ts:100` is now `:101`, and `packages/ts/src/index.ts:317` is now `:319`.
+- `packages/core/src/report.ts` line 100 at 8595143 is now `:101`, and `packages/ts/src/index.ts:317` is now `:319`.
 - "Five `EMITTER_PROBES`" is now six.
 - Affects misses `packages/mermaid/src/cli/commands/check.ts` and
   `scripts/nonvacuity/bad-emitter-remedies.mjs`, and the second is the migration that matters most.
@@ -347,8 +347,8 @@ Recorded here, not fixed in the text above:
 
 | Ask                                                               | Disposition | What would unhold it                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | ----------------------------------------------------------------- | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A — export the gate under its own name                            | `Rejected`  | Decided after the review (2026-11-01), overrulable: no caller lacks the capability. `finishPreset(x, { report: 'return' })` runs the gate and returns the result on the root today (`packages/core/src/report.ts:305`), and all twelve measured call sites use it. A second root name is what [ADR-014](../../adr/014-the-emitter-refuses-a-verdict-without-evidence.md) removed with `throwIfViolations`. In `/internal` it is allowed ([ADR-014](../../adr/014-the-emitter-refuses-a-verdict-without-evidence.md) §1 binds it as written), but its only callers are family code and this repository's scripts, which already have the working spelling. The docs gap that motivated A, `report: 'return'` described as returning the violations untouched, is [bug 0585](../bugs/0585-finish-presets-docs-say-report-return-hands-back-the-violations-untouched.md)'s to fix                                                                                                                             |
-| B — what `finishPreset(x, { report: 'return' })` means afterwards | `Rejected`  | Nothing to do: it already holds, since `finishPreset` calls the gate (`packages/core/src/report.ts:305`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| A — export the gate under its own name                            | `Rejected`  | Decided after the review (2026-11-01), overrulable: no caller lacks the capability. `finishPreset(x, { report: 'return' })` runs the gate and returns the result on the root today (`packages/core/src/report.ts` line 305 at 8595143), and all twelve measured call sites use it. A second root name is what [ADR-014](../../adr/014-the-emitter-refuses-a-verdict-without-evidence.md) removed with `throwIfViolations`. In `/internal` it is allowed ([ADR-014](../../adr/014-the-emitter-refuses-a-verdict-without-evidence.md) §1 binds it as written), but its only callers are family code and this repository's scripts, which already have the working spelling. The docs gap that motivated A, `report: 'return'` described as returning the violations untouched, is [bug 0585](../bugs/0585-finish-presets-docs-say-report-return-hands-back-the-violations-untouched.md)'s to fix                                                                                                             |
+| B — what `finishPreset(x, { report: 'return' })` means afterwards | `Rejected`  | Nothing to do: it already holds, since `finishPreset` calls the gate (`packages/core/src/report.ts` line 305 at 8595143)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | C — the `collectViolations` residual                              | `Held`      | C is restated against all three sinks with a falsifier each, and keeps each builder's receipt. Two of its cases are recorded and owned: [bug 0586](../bugs/fixed/0586-the-kernels-collect-violations-swallows-a-configuration-error.md) (core's `collectViolations` swallows a configuration error) and [bug 0595](../bugs/fixed/0595-generate-baseline-drops-a-configuration-finding-without-a-word.md) (`generateBaseline` drops a configuration finding without a word). The third is C's own: eess-ts's `collectViolations` flattens each builder's result to a bare list, so a rule that examined nothing reaches `generateBaseline` as `[]` with no finding and the baseline writes `count: 0` (measured 2026-11-01 by PR #290's method review). [ADR-014](../../adr/014-the-emitter-refuses-a-verdict-without-evidence.md)'s ceiling row, `docs/core-concepts.md` and the helper's docstring name this ask as the one that closes it. Unheld when C is restated against the three, then re-reviewed |
 
 The review left open where a named gate would live (open question 1). With A rejected, the question

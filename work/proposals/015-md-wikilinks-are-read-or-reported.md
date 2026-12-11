@@ -35,11 +35,11 @@ unchanged._
 ## Existing code survey
 
 - **The link walk reads `link` nodes and counts `linkReference` nodes**
-  (`packages/md/src/model/links.ts:194-195`); text is not scanned for links. _Corrected 2026-11-01
+  (`packages/md/src/model/links.ts` lines 194-195 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-md-native/src/links.rs`)); text is not scanned for links. _Corrected 2026-11-01
   (review): those lines now fall in the paragraph and list-item branch; the reference-link branch is
-  `packages/md/src/model/links.ts:197-215`._
+  `packages/md/src/model/links.ts` lines 197-215 at 8595143._
 - **The parser has no wikilink extension:** `parseMarkdown` runs `fromMarkdown` with GFM and YAML
-  front matter only (`packages/md/src/model/prose.ts:129-132`, since [bug 0087](../bugs/fixed/0087-frontmatter-parsed-as-setext-heading.md)'s fix). _Corrected 2026-11-01 (review): the parser setup has moved to `packages/md/src/model/prose.ts:26-29`, and the two parses are at `packages/md/src/model/prose.ts:143` and `packages/md/src/model/prose.ts:149`._ No `wikilink`, `wiki-link` or `obsidian` appears in
+  front matter only (`packages/md/src/model/prose.ts` lines 129-132 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-md-native/src/prose.rs`), since [bug 0087](../bugs/fixed/0087-frontmatter-parsed-as-setext-heading.md)'s fix). _Corrected 2026-11-01 (review): the parser setup has moved to `packages/md/src/model/prose.ts` lines 26-29 at 8595143, and the two parses are at `packages/md/src/model/prose.ts` line 143 at 8595143 and `packages/md/src/model/prose.ts` line 149 at 8595143._ No `wikilink`, `wiki-link` or `obsidian` appears in
   `packages/*/src`.
 - **Resolution is `resolveLink`** ([plan 0404](../plans/completed/0404-md-one-link-resolver-names-each-case.md)): relative paths, with `tryExtensions`, `tryIndex`,
   `rootDir` and directories. Obsidian resolves differently — a bare name matches a file by its name
@@ -47,7 +47,7 @@ unchanged._
 - **The closest precedent is reporting what cannot be read.** [Plan 0405](../plans/completed/0405-md-select-the-links-a-block-declares.md)'s declaration scan reports a
   declaration made of reference-style links as one eess-md "does not read", rather than skipping it
   ([ADR-016](../../adr/016-a-bounded-instrument-limits-knowledge-never-the-verdict.md) rule 7).
-  _Corrected 2026-11-01 (review): that finding no longer exists; it was removed when [bug 0558](../bugs/fixed/0558-a-reference-style-or-raw-html-link-is-never-examined.md) part (a) made reference-style links read as links. The live precedents are `md/unread-mention` (`packages/md/src/builders/mentions.ts:40`, with its findings built at `packages/md/src/builders/mentions.ts:186`) and [bug 0558](../bugs/fixed/0558-a-reference-style-or-raw-html-link-is-never-examined.md) Fix 2._
+  _Corrected 2026-11-01 (review): that finding no longer exists; it was removed when [bug 0558](../bugs/fixed/0558-a-reference-style-or-raw-html-link-is-never-examined.md) part (a) made reference-style links read as links. The live precedents are `md/unread-mention` (`packages/md/src/builders/mentions.ts:16`, with its findings built at `packages/md/src/builders/mentions.ts` line 186 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-md-native/src/mentions_rule.rs`)) and [bug 0558](../bugs/fixed/0558-a-reference-style-or-raw-html-link-is-never-examined.md) Fix 2._
 
 ## Asks
 
@@ -130,16 +130,16 @@ the template learns from them.
   zero-examined path. The false green is the mixed corpus.
 - **Four survey lines are stale.**
   - The link-walk pointer (lines 194-195 of `links.ts`) now falls in the paragraph and list-item
-    branch. The reference-link branch is `packages/md/src/model/links.ts:197-215`.
+    branch. The reference-link branch is `packages/md/src/model/links.ts` lines 197-215 at 8595143.
   - The parser pointer (lines 129-132 of `prose.ts`) has moved. The parser setup is at
-    `packages/md/src/model/prose.ts:26-29`, and the two parses are at
-    `packages/md/src/model/prose.ts:143` and `packages/md/src/model/prose.ts:149`.
+    `packages/md/src/model/prose.ts` lines 26-29 at 8595143, and the two parses are at
+    `packages/md/src/model/prose.ts` line 143 at 8595143 and `packages/md/src/model/prose.ts` line 149 at 8595143.
   - The "closest precedent", [plan 0405](../plans/completed/0405-md-select-the-links-a-block-declares.md)'s
     finding for a declaration made of reference-style links, no longer exists. It was removed when
     [bug 0558](../bugs/fixed/0558-a-reference-style-or-raw-html-link-is-never-examined.md) part (a) made
     reference-style links read as links. The live precedents are `md/unread-mention`
-    (`packages/md/src/builders/mentions.ts:40`, with its findings built at
-    `packages/md/src/builders/mentions.ts:186`) and
+    (`packages/md/src/builders/mentions.ts:16`, with its findings built at
+    `packages/md/src/builders/mentions.ts` line 186 at 8595143) and
     [bug 0558](../bugs/fixed/0558-a-reference-style-or-raw-html-link-is-never-examined.md) Fix 2.
   - "Measured" names `8db0605` and eess-md 0.8.0. The reviewers re-ran it on eess-md 0.13.0, and the
     result is unchanged.
@@ -150,7 +150,7 @@ the template learns from them.
 
 - **Ask A, as a composition, mostly exists.**
   `mentions(c, { pattern: /!?\[\[[^\]\n]+\]\]/g }).should().notExist()`
-  (`packages/md/src/builders/mentions.ts:209`,
+  (`packages/md/src/builders/mentions.ts:63`,
   [plan 0539](../plans/completed/0539-a-mention-of-a-record-is-a-link.md)) finds wikilinks in prose,
   with aliases and embeds, and fenced blocks are already clean. It false-reds a match in inline code
   or written escaped: that is [bug 0571](../bugs/0571-a-mention-cannot-be-selected-by-how-it-is-written.md).
@@ -164,16 +164,16 @@ the template learns from them.
   silenced by `.expectEmpty()`, reported at the link's own line. Whichever is built first builds it
   for both. The kernel's path for a subject a rule cannot judge is `undecidedViolations`
   ([ADR-021](../../adr/021-a-predicate-that-cannot-judge-a-subject-says-so.md)). The text walk to
-  scan is `phrasingOf` (`packages/md/src/model/phrasing.ts:115`). The close of
+  scan is `phrasingOf` (`packages/md/src/model/phrasing.ts` line 115 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-md-native/src/handoff/mentions.rs`)). The close of
   [plan 0539](../plans/completed/0539-a-mention-of-a-record-is-a-link.md) names this proposal as the
   third copy of the unread-reach helper, and the moment to extract it; when it is extracted, it
   should fold into the channel of
   [ADR-021](../../adr/021-a-predicate-that-cannot-judge-a-subject-says-so.md) rather than become a
   third hand-built `bypassFilters` array (one copy is at
-  `packages/md/src/builders/mentions.ts:201`).
+  `packages/md/src/builders/mentions.ts` line 201 at 8595143).
 - **Ask B is new.** `resolveLink` ([plan 0404](../plans/completed/0404-md-one-link-resolver-names-each-case.md))
   resolves by path, and covers conventions "generically instead of naming any tool"
-  (`packages/md/src/model/resolve-link.ts:8-11`). A wikilink maps a name to candidates instead. The
+  (`packages/md/src/model/resolve-link.ts` lines 8-11 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-md-native/src/resolve.rs`)). A wikilink maps a name to candidates instead. The
   shape to follow is [spike 0574](../spikes/0574-what-checking-a-link-fragment-needs.md) decision 1,
   decided and not yet built: a renderer's rule is a pure function the caller passes, and eess-md
   names no tool but GitHub's default. `[[Page#Heading]]` needs the anchor sets of
@@ -258,7 +258,7 @@ be overruled.
   more than a standard image.
 - **A mechanism for each row.** "A fixture row per break class" names none. The example route is
   proven by `check:nonvacuity`'s example swaps (`examplesMdLoadBearing`,
-  `scripts/check-nonvacuity.mjs:1063`), and its false-red rows wait on
+  `scripts/check-nonvacuity.mjs:1124`), and its false-red rows wait on
   [bug 0571](../bugs/0571-a-mention-cannot-be-selected-by-how-it-is-written.md). The built-in route
   needs named sabotages: an emptied scan, a dropped code skip, decoded text read in place of the
   source, the reference collision counted twice, and `.expectEmpty()` silencing the finding.
@@ -299,7 +299,7 @@ be overruled.
   `phrasingOf` runs with source offsets, not a micromark extension. An extension changes the tree
   under every rule (`mentions()`, `textOf`, `sections()`, the heading text of
   [spike 0574](../spikes/0574-what-checking-a-link-fragment-needs.md), and the front-matter guard's
-  comparison of two parses at `packages/md/src/model/prose.ts:114-116`), breaks the text-keyed parse
+  comparison of two parses at `packages/md/src/model/prose.ts` lines 114-116 at 8595143), breaks the text-keyed parse
   memo, and adds a dependency that bakes in one tool's syntax. Product's constraint: with no reading
   declared, behaviour is byte-identical.
 - **Suppression, decided for raw HTML.**

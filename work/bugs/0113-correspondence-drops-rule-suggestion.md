@@ -22,7 +22,7 @@ suggestion, docs and ruleId onto violations from .violations()')`). What
 ## Symptom
 
 `.rule({ id, because, suggestion })` on a `correspondence()` chain type-checks,
-runs, and has no effect. `packages/core/src/format.ts:33` renders the `Fix:` line
+runs, and has no effect. `packages/core/src/format.ts` line 33 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-kernel-native/src/format.rs`) renders the `Fix:` line
 from `v.suggestion`, but the correspondence path never sets it:
 
 ```ts
@@ -33,7 +33,7 @@ function violationFor(info: ElementInfo, message: string, ruleId?: string): Arch
 }
 ```
 
-`buildConditionContext()` (`packages/core/src/rule-builder.ts:283`) does put
+`buildConditionContext()` (`packages/core/src/rule-builder.ts:276`) does put
 `suggestion` in the context — the correspondence condition simply doesn't read
 it.
 
@@ -53,14 +53,21 @@ No `Fix:` line. Remove the `suggestion` — byte-identical output.
 
 ## Root cause
 
+At the native cutover correspondence findings are built in eess-kernel-native
+(`crates/eess-kernel-native/src/host_rule.rs` `Join::complete`, about lines 749-790): the side's
+`suggest` is folded into the message of an unmatched element but not of an ambiguous one, and the
+rule-level suggestion is stamped by `src/filters.rs` `stamp_first`. Copies:
+eess-crossvalidate-native `corr.rs` (about line 102) and `recorded.rs` (about 979), eess-md-native
+`rules2.rs` (about 1694). Decide with 0124.
+
 `correspondence()` grew its own `suggest` option
-(`packages/core/src/correspondence.ts:53-56`) with per-side callbacks that append
+(`packages/core/src/correspondence.ts:50-53`) with per-side callbacks that append
 to the **message string**, before/instead of the rule-metadata route the rest of
 the builders use. Two mechanisms for one concept; the one a caller reaches for
 first is the one that does nothing.
 
 The `suggest` route is also incomplete: `suggestLeft` is applied to the
-`leftUnmatched` branch (`correspondence.ts:155`) but **not** to `leftAmbiguous`
+`leftUnmatched` branch (`correspondence.ts` line 155 at 8595143) but **not** to `leftAmbiguous`
 (`:165`), so a citation matching several elements gets no guidance at all — the
 case most in need of it.
 

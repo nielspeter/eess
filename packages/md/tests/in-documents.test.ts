@@ -488,8 +488,8 @@ describe('areFrozen() and areLive()', () => {
     expect(said(of(areFrozen()))).toEqual(['archive/old.md:3: archive/old.md:3 should not exist'])
   })
 
-  it('a corpus built with frozen: [] has no frozen document, where the default would freeze one', () => {
-    // `completed/` is frozen by the default (`DEFAULT_FROZEN`), so this tells `[]` from no option.
+  it('a corpus built with frozen: [] or with no frozen option has no frozen document (bug 0497)', () => {
+    // No folder is frozen by default (bug 0497, ADR-022 clause 1): `completed/` is frozen only when named.
     const cwd = tree({ 'completed/old.md': '# Old\n', 'live.md': '# Live\n' })
     const none = corpus({ cwd, roots: ['**/*.md'], frozen: [] })
     expect(said(docs(none).that().satisfy(areLive()).should().notExist().violations())).toEqual([
@@ -501,8 +501,12 @@ describe('areFrozen() and areLive()', () => {
     ).toEqual([ZERO])
     const byDefault = corpus({ cwd, roots: ['**/*.md'] })
     expect(
-      said(docs(byDefault).that().satisfy(areFrozen()).should().notExist().violations()),
-    ).toEqual(['completed/old.md: completed/old.md should not exist'])
+      messages(docs(byDefault).that().satisfy(areFrozen()).should().haveSection('X').violations()),
+    ).toEqual([ZERO])
+    const named = corpus({ cwd, roots: ['**/*.md'], frozen: ['**/completed/**'] })
+    expect(said(docs(named).that().satisfy(areFrozen()).should().notExist().violations())).toEqual([
+      'completed/old.md: completed/old.md should not exist',
+    ])
   })
 })
 

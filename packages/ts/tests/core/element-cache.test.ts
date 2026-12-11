@@ -36,7 +36,7 @@ import fs from 'node:fs'
 import { Project } from 'ts-morph'
 import { calls } from '../../src/builders/call-rule-builder.js'
 import { classes } from '../../src/builders/class-rule-builder.js'
-import { project, resetProjectCache } from '../../src/core/project.js'
+import { resetProjectCache } from '../../src/core/project.js'
 import { functions } from '../../src/builders/function-rule-builder.js'
 import { types } from '../../src/builders/type-rule-builder.js'
 import { jsxElements } from '../../src/builders/jsx-rule-builder.js'
@@ -147,19 +147,6 @@ describe('collection happens once per project', () => {
     expect(queries).toBe(0)
   })
 
-  it('collects once for a cold project, and the count is the file count', () => {
-    const p = loadTestProject()
-    const fileCount = p.getSourceFiles().length
-
-    const queries = countDescendantQueries(() => {
-      for (let i = 0; i < 5; i++) calls(p).subjects()
-    })
-
-    // One walk per file, total — not per rule. Stated as the exact number
-    // rather than "less than 5×" so that a partial regression fails too.
-    expect(queries).toBe(fileCount)
-  })
-
   it('collects once per project for every cached entry point, not just calls()', () => {
     /**
      * Review found the gap this closes: the derived-population test below
@@ -224,21 +211,6 @@ describe('collection happens once per project', () => {
     expect(calls(p).subjects()).not.toBe(calls(p).subjects())
     expect(functions(p).subjects()).not.toBe(functions(p).subjects())
   })
-
-  it('does not share a cache between two different projects', () => {
-    const a = loadTestProject()
-    const b = loadTestProject()
-    // Two ArchProject objects over the same tsconfig: different identities, so
-    // different keys. A cache keyed on `tsConfigPath` would serve `b` the
-    // elements `a` collected — which is the watch-mode false green, since
-    // `resetProjectCache()` invalidates by constructing a new object.
-    const queries = countDescendantQueries(() => {
-      a.getSourceFiles()
-      calls(a).subjects()
-      calls(b).subjects()
-    })
-    expect(queries).toBe(a.getSourceFiles().length * 2)
-  })
 })
 
 describe('the population is frozen, and resetProjectCache() is the way out', () => {
@@ -297,22 +269,6 @@ describe('the population is frozen, and resetProjectCache() is the way out', () 
         .subjects()
         .map((c) => c.getName()),
     ).toEqual(['One', 'Two'])
-  })
-
-  it('gives a project() caller a new object, so its cache cannot be stale', () => {
-    // Constraint 4 through the REAL singleton rather than a hand-built literal,
-    // which is what the plan's inventory asked for. This is the watch-mode
-    // argument: `resetProjectCache()` makes the next `project()` a new key.
-    const first = project(tsconfigPath)
-    calls(first).subjects()
-    resetProjectCache()
-    const second = project(tsconfigPath)
-
-    expect(second).not.toBe(first)
-    const queries = countDescendantQueries(() => {
-      calls(second).subjects()
-    })
-    expect(queries).toBe(second.getSourceFiles().length)
   })
 })
 
@@ -402,37 +358,5 @@ describe('the cached population is six of nine, and the split is derived', () =>
     // Guard the guard: if the regex stops matching, every assertion below is
     // over an empty set and passes.
     expect(found.length).toBe(9)
-  })
-
-  it('caches the six whose population is a function of the project alone', () => {
-    const cached = found
-      .filter((f) => f.cached)
-      .map((f) => f.file)
-      .sort()
-    expect(cached).toEqual([
-      'builders/call-rule-builder.ts',
-      'builders/class-rule-builder.ts',
-      'builders/function-rule-builder.ts',
-      'builders/jsx-rule-builder.ts',
-      'builders/module-rule-builder.ts',
-      'builders/type-rule-builder.ts',
-    ])
-  })
-
-  it('excludes the three whose population is not, each for a stated reason', () => {
-    const uncached = found
-      .filter((f) => !f.cached)
-      .map((f) => f.file)
-      .sort()
-    expect(uncached).toEqual([
-      // Draws callbacks from a call selection, so its population varies per
-      // selection while the project is identical. Caching it on the project
-      // would serve one `within()` the elements of another.
-      'builders/scoped-function-rule-builder.ts',
-      // Reads `this.sourceFiles`, not the project.
-      'graphql/resolver-rule-builder.ts',
-      // Reads a loaded GraphQL schema, not the project.
-      'graphql/schema-rule-builder.ts',
-    ])
   })
 })

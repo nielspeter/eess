@@ -7,7 +7,7 @@
   test, which the ruling this record needs will re-decide.
 - **Severity:** Medium, at the top of it. For each subject a loose pattern absorbs,
   the result **is** a false green indistinguishable from compliance. What keeps it
-  below [0233](./0233-an-exclusion-that-suppresses-every-violation-is-silent.md)'s
+  below [0233](./fixed/0233-an-exclusion-that-suppresses-every-violation-is-silent.md)'s
   High: the rule can still fail on what the pattern does not reach, and the pattern
   is the author's own declaration, visible in the diff that writes it. A loose
   pattern that happens to absorb every current violation is 0233.
@@ -34,21 +34,26 @@ stderr. It will absorb any future `*Audit*` class the same way, in a diff that
 does not touch the exclusion.
 
 A pattern is tested against a violation's `element`, `file` **and** `message`
-(`packages/core/src/execute-rule.ts:71`), so a path-shaped pattern absorbs every
+(`packages/core/src/execute-rule.ts` line 71 at 8595143), so a path-shaped pattern absorbs every
 subject in every file it matches. The docs teach unanchored patterns as the form
 to copy (`docs/violation-reporting.md:184`, `docs/violation-reporting.md:193`).
 
 ## Root cause
 
+At the native cutover the filter is eess-kernel-native's (`crates/eess-kernel-native/src/filters.rs`
+`exclude`, about lines 382-470), which notes several subjects for one pattern only for
+`cycle-edge::` identities (about line 442), as stock; the cited `execute-rule.ts` lines in core and
+ts are calls into the engine.
+
 The multi-match advisory exists and is scoped to one family. The eess-ts copy
 accumulates matched subjects only for identities starting `cycle-edge::`
-(`packages/ts/src/core/execute-rule.ts:193`) and warns only when that set holds
+(`packages/ts/src/core/execute-rule.ts` line 193 at 8595143) and warns only when that set holds
 more than one edge (`:233-234`). The kernel copy
-(`packages/core/src/execute-rule.ts:53`), which the four other dialects run, warns
+(`packages/core/src/execute-rule.ts:41`), which the four other dialects run, warns
 only about a pattern that matched nothing (`:86-93`).
 
 The scoping was deliberate, and its comment set an expiry
-(`packages/ts/src/core/execute-rule.ts:218-232`): kept advisory, _"but the asymmetry
+(`packages/ts/src/core/execute-rule.ts` lines 218-232 at 8595143): kept advisory, _"but the asymmetry
 is real and worth re-litigating if this loophole is measured firing in practice."_
 The control that pins it is `packages/ts/tests/core/excluding-matching.test.ts` ·
 `it('CONTROL: a broad exclusion in an unrelated (non-cycle) family does not warn')`.

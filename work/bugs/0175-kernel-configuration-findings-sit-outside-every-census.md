@@ -21,12 +21,12 @@ nothing else.
 
 | producer                       | line                                                        |
 | ------------------------------ | ----------------------------------------------------------- |
-| `zeroExaminedViolation`        | `packages/core/src/vacuity-findings.ts:24`                  |
+| `zeroExaminedViolation`        | `packages/core/src/vacuity-findings.ts` line 24 at 8595143  |
 | `deadGlobViolation`            | `:54`                                                       |
 | `unmetExpectNonEmptyViolation` | `:78`                                                       |
 | `zeroLoadedSourceViolation`    | `:105`                                                      |
 | `expiredExpectEmptyViolation`  | `:130`                                                      |
-| `assertionLessViolation`       | `packages/core/src/terminal-builder.ts:413`                 |
+| `assertionLessViolation`       | `packages/core/src/terminal-builder.ts:311`                 |
 | (preset dispatch)              | `packages/core/src/preset-dispatch.ts` — deleted 2026-09-06 |
 
 They serve `eess-md`, `eess-mermaid`, `eess-gherkin` and `eess-crossvalidate` —
@@ -47,7 +47,7 @@ for, and neither row was writable. That is the census working by being absent.
 
 ## Not vacuous — measured
 
-Breaking the kernel floor (`packages/core/src/terminal-builder.ts:269`,
+Breaking the kernel floor (`packages/core/src/terminal-builder.ts` line 269 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-kernel-native/src/terminal.rs`),
 `if (examined === 0)` → `< 0`) reddens **5 core + 12 md** tests. These producers
 work. What is missing is the census that would stop a _sixth_ one arriving with
 no one deciding whether its remedy remediates.
@@ -60,6 +60,13 @@ change; the branch made it legible by giving the producers a file with a name th
 says what they are.
 
 ## Root cause
+
+At the native cutover the kernel's configuration-finding producers are in eess-kernel-native
+(`crates/eess-kernel-native/src/vacuity.rs`: zero examined, dead glob, unmet expectNonEmpty, zero
+loaded, expired expectEmpty; the assertion-less finding in `src/terminal.rs`), and
+`packages/core/src/vacuity-findings.ts` holds only a type. The census
+(`packages/ts/tests/core/every-config-finding-is-classified.test.ts`) scans only TypeScript under
+packages/ts/src, so the kernel census is now a Rust test over eess-kernel-native.
 
 The census was written in the dialect, for the dialect, at a time when the kernel
 produced no configuration findings of its own. The kernel now does.

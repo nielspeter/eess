@@ -71,7 +71,7 @@ the same session that introduced it. In `.claude/settings.json`:
 `--changed` filters the **report** to files touched on the current branch
 (`--base main` to change the comparison branch). Every rule still evaluates
 the whole project — cross-file rules need the graph, and the kernel's own
-docstring says so (`packages/core/src/diff-aware.ts:10`) — so the run costs
+docstring says so (`packages/core/src/diff-aware.ts:9`) — so the run costs
 the same as without the flag. What it buys the hook is a report scoped to the
 agent's own edits, not a faster run; for what does make a run cheaper on a
 large repository, see the large-projects note in the [CLI guide](./cli.md).

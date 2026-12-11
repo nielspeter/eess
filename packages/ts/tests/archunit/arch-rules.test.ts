@@ -12,9 +12,7 @@ import type { GlobSite, Located, Predicate } from '../../src/index.js'
 import type { DiagnosableRule } from '../../src/core/diagnose.js'
 import { diagnose } from '../../src/core/diagnose.js'
 import { orphanExclusions } from '../../src/core/orphan-exclusions.js'
-import { resetCommentSuppression, commentSuppressions } from '@nielspeter/eess/internal'
 import { isDeadSite } from '../../src/core/glob-evaluator.js'
-import { edgesOf } from '../../src/core/module-edges.js'
 import { pathUniverse } from '../../src/core/path-universe.js'
 import { project, modules, classes, functions, slices, call } from '../../src/index.js'
 import {
@@ -80,14 +78,6 @@ const p = project('tsconfig.json')
  * silently diverge if each spelled its own.
  */
 const DELIBERATELY_DEAD = '**/no-such-folder-anywhere/**'
-
-/** Every file under `dir`, recursively — for the directive-scan vacuity guard. */
-function readdirRecursive(dir: string): string[] {
-  return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
-    const full = path.join(dir, entry.name)
-    return entry.isDirectory() ? readdirRecursive(full) : [full]
-  })
-}
 
 const BUILT: DiagnosableRule[] = []
 
@@ -164,20 +154,6 @@ function inProjectSrc<T extends Located>(): Predicate<T> {
  * so ordinary churn never touches it and only a collapse toward zero trips it.
  */
 describe('the rules in this file are not vacuous', () => {
-  it('sees real dependency edges in our own src/', () => {
-    // Scoped by the SAME predicate the 39 rules use, not a second derivation of
-    // "our src/" that could drift away from theirs.
-    const kinds = new Map<string, number>()
-    for (const sourceFile of modules(p).that().satisfy(inProjectSrc()).subjects()) {
-      for (const edge of edgesOf(sourceFile)) {
-        kinds.set(edge.kind, (kinds.get(edge.kind) ?? 0) + 1)
-      }
-    }
-    // Measured at 607 imports / 153 re-exports over src/. Floors, not counts.
-    expect(kinds.get('import') ?? 0).toBeGreaterThan(400)
-    expect(kinds.get('reexport') ?? 0).toBeGreaterThan(100)
-  })
-
   it('selects real subjects for the scoping predicate all 39 rules share', () => {
     // `inProjectSrc()` is the predicate every rule below is scoped by (bug 0011).
     // If it selected nothing, all 39 would pass over the empty set.
@@ -245,7 +221,6 @@ describe('rule scope (bug 0011)', () => {
       'importFrom',
       'notImportFrom',
       'importFromCondition',
-      'notImportFromCondition',
       'onlyImportFrom',
       'onlyHaveTypeImportsFrom',
       'withStringArg',
@@ -416,10 +391,12 @@ describe('ADR-005: Type Safety', () => {
     // the class in its message, which is a better failure for the commonest case.
     gate(
       modules(p).that().satisfy(inProjectSrc()).should().satisfy(moduleNoTypeAssertions()).rule({
-        id: 'adr005/no-as-cast-module',
+        // The gate's id for the same check (`arch.internal.rules.ts`), so the one waiver at a
+        // JS-interop boundary serves both and the waiver check (bug 0177) counts it.
+        id: 'eess/adr005-no-type-assertions',
         because: 'as casts bypass the type checker — refactoring silently breaks',
         suggestion:
-          'Use a type guard (`value is T`), or narrow with `in`/`typeof` — which is usually already there, since 17 of the 22 casts this rule first found sat directly after the check that made them unnecessary. At a genuine JS-interop boundary, waive it with a `// eess-exclude adr005/no-as-cast-module: <reason>` comment naming the boundary.',
+          'Use a type guard (`value is T`), or narrow with `in`/`typeof` — which is usually already there, since 17 of the 22 casts this rule first found sat directly after the check that made them unnecessary. At a genuine JS-interop boundary, waive it with a `// eess-exclude eess/adr005-no-type-assertions: <reason>` comment naming the boundary.',
         docs: 'https://github.com/NielsPeter/ts-archunit/blob/main/adr/005-no-any-no-type-assertions.md',
       }),
     ).check()
@@ -472,7 +449,7 @@ describe('ADR-002: ts-morph as AST engine', () => {
         .that()
         .satisfy(inProjectSrc())
         .should()
-        .notImportFromCondition('**/node_modules/typescript/**')
+        .notImportFrom('**/node_modules/typescript/**')
         .rule({
           id: 'adr002/no-raw-ts',
           because:
@@ -548,7 +525,7 @@ describe('Architecture', () => {
         .that()
         .resideInFolder('**/src/helpers/**')
         .should()
-        .notImportFromCondition('**/src/builders/**')
+        .notImportFrom('**/src/builders/**')
         .rule({
           id: 'arch/helpers-no-builders',
           because:
@@ -567,7 +544,7 @@ describe('Architecture', () => {
         .that()
         .resideInFolder('**/src/core/**')
         .should()
-        .notImportFromCondition('**/src/builders/**')
+        .notImportFrom('**/src/builders/**')
         .rule({
           id: 'arch/core-no-builders',
           because: 'Core is the foundation — it must not depend on entry points',
@@ -582,7 +559,7 @@ describe('Architecture', () => {
         .that()
         .resideInFolder('**/src/core/**')
         .should()
-        .notImportFromCondition('**/src/predicates/**')
+        .notImportFrom('**/src/predicates/**')
         .rule({
           id: 'arch/core-no-predicates',
           because: 'Core must not depend on predicate implementations',
@@ -596,7 +573,7 @@ describe('Architecture', () => {
         .that()
         .resideInFolder('**/src/core/**')
         .should()
-        .notImportFromCondition('**/src/conditions/**')
+        .notImportFrom('**/src/conditions/**')
         .rule({
           id: 'arch/core-no-conditions',
           because: 'Core must not depend on condition implementations',
@@ -610,7 +587,7 @@ describe('Architecture', () => {
         .that()
         .resideInFolder('**/src/core/**')
         .should()
-        .notImportFromCondition('**/src/smells/**')
+        .notImportFrom('**/src/smells/**')
         .rule({
           id: 'arch/core-no-smells',
           because: 'Core must not depend on smell detectors',
@@ -624,7 +601,7 @@ describe('Architecture', () => {
         .that()
         .resideInFolder('**/src/core/**')
         .should()
-        .notImportFromCondition('**/src/rules/**')
+        .notImportFrom('**/src/rules/**')
         .rule({
           id: 'arch/core-no-rules',
           because: 'Core must not depend on standard rule implementations',
@@ -638,7 +615,7 @@ describe('Architecture', () => {
         .that()
         .resideInFolder('**/src/core/**')
         .should()
-        .notImportFromCondition('**/src/graphql/**')
+        .notImportFrom('**/src/graphql/**')
         .rule({
           id: 'arch/core-no-graphql',
           because: 'Core must not depend on the graphql extension',
@@ -652,7 +629,7 @@ describe('Architecture', () => {
         .that()
         .resideInFolder('**/src/core/**')
         .should()
-        .notImportFromCondition('**/src/cli/**')
+        .notImportFrom('**/src/cli/**')
         .rule({
           id: 'arch/core-no-cli',
           because: 'Core must not depend on the CLI layer',
@@ -666,7 +643,7 @@ describe('Architecture', () => {
         .that()
         .resideInFolder('**/src/core/**')
         .should()
-        .notImportFromCondition('**/src/helpers/**')
+        .notImportFrom('**/src/helpers/**')
         .rule({
           id: 'arch/core-no-helpers',
           because: 'Core is the foundation — helpers depend on core, not the reverse',
@@ -680,7 +657,7 @@ describe('Architecture', () => {
         .that()
         .resideInFolder('**/src/rules/**')
         .should()
-        .notImportFromCondition('**/src/builders/**')
+        .notImportFrom('**/src/builders/**')
         .rule({
           id: 'arch/rules-no-builders',
           because: 'Standard rules are conditions, not builders',
@@ -694,7 +671,7 @@ describe('Architecture', () => {
         .that()
         .resideInFolder('**/src/predicates/**')
         .should()
-        .notImportFromCondition('**/src/conditions/**')
+        .notImportFrom('**/src/conditions/**')
         .rule({
           id: 'arch/predicates-independent',
           because: 'Predicates filter, conditions assert — they are independent concerns',
@@ -708,7 +685,7 @@ describe('Architecture', () => {
         .that()
         .resideInFolder('**/src/models/**')
         .should()
-        .notImportFromCondition('**/src/builders/**')
+        .notImportFrom('**/src/builders/**')
         .rule({
           id: 'arch/models-no-builders',
           because: 'Models are data representations — they must not depend on the rule engine',
@@ -722,7 +699,7 @@ describe('Architecture', () => {
         .that()
         .resideInFolder('**/src/conditions/**')
         .should()
-        .notImportFromCondition('**/src/builders/**')
+        .notImportFrom('**/src/builders/**')
         .rule({
           id: 'arch/conditions-no-builders',
           because: 'Conditions are reusable — they must not depend on specific entry points',
@@ -853,6 +830,7 @@ describe('Hygiene', () => {
           'planPackageJson', // init: parses the user's package.json to merge scripts
           'declaresWorkspaces', // identity root: reads package.json to detect a monorepo root
         )
+        .expectAllExcluded() // bug 0233: an allow-list, each exception named above
         .rule({
           id: 'security/no-json-parse',
           because: 'ts-archunit analyzes AST, not JSON — JSON.parse should not appear in source',
@@ -1079,7 +1057,6 @@ const PLANTED: ReadonlySet<string> = new Set([
   'adr004/no-require-fn',
   'adr005/no-any',
   'adr005/no-as-cast',
-  'adr005/no-as-cast-module',
   'arch/conditions-no-builders',
   'arch/core-no-builders',
   'arch/core-no-cli',
@@ -1096,6 +1073,7 @@ const PLANTED: ReadonlySet<string> = new Set([
   'arch/presets-no-cli',
   'arch/presets-no-graphql',
   'arch/rules-no-builders',
+  'eess/adr005-no-type-assertions',
   'hygiene/no-empty-bodies',
   'hygiene/no-stubs',
   'quality/builders-exported',
@@ -1241,140 +1219,4 @@ afterAll(() => {
     (o) => `${o.file}:${String(o.line)} names "${o.ruleId}", which no rule declares`,
   )
   expect(named, `orphaned exclusion directives:\n  ${named.join('\n  ')}`).toEqual([])
-})
-
-it('VACUITY: the orphan check really reads our directives', () => {
-  // Without this the row above passes on a scan that found no comments at all —
-  // and it would have, silently, for as long as nobody looked. The two waivers
-  // are asserted BY IDENTITY, so deleting one is visible here rather than
-  // shrinking a count nobody reads.
-  // Grouped BY RULE, not one flat list. The two ADR-005 waivers are the ones this
-  // row was written for and they stay asserted by identity; plan 0165 restored the
-  // `eess/no-unused-exports` waivers the engine copy had dropped, and folding every
-  // rule's files into ONE list would have turned an identity assertion into a blob
-  // nobody reads — the count-not-identity failure the comment above rejects. Both
-  // sets are still exact, so deleting any one directive is visible here.
-  //
-  // Counted at this commit: **22 directives in total** — `eess/no-unused-exports`
-  // 19 across 14 files, `adr005/no-as-cast-module` 2 across 2,
-  // `eess/adr005-no-type-assertions` 2 across 2, `eess/max-parameters` 1 across 1.
-  // The lists below are FILES, not directives — one file may carry several.
-  //
-  // These numbers have now gone stale twice, and the first correction of them
-  // was itself wrong. An earlier version said 34 and 36; the version after it
-  // said "18 across 13 files, and 2 / 2 / 1 for the other three ids". Measured
-  // at HEAD that was 17 across 13 — over by one when written — and after bug
-  // 0242 it is 19 across 14, so the same claim is now UNDER by one. The
-  // correction that replaced it said "off by two", which is the count of
-  // directives added, not the size of either error. That is the same defect the
-  // paragraph itself warns
-  // about, committed inside the warning — which is the argument for deriving
-  // these counts instead of writing them down. The assertions below are exact and
-  // machine-checked; this prose is not, and a reader should trust the code.
-  //
-  // **This row proves PRESENCE, not that a waiver is load-bearing**, and that gap
-  // is real: `core/terminal-builder.ts` sat in this list while its only directive
-  // covered a blank line, because the file still contained *a* directive. The
-  // load-bearing check is the next `it`, and it runs only `adr005/no-as-cast-module`
-  // — so 20 of these 22 directives have no proof they suppress anything, and bug
-  // 0242 added 2 of the 20 without being able to close the gap. Tracked as
-  // [bug 0177](../../../../work/bugs/0177-the-load-bearing-waiver-check-covers-one-rule-of-four.md).
-  const waiverFiles = (ruleId: string): string[] =>
-    readdirRecursive(path.resolve('src'))
-      .filter((f) => f.endsWith('.ts'))
-      .filter((f) =>
-        // The id may sit anywhere in a comma-separated list — one directive can
-        // name several rules (`rule-a, rule-b: reason`), which is how a site
-        // waived by two rule files carries both without stacking directives.
-        [
-          ...fs.readFileSync(f, 'utf-8').matchAll(/^\s*\/\/ eess-exclude(?:-start)? ([^:]+):/gm),
-        ].some((m) =>
-          (m[1] ?? '')
-            .split(',')
-            .map((x) => x.trim())
-            .includes(ruleId),
-        ),
-      )
-      .map((f) => path.relative(path.resolve('src'), f).replaceAll('\\', '/'))
-      .sort()
-
-  // Every rule id that carries a waiver anywhere in src/, asserted exactly — so a
-  // FOURTH rule gaining waivers cannot slip in unasserted the way
-  // `eess/no-silent-catch` briefly did (plan 0165: seven directives added, and
-  // this row stayed green because it only knew two ids). Those waivers are gone
-  // again — bug 0169's branch handled the catches instead — and this row went
-  // red on their removal, which is the guard working in the other direction.
-  const waivedRuleIds = [
-    ...new Set(
-      readdirRecursive(path.resolve('src'))
-        .filter((f) => f.endsWith('.ts'))
-        .flatMap((f) =>
-          // Split on commas: one directive may name several rules
-          // (`rule-a, rule-b: reason`), which is the only shape that covers the
-          // same line for two rule files.
-          [
-            ...fs.readFileSync(f, 'utf-8').matchAll(/^\s*\/\/ eess-exclude(?:-start)? ([^:]+):/gm),
-          ].flatMap((m) => (m[1] ?? '').split(',').map((x) => x.trim())),
-        ),
-    ),
-  ].sort()
-  expect(waivedRuleIds).toEqual([
-    'adr005/no-as-cast-module',
-    'eess/adr005-no-type-assertions',
-    'eess/max-parameters',
-    'eess/no-unused-exports',
-  ])
-
-  expect(waiverFiles('eess/max-parameters')).toEqual(['helpers/baseline.ts'])
-
-  expect(waiverFiles('adr005/no-as-cast-module')).toEqual([
-    'conditions/members.ts',
-    'graphql/schema-loader.ts',
-  ])
-  expect(waiverFiles('eess/no-unused-exports')).toEqual([
-    'builders/cross-layer-builder.ts',
-    'cli/index.ts',
-    'cli/rule-file-findings.ts',
-    'cli/watch.ts',
-    'core/disk-set.ts',
-    'core/import-candidates.ts',
-    'core/object-literal-functions.ts',
-    'core/project-relative.ts',
-    'core/vacuity-diagnosis.ts',
-    'graphql/schema-loader.ts',
-    'helpers/baseline.ts',
-    'helpers/matchers.ts',
-    'models/arch-function.ts',
-    'models/arch-jsx-element.ts',
-    'smells/duplicate-report.ts',
-  ])
-})
-
-it('every waiver in src/ actually suppresses something', () => {
-  // A DIFFERENT derivation from the vacuity row above, and that is the point
-  // (ADR-009 rule 5). That row scans source text and proves a directive is
-  // **present**; this one runs the rule and proves it is **load-bearing**.
-  //
-  // They disagree in the case that matters: remove the cast a waiver covers and
-  // the directive still scans, still names a live rule, still reads as "there is
-  // an interop boundary here" — and suppresses nothing. Dead weight that lies
-  // about the code. Only the suppression list can see it.
-  //
-  // This also dogfoods the disclosure shipped for
-  // [ts-archunit bug 0041](https://github.com/nielspeter/ts-archunit/blob/main/bugs/fixed/0041-an-exclusion-comment-is-a-no-op-for-most-conditions.md):
-  // we built a channel to report what comments silenced, then never pointed it at
-  // ourselves.
-  resetCommentSuppression()
-  modules(p)
-    .that()
-    .satisfy(inProjectSrc())
-    .should()
-    .satisfy(moduleNoTypeAssertions())
-    .rule({ id: 'adr005/no-as-cast-module' })
-    .violations()
-
-  const silenced = commentSuppressions()
-    .map((entry) => path.relative(path.resolve('src'), entry.file).replaceAll('\\', '/'))
-    .sort()
-  expect([...new Set(silenced)]).toEqual(['conditions/members.ts', 'graphql/schema-loader.ts'])
 })

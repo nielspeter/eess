@@ -30,7 +30,7 @@
     findings, before and after).
   - **Round 3** (re-reviewing round 2's fix, filed as bugs
     [0151](../0151-honesty-at-close-options-undiscoverable-past-source.md)/
-    [0152](../0152-no-guardrail-against-hand-rolled-presets-recurring.md)
+    [0152](./0152-no-guardrail-against-hand-rolled-presets-recurring.md)
     for the non-Critical findings): the round-2 `doneVacuous` fix in
     `scripts/check-ledger.mjs` summed done-items **across all lanes** before
     comparing to zero — so a corruption scoped to just one lane (e.g. only
@@ -286,7 +286,7 @@ unchanged. Only the iteration mechanism changed.
       fixes (`check:nonvacuity` now 37 fixtures, up from 34 before round 1).
 
 Deferred: [0151](../0151-honesty-at-close-options-undiscoverable-past-source.md),
-[0152](../0152-no-guardrail-against-hand-rolled-presets-recurring.md). Every
+[0152](./0152-no-guardrail-against-hand-rolled-presets-recurring.md). Every
 Critical finding across all three review rounds was fixed before merge, not
 recorded as an accepted limitation — no fix is owed by _this_ record. Two
 Important-tier findings (the `expectEmptyHeaders`/`honestyAtClose`

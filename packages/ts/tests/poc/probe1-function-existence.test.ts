@@ -60,7 +60,10 @@ describe('Probe 1: Function Existence — find elements by name/location', () =>
   })
 
   describe('filter by file path glob', () => {
-    const isMatch = picomatch('**/routes.*')
+    // The paths are absolute, and `**` crosses no folder whose name starts with
+    // a dot unless asked: `dot` keeps a checkout under such a folder selecting
+    // the same files as any other.
+    const isMatch = picomatch('**/routes.*', { dot: true })
 
     it('all parseXxxOrder functions are in routes.ts', () => {
       const pattern = /^parse\w+Order$/
@@ -92,7 +95,7 @@ describe('Probe 1: Function Existence — find elements by name/location', () =>
     })
 
     it('no parseXxxOrder functions outside routes.ts', () => {
-      const notRoutes = picomatch('**/routes.*')
+      const notRoutes = picomatch('**/routes.*', { dot: true })
       const pattern = /^parse\w+Order$/
 
       const outsideRoutes = project

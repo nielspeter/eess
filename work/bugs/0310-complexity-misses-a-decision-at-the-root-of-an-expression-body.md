@@ -27,8 +27,13 @@
 
 ## Root cause
 
+At the native cutover complexity is counted in eess-ts-native, which excludes the body node's own
+span (`crates/eess-ts-native/src/reader.rs` `member_complexity`, about line 3238, `fn_eval.rs` about
+line 780, `called.rs` about line 1053), as stock; `packages/ts/src/helpers/complexity.ts` (about
+line 39) is now a call into the engine.
+
 `cyclomaticComplexity` iterates `body.getDescendants()`
-(`packages/ts/src/helpers/complexity.ts:39`), which excludes the body node itself. A block body is
+(`packages/ts/src/helpers/complexity.ts` line 39 at 8595143), which excludes the body node itself. A block body is
 never a decision, so only an expression body loses its root. The same helper measures a function for
 the `haveComplexity` predicate; that path was not measured.
 

@@ -21,14 +21,14 @@
 
 ## Symptom
 
-`adrEnforcement` ships three rule ids (`packages/md/src/rules/adr.ts:41`):
+`adrEnforcement` ships three rule ids (`packages/md/src/rules/adr.ts:29`):
 
 ```js
 const RULE_IDS = ['adr/enforcement-declared', 'adr/valid-tiers', 'adr/citations-resolve']
 ```
 
 The non-vacuity harness has one row for the whole preset, and it names one of the
-three (`scripts/check-nonvacuity.mjs:1290`):
+three (`scripts/check-nonvacuity.mjs:1351`):
 
 ```js
 ['corpus/adr', () => gateNode('bad-adr.mjs', 'adr/valid-tiers')],
@@ -89,7 +89,7 @@ record asks for pins the path check only. This section is the reasoning as writt
 
 **Fix [0111](./fixed/0111-md-adr-citations-resolve-by-prefix.md) first, or alongside.**
 0111 is open, High severity, and filed as a false green against this very rule —
-the resolution regex at `adr.ts:51` has no closing delimiter, so `it('r')` resolves
+the resolution regex at `adr.ts` line 51 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-md-native/src/adr_rule.rs`) has no closing delimiter, so `it('r')` resolves
 against any test whose title starts with `r`, and `IT_CITE_RE` at `:44` truncates
 at any quote and is blind to backticks. A fixture written before that fix would be
 written against the broken matcher and would then need rewriting; a fixture written

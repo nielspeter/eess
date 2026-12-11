@@ -17,7 +17,8 @@
  * than a remembered number". Review caught it. Every number in that write-up
  * (129, 166, 143, 45) came from this code, so this code is the artifact.
  *
- * Precedent: `tests/docs/scan-markdown.ts`, committed for the same reason.
+ * Precedent: `tests/docs/scan-markdown.ts` (the deprecation scan, retired when the native release
+ * removed the deprecated API), committed for the same reason.
  *
  * Not a lint rule, deliberately — see plan 0079's Out of Scope. The
  * false-positive rate is the whole difficulty, so a rule enforcing this would red

@@ -27,6 +27,11 @@ Shapes that do walk, measured in the same probe: a mixin call, `const X = M(Base
 
 ## Root cause
 
+At the native cutover the heritage walk is eess-ts-native's (crates/eess-ts-native/src/rest.rs:
+`follow`, about line 1748, `extends`, about 1810, `implements`, about 1883), which climbs the same
+shapes stock 8595143 did; packages/ts/src/helpers/heritage.ts and its classChain are gone. Each
+shape's ruling is applied there.
+
 `packages/ts/src/helpers/heritage.ts`: `classChain` climbs through `getBaseClass()`, which
 returns only a `ClassDeclaration`, so a class expression ends it. `interfacesOf` keeps only
 `InterfaceDeclaration`s from a clause's symbol, so an intersection (no single symbol) and a

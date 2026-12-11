@@ -3,6 +3,8 @@
 ## Prerequisites
 
 - **Node.js** >= 24
+- **Linux** on x64 or arm64 with glibc, or **macOS** on arm64: the platforms eess's native library
+  ships for (see [The native library](#the-native-library))
 - A TypeScript project with a `tsconfig.json`
 - A test runner: [vitest](https://vitest.dev/) (recommended) or [jest](https://jestjs.io/)
 
@@ -17,6 +19,50 @@ npm install -D @nielspeter/eess-ts
 > Coming from `@nielspeter/ts-archunit`? See
 > [Migrating from ts-archunit](./migrating-from-ts-archunit.md) — most projects
 > change one import line, but four things do change and one is silent.
+
+## The native library
+
+Every rule of every eess package is judged by eess's native engine, a compiled library. You do not
+install it by hand: `@nielspeter/eess`, which every dialect depends on, depends on
+`@nielspeter/eess-binding`, and that package carries the library for your platform in an optional
+dependency.
+
+| platform                       | the package that holds the library         |
+| ------------------------------ | ------------------------------------------ |
+| Linux on x64, glibc            | `@nielspeter/eess-binding-linux-x64-gnu`   |
+| Linux on arm64, glibc          | `@nielspeter/eess-binding-linux-arm64-gnu` |
+| macOS on arm64 (Apple silicon) | `@nielspeter/eess-binding-darwin-arm64`    |
+
+Your package manager installs the one for the platform it runs on and skips the others. Two
+installs end up without it:
+
+- **another platform**: Windows, macOS on Intel, or Linux with musl (Alpine). The release ships no
+  library for them. In CI, use a glibc image (`node:24`, `node:24-slim`) in place of an Alpine one.
+- **optional dependencies left out**: `npm ci --omit=optional`, `npm install --no-optional`, or
+  another package manager's equivalent. Install again with optional dependencies, on the platform
+  that runs the checks.
+
+There is no fallback: no JavaScript engine judges a rule in the library's place, so no rule passes
+without being judged. Where the library does not load, every rule fails with an `ArchConfigError`
+that names the platform it found and why:
+
+```text
+ArchConfigError: eess-native found no native library it can use (no-binary-for-this-platform): win32-x64-msvc: the release ships no library for this platform, only for linux-x64-gnu, linux-arm64-gnu, darwin-arm64
+eess judges rules only with its native library, and no library it can use loaded here.
+@nielspeter/eess-binding installs it, as an optional dependency, for Linux on x64 and arm64 (glibc) and macOS on arm64.
+Install on one of those platforms with optional dependencies (not --omit=optional or --no-optional).
+See "The native library" in Getting Started: https://nielspeter.github.io/eess/getting-started#the-native-library
+```
+
+On a platform the release ships, the first line says the package is not installed or did not load
+instead (`linux-x64-gnu: the library's package @nielspeter/eess-binding-linux-x64-gnu is not
+installed or did not load (…)`). On the command line (`eess-ts`, `eess-mermaid`) the same lines
+follow `Error: `, on stderr, and the run exits 1, as for any configuration error. To check an install without running a rule (under pnpm, run it
+in `node_modules/@nielspeter/eess`):
+
+```bash
+node -e "const b = require('@nielspeter/eess-binding'); console.log(b.available ? 'library loaded' : b.why)"
+```
 
 ## Quick Start with Presets
 

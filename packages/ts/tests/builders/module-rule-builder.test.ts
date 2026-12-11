@@ -93,7 +93,7 @@ describe('ModuleRuleBuilder fluent chain', () => {
       }).toThrow(ArchRuleError)
     })
 
-    it('.notImportFromCondition() passes when no forbidden imports exist', () => {
+    it('.notImportFrom() passes when no forbidden imports exist', () => {
       expect(() => {
         modules(p)
           .that()
@@ -101,19 +101,14 @@ describe('ModuleRuleBuilder fluent chain', () => {
           .and()
           .haveNameMatching(/^(?!typed-service)/)
           .should()
-          .notImportFromCondition('**/infra/**')
+          .notImportFrom('**/infra/**')
           .check()
       }).not.toThrow()
     })
 
-    it('.notImportFromCondition() fails when forbidden imports exist', () => {
+    it('.notImportFrom() fails when forbidden imports exist', () => {
       expect(() => {
-        modules(p)
-          .that()
-          .resideInFolder('**/bad/**')
-          .should()
-          .notImportFromCondition('**/infra/**')
-          .check()
+        modules(p).that().resideInFolder('**/bad/**').should().notImportFrom('**/infra/**').check()
       }).toThrow(ArchRuleError)
     })
 
@@ -180,7 +175,7 @@ describe('ModuleRuleBuilder fluent chain', () => {
       }).not.toThrow()
 
       expect(() => {
-        domainModules.should().notImportFromCondition('**/infra/**').check()
+        domainModules.should().notImportFrom('**/infra/**').check()
       }).not.toThrow()
     })
   })

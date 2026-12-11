@@ -24,17 +24,17 @@
  *                 import (the spelling a ban on `'node:path'` alone missed) →
  *                 eess/md-one-link-resolver, on that file.
  *   arch/md-one-field-reading (plan 0624)
- *                 packages/md/src/builders/docs.ts gains imports of model/field-resolve.js
- *                 and model/field-verdict.js → eess/md-one-field-resolver on
- *                 field-resolve.ts and eess/md-one-field-verdict on field-verdict.ts,
- *                 both from one check run.
+ *                 packages/md/src/builders/docs.ts gains an import of model/field-verdict.js
+ *                 → eess/md-one-field-verdict on field-verdict.ts, naming the importer.
+ *                 (The resolver's rule, eess/md-one-field-resolver, went with
+ *                 model/field-resolve.ts: the engine resolves a field, ADR-025.)
  *   arch/md-rules-import-only-the-root (ADR-022 clause 3)
- *                 packages/md/src/rules/adr.ts gains a `../model/label.js` import →
+ *                 packages/md/src/rules/adr.ts gains a `../model/prose.js` import →
  *                 md/rules-import-only-the-root, on that file and naming the module;
- *                 rules/ledger.ts gains a fourth edge, `../model/fields.js` → the
- *                 same rule on ledger.ts naming it (the exclusions stay per module);
- *                 rules/ledger.ts loses its `../model/prose.js` import, leaving its
- *                 exclusion stale → md/rules-ledger-debt-is-current-prose.
+ *                 rules/ledger.ts gains a second edge, `../model/fields.js` → the
+ *                 same rule on ledger.ts naming it (the exclusion stays per module);
+ *                 rules/ledger.ts loses its `../native-functions.js` import, leaving its
+ *                 exclusion stale → md/rules-ledger-engine-edge-is-current.
  *   arch/one-code-block-tag-comparison (bug 0426, ADR-019 C3)
  *                 packages/md/src/__nonvacuity_probe_tag__.ts compares `.lang`
  *                 three ways (`===`, a bare method call on it, `switch`), one probe
@@ -112,9 +112,9 @@
  *                 drives parseCodeBlocks with mermaidParser() over bad-mermaid-parser/, or with
  *                 the built create-mermaid-parser.js over a scratch copy of the built worker
  *                 with a stub, absent or real mermaid; each row asserts its own cause or line.
- *                 The ok-wins, dom-shim and line-map/* rows first rewrite a file of
- *                 packages/mermaid/dist (MERMAID_PARSER_SABOTAGE) and pass when the fixture goes
- *                 red on a block that is fine. A killed run can leave a dist file sabotaged, which
+ *                 The dom-shim row first rewrites a file of packages/mermaid/dist
+ *                 (MERMAID_PARSER_SABOTAGE), the ok-wins and line-map/* rows name the engine's
+ *                 mutant (withEngineMutant; the outcome table is the engine's, finding 5956); each passes when the fixture goes red on a fine block. A killed run can leave a dist file sabotaged, which
  *                 check:integrity cannot see (dist is untracked); every sabotage reds, never
  *                 greens, and the next build restores it.
  *   corpus/adr-extends/{one-way,list-item,every-label-removed} (production script — bug 0127)
@@ -178,8 +178,8 @@
  *                 the diff half is the impure shell in check-release.mjs, and its
  *                 failure mode is a hard error on an unresolvable base ref rather
  *                 than a silent green. Since bug 0184 it also drives
- *                 release/breaking-needs-minor: a changeset whose body declares a
- *                 break while every package it names takes `patch`.
+ *                 release/breaking-needs-major: a changeset whose body declares a
+ *                 break while the package that owns it does not take `major`.
  *   vacuity-matrix (plan 0088 Phase 4a)
  *                 scripts/nonvacuity/bad-vacuity-matrix.mjs runs a mutated COPY
  *                 of the real scripts/vacuity-matrix.mjs with its KNOWN_FAIL_OPEN
@@ -235,11 +235,19 @@
  * the `validate` chain). Exits 0 iff every fixture fired on its violating input.
  */
 import { spawnSync } from 'node:child_process'
-import { writeFileSync, rmSync, readFileSync, readdirSync, mkdirSync, mkdtempSync } from 'node:fs'
+import {
+  writeFileSync,
+  rmSync,
+  readFileSync,
+  readdirSync,
+  mkdirSync,
+  mkdtempSync,
+  copyFileSync,
+} from 'node:fs'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { fileURLToPath } from 'node:url'
-import { dirname, join, posix } from 'node:path'
+import { basename, dirname, join, posix } from 'node:path'
 // Read, not duplicated: these are the sets that decide whether a kernel symbol
 // owes a dialect a re-export, and the aggregation fixture's payload guard has to
 // ask the same question the rule asks.
@@ -251,6 +259,8 @@ import {
   REPORT_ENV,
   SHARD_ENV,
   checkNonvacuityJobs,
+  corpusRuleIdSources,
+  corpusRuleIds,
   digestOf,
   duplicateNames,
   mergeShardReports,
@@ -418,6 +428,18 @@ const PROBE_CORPUS_DUP_DIR = join(repoRoot, 'work', '__nonvacuity_probe_dup__')
 // byte-identical, so what runs is the production body and not a re-creation of
 // it (bug 0127's rule).
 const PROBE_CORPUS_FROZEN_SCRIPT = join(repoRoot, 'scripts', '__nonvacuity_probe_frozen__.mjs')
+// Bug 0675: the gate's two other start-up refusals, each by a copy of the gate with one const
+// changed, as the frozen-scope row runs it.
+const PROBE_CORPUS_UNCLASSIFIED_SCRIPT = join(
+  repoRoot,
+  'scripts',
+  '__nonvacuity_probe_unclassified__.mjs',
+)
+const PROBE_CORPUS_SITE_OPTS_SCRIPT = join(
+  repoRoot,
+  'scripts',
+  '__nonvacuity_probe_site_opts__.mjs',
+)
 // Plan 0216's board↔file Ruling rule needs BOTH halves of a disagreement: a
 // proposal file with a Ruling, and a board row claiming a different one. So the
 // probe is a planted proposal plus an appended board row — not a mutation of a
@@ -677,6 +699,106 @@ for (const sig of ['SIGINT', 'SIGTERM']) {
     process.exit(130)
   })
 }
+/**
+ * The native build's counterpart of a sabotage of eess-md's or eess-mermaid's built JavaScript, which
+ * it does not run (findings 4796, 4813): the engine makes the same edit, named in `variable`, for
+ * every run `fn` makes, and says so on stderr. The mutants are only in a library built for these rows
+ * (finding 4850), which every such run loads (`EESS_BINDING_PATH`). `said()` is what those runs wrote,
+ * which must carry the engine's banner, so a name the engine refused cannot pass for the mechanism
+ * going red.
+ */
+function withEngineMutant(variable, name, fn) {
+  const set = { [variable]: name, EESS_BINDING_PATH: mutantLibrary() }
+  const before = Object.fromEntries(Object.keys(set).map((k) => [k, process.env[k]]))
+  Object.assign(process.env, set)
+  try {
+    return fn()
+  } finally {
+    for (const [k, v] of Object.entries(before)) {
+      if (v === undefined) delete process.env[k]
+      else process.env[k] = v
+    }
+  }
+}
+const MD_MUTANTS = 'EESS_MD_NATIVE_SABOTAGE'
+const MERMAID_MUTANTS = 'EESS_MERMAID_NATIVE_SABOTAGE'
+
+/**
+ * The library of eess's native engines with the non-vacuity rows' engine mutants
+ * (`nonvacuity-mutants`, finding 4850), which the library that ships does not hold: built once per
+ * run from the Cargo workspace `EESS_NATIVE_WORKSPACE` names (into `CARGO_TARGET_DIR`, or its
+ * `target`), in the `binding-quick` profile (it unwinds, as the loader requires), and copied beside
+ * itself as a `.node` file Node loads. Throws when it cannot be built or is not that library, so every
+ * row it serves fails by that reason.
+ */
+let mutantLibraryPath
+function mutantLibrary() {
+  if (mutantLibraryPath !== undefined) return mutantLibraryPath
+  const workspace = process.env.EESS_NATIVE_WORKSPACE
+  if (workspace === undefined || workspace === '') {
+    throw new Error(
+      "the engine mutants are in a library of their own: set EESS_NATIVE_WORKSPACE to the Cargo workspace of eess's native engines, which this row builds it from",
+    )
+  }
+  const args = [
+    'build',
+    '-p',
+    'eess-seam-node',
+    '--features',
+    'nonvacuity-mutants',
+    '--profile',
+    'binding-quick',
+  ]
+  const built = spawnSync('cargo', [...args, '--message-format', 'json-render-diagnostics'], {
+    cwd: workspace,
+    encoding: 'utf8',
+    maxBuffer: 256 * 1024 * 1024,
+  })
+  if (built.error || built.status !== 0) {
+    throw new Error(
+      `cargo ${args.join(' ')} in ${workspace}: exit ${String(built.status)}: ${(built.error?.message ?? built.stderr ?? '').trim().split('\n').slice(-3).join(' | ')}`,
+    )
+  }
+  const library = built.stdout
+    .split('\n')
+    .flatMap((line) => {
+      try {
+        const m = JSON.parse(line)
+        return m.reason === 'compiler-artifact' &&
+          m.target?.name?.replace(/-/g, '_') === 'eess_seam_node'
+          ? m.filenames
+          : []
+      } catch {
+        return []
+      }
+    })
+    .find((f) => /\.(so|dylib|dll)$/.test(f))
+  if (library === undefined) throw new Error(`cargo ${args.join(' ')} named no library it built`)
+  const node = join(dirname(library), 'eess-binding-nonvacuity-mutants.node')
+  copyFileSync(library, node)
+  const said = spawnSync(
+    process.execPath,
+    ['-e', 'process.stdout.write(require(process.argv[1]).version())', node],
+    { encoding: 'utf8' },
+  )
+  let version
+  try {
+    version = JSON.parse(said.stdout)
+  } catch {
+    version = undefined
+  }
+  if (version?.mutants !== true) {
+    throw new Error(
+      `${node} is not the library with the engine mutants: version() ${said.stdout.trim() || said.stderr.trim()}`,
+    )
+  }
+  mutantLibraryPath = node
+  return node
+}
+
+/** Whether `out`, a run's output, carries the engine's banner for the mutant `name`. */
+const tookMutant = (out, name) => out.includes(`SABOTAGE ON (${name})`)
+
 function withRewrittenFile(path, rewrite, fn) {
   const original = readFileSync(path, 'utf8')
   pendingRestores.set(path, original)
@@ -801,49 +923,29 @@ function gateArchOneLinkResolver() {
 }
 
 // --- Gate: arch/md-one-field-reading (plan 0624) ---
-// Mutates a real builder rather than planting a probe, as the link-resolver row does: one file
-// importing both guarded modules, so one check run proves both rules. Each rule reports on the
-// module it guards, naming the importer in its message.
+// Mutates a real builder rather than planting a probe, as the link-resolver row does. The rule
+// reports on the module it guards, naming the importer in its message. The resolver's rule and its
+// two probes went with model/field-resolve.ts: the native engine resolves a field (ADR-025), and no
+// module of eess-md does.
 function gateArchOneFieldReading() {
-  // A builder importing both guarded modules: each rule must fire on its module, naming the importer.
+  // A builder importing the guarded module: the rule must fire on it, naming the importer.
   const bad = withMutatedFile(
     join(repoRoot, 'packages', 'md', 'src', 'builders', 'docs.ts'),
-    "import { resolveField as __probeA } from '../model/field-resolve.js'; import { fieldVerdict as __probeB } from '../model/field-verdict.js'",
+    "import { fieldVerdict as __probeB } from '../model/field-verdict.js'",
     () => sh(EESS_TS, ['check', 'arch.rules.ts', '--format', 'json']),
   )
   const names = (ruleId) =>
     violationsOf(bad).some(
       (v) => v?.ruleId === ruleId && String(v?.message ?? '').includes('builders/docs.ts'),
     )
-  const resolver =
-    firedOn(bad, 'eess/md-one-field-resolver', 'field-resolve.ts') &&
-    names('eess/md-one-field-resolver')
   const verdict =
     firedOn(bad, 'eess/md-one-field-verdict', 'field-verdict.ts') &&
     names('eess/md-one-field-verdict')
-  // The orphan: field-verdict.ts stops importing field-resolve.ts, which `onlyBeImportedVia` alone
-  // would pass; `beImported()` must red it.
-  const verdictFile = join(repoRoot, 'packages', 'md', 'src', 'model', 'field-verdict.ts')
-  const orphan = withRewrittenFile(
-    verdictFile,
-    (original) =>
-      original.replace(
-        "import { resolveField } from './field-resolve.js'",
-        'declare const resolveField: (...args: never[]) => never',
-      ),
-    () => sh(EESS_TS, ['check', 'arch.rules.ts', '--format', 'json']),
-  )
-  const orphaned =
-    orphan.code === 1 && firedOn(orphan, 'eess/md-one-field-resolver', 'field-resolve.ts')
-  // The verdict's orphan: its three importers point elsewhere, so field-verdict.ts has none, which
-  // `onlyBeImportedVia` alone would pass; the verdict rule's `beImported()` must red it.
+  // The verdict's orphan: its one importer, the root, points elsewhere, so field-verdict.ts has none,
+  // which `onlyBeImportedVia` alone would pass; the verdict rule's `beImported()` must red it.
   const src = join(repoRoot, 'packages', 'md', 'src')
   const verdictOrphan = withRewrittenFiles(
-    [
-      join(src, 'builders', 'have-field.ts'),
-      join(src, 'conditions', 'agree-with-folder.ts'),
-      join(src, 'index.ts'),
-    ],
+    [join(src, 'index.ts')],
     (original) => original.replace("field-verdict.js'", "field-verdict-orphan-probe.js'"),
     () => sh(EESS_TS, ['check', 'arch.rules.ts', '--format', 'json']),
   )
@@ -851,12 +953,10 @@ function gateArchOneFieldReading() {
     verdictOrphan.code === 1 &&
     firedOn(verdictOrphan, 'eess/md-one-field-verdict', 'field-verdict.ts')
   return {
-    ok: bad.code === 1 && resolver && verdict && orphaned && verdictOrphaned,
+    ok: bad.code === 1 && verdict && verdictOrphaned,
     detail:
-      `builders/docs.ts importing both → exit ${bad.code} · ` +
-      `eess/md-one-field-resolver ${resolver ? 'fired, naming the importer' : 'did not fire'} · ` +
+      `builders/docs.ts importing field-verdict.ts → exit ${bad.code} · ` +
       `eess/md-one-field-verdict ${verdict ? 'fired, naming the importer' : 'did not fire'} · ` +
-      `field-resolve.ts orphaned → exit ${orphan.code}${orphaned ? '' : ' (did not fire)'} · ` +
       `field-verdict.ts orphaned → exit ${verdictOrphan.code}${verdictOrphaned ? '' : ' (did not fire)'}`,
   }
 }
@@ -872,8 +972,8 @@ function gateArchMdLayersPointDown() {
       "import { haveTable as __probe } from '../conditions/structure.js'",
     ],
     [
-      join(repoRoot, 'packages', 'md', 'src', 'model', 'query.ts'),
-      'model/query.ts',
+      join(repoRoot, 'packages', 'md', 'src', 'model', 'document.ts'),
+      'model/document.ts',
       "import { docs as __probe } from '../builders/docs.js'",
     ],
   ].map(([file, name, line]) => {
@@ -901,19 +1001,21 @@ function gateArchMdLayersPointDown() {
 // --- Gate: arch/md-rules-import-only-the-root (ADR-022 clause 3) ---
 // Mutates the real presets: the rule selects packages/md/src/rules/**, and the edge it judges is an
 // import a preset makes. Three probes: an internal import planted in adr.ts must red the allowlist
-// naming that module; a fourth edge planted in ledger.ts must red it too, so an exclusion widened
+// naming that module; a second edge planted in ledger.ts must red it too, so an exclusion widened
 // past its own module reddens this row (PR #246's review measured that the first two stay green
-// then); and ledger.ts paying one debt down (its exclusion left behind) must red that edge's pin,
-// since a stale `.excluding()` entry only warns.
+// then); and ledger.ts dropping its excluded edge to native-functions.ts (the exclusion left
+// behind) must red that edge's pin, since a stale `.excluding()` entry only warns. The three model
+// edges the debt once held are paid (ADR-025): label.ts is deleted, so the adr.ts probe imports
+// prose.ts.
 function gateArchMdRulesRootOnly() {
   const bad = withMutatedFile(
     MD_RULES_ADR_TARGET,
-    "import { labelPattern as __probe } from '../model/label.js'",
+    "import { proseText as __probe } from '../model/prose.js'",
     () => sh(EESS_TS, ['check', 'arch.rules.ts', '--format', 'json']),
   )
   const allowlistFired =
     bad.code === 1 &&
-    firedNamingPayload(bad, 'md/rules-import-only-the-root', 'rules/adr.ts', 'model/label.ts')
+    firedNamingPayload(bad, 'md/rules-import-only-the-root', 'rules/adr.ts', 'model/prose.ts')
   const fourth = withMutatedFile(
     MD_RULES_LEDGER_TARGET,
     "import { fields as __probe } from '../model/fields.js'",
@@ -929,17 +1031,17 @@ function gateArchMdRulesRootOnly() {
     )
   const paid = withRewrittenFile(
     MD_RULES_LEDGER_TARGET,
-    (original) => original.replace(/^import \{[^}]*\} from '\.\.\/model\/prose\.js'\n/m, ''),
+    (original) => original.replace(/^import \{[^}]*\} from '\.\.\/native-functions\.js'\n/m, ''),
     () => sh(EESS_TS, ['check', 'arch.rules.ts', '--format', 'json']),
   )
   const pinFired =
-    paid.code === 1 && firedOn(paid, 'md/rules-ledger-debt-is-current-prose', 'rules/ledger.ts')
+    paid.code === 1 && firedOn(paid, 'md/rules-ledger-engine-edge-is-current', 'rules/ledger.ts')
   return {
     ok: allowlistFired && fourthFired && pinFired,
     detail:
-      `adr.ts imports model/label.ts → exit ${bad.code}${allowlistFired ? '' : ' (did not fire)'} · ` +
+      `adr.ts imports model/prose.ts → exit ${bad.code}${allowlistFired ? '' : ' (did not fire)'} · ` +
       `ledger.ts imports model/fields.ts → exit ${fourth.code}${fourthFired ? '' : ' (did not fire)'} · ` +
-      `ledger.ts drops model/prose.ts → exit ${paid.code}${pinFired ? '' : ' (pin did not fire)'}`,
+      `ledger.ts drops native-functions.ts → exit ${paid.code}${pinFired ? '' : ' (pin did not fire)'}`,
   }
 }
 
@@ -1058,7 +1160,7 @@ function gateExamplesMdPublicBlocksOnly() {
     'definePredicate from the kernel':
       "import { definePredicate } from '@nielspeter/eess'\nexport const x = definePredicate\n",
     'the kernel internal':
-      "import { walkFiles } from '@nielspeter/eess/internal'\nexport const x = walkFiles\n",
+      "import { isRecord } from '@nielspeter/eess/internal'\nexport const x = isRecord\n",
     'eess-md internal':
       "import { proseText } from '@nielspeter/eess-md/internal'\nexport const x = proseText\n",
     'a preset subpath':
@@ -1329,21 +1431,21 @@ function examplesMdLoadBearing(only) {
  */
 function gateMentionFixExactlyOne() {
   const started = Date.now()
-  const built = join(repoRoot, 'packages', 'md', 'dist', 'conditions', 'be-linked.js')
-  const from = 'candidates.length !== 1'
+  const mutant = 'mention-fix-at-least-one'
+  let said = ''
   const title = 'violating-two-sources: a key two sources hold is refused, both named'
   const vitest = join(repoRoot, 'node_modules', '.bin', 'vitest')
   const tmp = mkdtempSync(join(tmpdir(), 'eess-mention-fix-'))
   const report = join(tmp, 'report.json')
   const status = () => {
-    sh(vitest, [
+    said = sh(vitest, [
       'run',
       '--root',
       'examples',
       'md/a-plain-mention-is-fixed.test.ts',
       '--reporter=json',
       `--outputFile=${report}`,
-    ])
+    ]).out
     try {
       const parsed = JSON.parse(readFileSync(report, 'utf8'))
       const results = (parsed.testResults ?? []).flatMap((t) => t.assertionResults ?? [])
@@ -1362,21 +1464,11 @@ function gateMentionFixExactlyOne() {
         detail: `unsabotaged, "${title}" is ${before}, so the row proves nothing`,
       }
     }
-    const after = withRewrittenFile(
-      built,
-      (text) => {
-        if (!text.includes(from)) {
-          throw new Error(
-            `non-vacuity: ${built} no longer holds "${from}" — rebuild, or fix the row`,
-          )
-        }
-        return text.replace(from, 'candidates.length < 1')
-      },
-      status,
-    )
+    const after = withEngineMutant(MD_MUTANTS, mutant, status)
+    const took = tookMutant(said, mutant)
     return {
-      ok: after === 'failed',
-      detail: `exactly-one rewritten to at-least-one in dist: "${title}" is ${after} (${String(Date.now() - started)} ms)`,
+      ok: after === 'failed' && took,
+      detail: `exactly-one rewritten to at-least-one in the engine (${mutant}${took ? '' : ', which the engine did not take'}): "${title}" is ${after} (${String(Date.now() - started)} ms)`,
     }
   } finally {
     rmSync(tmp, { recursive: true, force: true })
@@ -1385,15 +1477,15 @@ function gateMentionFixExactlyOne() {
 
 /**
  * Plan 0648: one row per mechanism of `appearInTheCitedFile` and of plan 0647's reading. Each
- * sabotages the built `dist` the example imports, and reads two tests of
+ * makes its edit in the engine by name (`withEngineMutant`), and reads two tests of
  * `examples/md/a-named-code-reference-appears-in-the-cited-file.test.ts` by title from vitest's
  * JSON report, never the exit code: the target must go from passed to failed, and the control, a
  * `refuses:` test that reads the same modules, must stay passed, so a sabotage that broke loading
  * proves nothing (the trap recorded at the `.asSeverity('warn')` row).
  */
-function gateCodeReference({ built, from, to, title, what, alsoControls = [] }) {
+function gateCodeReference({ mutant, title, what, alsoControls = [] }) {
   const started = Date.now()
-  const file = join(repoRoot, 'packages', 'md', 'dist', ...built.split('/'))
+  let said = ''
   // The refusal proves the modules load; `alsoControls` (the `clean:` test, where the sabotage
   // leaves it green) proves the condition still runs, so a sabotage that only makes it throw
   // cannot pass for the mechanism going red (plan 0648's build review).
@@ -1405,14 +1497,14 @@ function gateCodeReference({ built, from, to, title, what, alsoControls = [] }) 
   const tmp = mkdtempSync(join(tmpdir(), 'eess-code-reference-'))
   const report = join(tmp, 'report.json')
   const statuses = () => {
-    sh(vitest, [
+    said = sh(vitest, [
       'run',
       '--root',
       'examples',
       'md/a-named-code-reference-appears-in-the-cited-file.test.ts',
       '--reporter=json',
       `--outputFile=${report}`,
-    ])
+    ]).out
     try {
       const parsed = JSON.parse(readFileSync(report, 'utf8'))
       const results = (parsed.testResults ?? []).flatMap((t) => t.assertionResults ?? [])
@@ -1436,21 +1528,11 @@ function gateCodeReference({ built, from, to, title, what, alsoControls = [] }) 
         detail: `unsabotaged, "${title}" is ${before.target} and the control is ${before.control}, so the row proves nothing`,
       }
     }
-    const after = withRewrittenFile(
-      file,
-      (text) => {
-        if (!text.includes(from)) {
-          throw new Error(
-            `non-vacuity: ${file} no longer holds "${from}" — rebuild, or fix the row`,
-          )
-        }
-        return text.replace(from, to)
-      },
-      statuses,
-    )
+    const after = withEngineMutant(MD_MUTANTS, mutant, statuses)
+    const took = tookMutant(said, mutant)
     return {
-      ok: after.target === 'failed' && after.control === 'passed',
-      detail: `${what} in dist: "${title}" is ${after.target}, the control is ${after.control} (${String(Date.now() - started)} ms)`,
+      ok: after.target === 'failed' && after.control === 'passed' && took,
+      detail: `${what} in the engine (${mutant}${took ? '' : ', which the engine did not take'}): "${title}" is ${after.target}, the control is ${after.control} (${String(Date.now() - started)} ms)`,
     }
   } finally {
     rmSync(tmp, { recursive: true, force: true })
@@ -1459,9 +1541,7 @@ function gateCodeReference({ built, from, to, title, what, alsoControls = [] }) 
 
 const gateARenamedReferenceIsRed = () =>
   gateCodeReference({
-    built: 'conditions/appear-in-the-cited-file.js',
-    from: 'paths.tokens(cited.rel).has(judged)',
-    to: 'true',
+    mutant: 'cited-token-always',
     title: 'violating-renamed: a name the cited file no longer holds is red, with four remedies',
     what: 'the token check made always true',
     alsoControls: [
@@ -1471,9 +1551,7 @@ const gateARenamedReferenceIsRed = () =>
 
 const gateAnEmptyNameIsNotJudged = () =>
   gateCodeReference({
-    built: 'conditions/code-reference.js',
-    from: '!IDENTIFIER.test(judged)',
-    to: 'false',
+    mutant: 'name-rule-removed',
     title: 'violating-empty-name: a name with nothing after its last dot is reported, never passed',
     what: 'the name rule removed',
     alsoControls: [
@@ -1483,9 +1561,7 @@ const gateAnEmptyNameIsNotJudged = () =>
 
 const gateKeepBackticksIsRead = () =>
   gateCodeReference({
-    built: 'model/mentions.js',
-    from: 'const keep = reading.keepBackticks === true',
-    to: 'const keep = false',
+    mutant: 'keep-backticks-ignored',
     title:
       'clean: every named reference names code its file holds, a dotted one by its last segment',
     what: "the reading's opt-in ignored",
@@ -1493,9 +1569,7 @@ const gateKeepBackticksIsRead = () =>
 
 const gateCodeGroupsExcludeAForgedSpan = () =>
   gateCodeReference({
-    built: 'model/mentions.js',
-    from: 'if (inside)',
-    to: 'if (true)',
+    mutant: 'code-groups-every',
     title: 'violating-forged-name: a name dressed in escaped backticks is reported, not judged',
     what: 'codeGroups made to list every captured group',
     alsoControls: [
@@ -3765,7 +3839,7 @@ function gateReleaseDeadCheck() {
     )
   const { json, terminal } = withProbe(
     probe,
-    "---\n'@nielspeter/eess-mermaid': minor\n---\n\n" +
+    "---\n'@nielspeter/eess-mermaid': major\n---\n\n" +
       '**Breaking (@nielspeter/eess-mermaid):** non-vacuity probe — plan 0263.\n',
     () =>
       withRewrittenFile(script, rewrite, () => ({
@@ -4190,34 +4264,72 @@ function gateCorpusWorkPointer() {
  * unrestored is an untracked, `.gitignore`-matched, `check:integrity`-named
  * leftover; a half-restored `check-corpus.mjs` is a corrupted gate.
  *
- * Asserts the refusal TEXT, not just the exit code: `check-corpus.mjs` exits 1
- * for any violation at all, so a copy that reddened because the mutation broke
- * something unrelated would satisfy a bare exit check and prove nothing.
+ * Asserts the finding, not just the exit code: `check-corpus.mjs` exits 1 for any
+ * violation at all, so a copy that reddened because the mutation broke something
+ * unrelated would satisfy a bare exit check and prove nothing. So it runs as the
+ * other start-up refusals' rows do (`gateCorpusStartUpRefusal`): `corpus/frozen-scope`
+ * on the glob, on the parsed `--format json` report, which records the id for the
+ * rule-id coverage audit (finding 6122), and the id before the refusal's text on
+ * the terminal.
  */
 function gateCorpusFrozenScope() {
-  const original = readFileSync(join(repoRoot, 'scripts', 'check-corpus.mjs'), 'utf8')
   // Either layout prettier gives the list: one line, or one glob per line with a trailing comma.
-  const mutated = original.replace(
-    /'work\/spikes\/\*\*',?(\s*)\]/,
-    "'work/spikes/**', 'work/**',$1]",
+  return gateCorpusStartUpRefusal(
+    PROBE_CORPUS_FROZEN_SCRIPT,
+    (source) => source.replace(/'work\/spikes\/\*\*',?(\s*)\]/, "'work/spikes/**', 'work/**',$1]"),
+    'corpus/frozen-scope',
+    'work/**',
+    'check:corpus: work/** in `frozen` does not name a terminal folder',
   )
+}
+
+/**
+ * A start-up refusal of `check:corpus` is a finding under its own rule id (bug 0675), wired into the
+ * gate: a copy of the real script with one const changed (`mutate`), run from `scripts/` as the
+ * frozen-scope row runs it, twice. With `--format json` it must exit 1 with the finding `ruleId` on
+ * `element`, asserted on the parsed violation; on the terminal, exit 1 with the id before the text.
+ */
+function gateCorpusStartUpRefusal(probe, mutate, ruleId, element, text) {
+  const original = readFileSync(join(repoRoot, 'scripts', 'check-corpus.mjs'), 'utf8')
+  const mutated = mutate(original)
   if (mutated === original) {
     return {
       ok: false,
-      detail:
-        'frozen-scope: the FROZEN list no longer matches the sabotage pattern — the fixture ' +
-        'would have run the gate against pristine config and called it covered',
+      detail: `${ruleId}: the gate no longer matches the sabotage pattern — the fixture would have run it against pristine config and called it covered`,
     }
   }
-  const { code, stdout, stderr } = withProbe(PROBE_CORPUS_FROZEN_SCRIPT, mutated, () =>
-    sh(process.execPath, [join('scripts', '__nonvacuity_probe_frozen__.mjs')]),
-  )
-  const said = `${stdout}${stderr}`
-  const named = said.includes('work/**') && said.includes('does not name a terminal folder')
+  const script = join('scripts', basename(probe))
+  const { json, terminal } = withProbe(probe, mutated, () => ({
+    json: sh(process.execPath, [script, '--format', 'json']),
+    terminal: sh(process.execPath, [script]),
+  }))
+  const found = firedOn(json, ruleId, 'scripts/check-corpus.mjs', element)
+  const named = terminal.stderr.includes(`${ruleId}: ${text}`)
   return {
-    ok: code === 1 && named,
-    detail: `frozen += 'work/**' → exit ${code}, refusal named the glob: ${named}`,
+    ok: json.code === 1 && found && terminal.code === 1 && named,
+    detail: `--format json → exit ${json.code}, ${ruleId} on ${element}: ${found}; terminal → exit ${terminal.code}, the id before the refusal: ${named}`,
   }
+}
+
+function gateCorpusUnclassifiedRoot() {
+  return gateCorpusStartUpRefusal(
+    PROBE_CORPUS_UNCLASSIFIED_SCRIPT,
+    (source) => source.replace(/const ROOTS = \[/, "const ROOTS = ['mystery/**', "),
+    'corpus/unclassified-root',
+    'mystery/',
+    'check:corpus: mystery/ in ROOTS but not classified as site or repo-native',
+  )
+}
+
+function gateCorpusSiteResolvesDirectories() {
+  return gateCorpusStartUpRefusal(
+    PROBE_CORPUS_SITE_OPTS_SCRIPT,
+    (source) =>
+      source.replace(/const SITE_OPTS = \{/, 'const SITE_OPTS = {\n    resolveDirectories: true,'),
+    'corpus/site-resolves-directories',
+    'SITE_OPTS.resolveDirectories',
+    'check:corpus: SITE_OPTS.resolveDirectories is true',
+  )
 }
 
 // Plan 0142 (closing bug 0141): an accepted proposal with no plan declaring
@@ -4969,13 +5081,9 @@ function gateCorpusExtendsEveryLabelRemoved() {
 const MERMAID_PARSER_SABOTAGE = [
   // Bug 0409's regression: the preamble read before Mermaid's acceptance, so a block Mermaid accepts
   // and the walk misreads is reported.
-  [
-    'ok-wins',
-    'mermaid-js/create-mermaid-parser.js',
-    "case 'ok':\n            return { outcome: 'valid' };",
-    "case 'ok':\n            if (diagramPreamble(text).reason === 'declared')\n                return { outcome: 'valid' };\n            break;",
-    'ok-wins',
-  ],
+  // Natively the outcome table is the engine's (finding 5956), so the row makes the same edit there,
+  // by name, as the line map's rows below do.
+  ['ok-wins', null, null, null, 'ok-wins', 'ok-wins'],
   [
     'dom-shim',
     'mermaid-js/mermaid-worker.mjs',
@@ -4983,41 +5091,14 @@ const MERMAID_PARSER_SABOTAGE = [
     'if (false)',
     'dom-shim',
   ],
-  [
-    'line-map/comment-leading-blanks',
-    'parser/mermaid-line-map.js',
-    'const COMMENT = /^\\s*%%',
-    'const COMMENT = /^[^\\S\\n]*%%',
-    'line-canary',
-  ],
-  [
-    'line-map/directive-collapse',
-    'parser/mermaid-line-map.js',
-    'return cut(cut(trace(text), FRONTMATTER), DIRECTIVE);',
-    'return cut(trace(text), FRONTMATTER);',
-    'line-canary',
-  ],
-  [
-    'line-map/comment-removal',
-    'parser/mermaid-line-map.js',
-    'cut(withoutPreamble(text), COMMENT)',
-    'withoutPreamble(text)',
-    'line-canary',
-  ],
-  [
-    'line-map/trim-start',
-    'parser/mermaid-line-map.js',
-    'const lead = uncommented.text.length - uncommented.text.trimStart().length;',
-    'const lead = 0;',
-    'line-canary',
-  ],
-  [
-    'line-map/lexical-plus-one',
-    'mermaid-js/create-mermaid-parser.js',
-    'fact.hashLine + 1',
-    'fact.hashLine',
-    'line-canary',
-  ],
+  // The line map's four rows: natively the line map is the engine's (`mermaidLineMap`), so each
+  // removes its behaviour there instead, by name (finding 4813): the mutant that makes the same edit
+  // of `parser/mermaid-line-map.js` as stock's row.
+  ['line-map/comment-leading-blanks', null, null, null, 'line-canary', 'comment-leading-blanks'],
+  ['line-map/directive-collapse', null, null, null, 'line-canary', 'directive-collapse'],
+  ['line-map/comment-removal', null, null, null, 'line-canary', 'comment-removal'],
+  ['line-map/trim-start', null, null, null, 'line-canary', 'trim-start'],
+  ['line-map/lexical-plus-one', null, null, null, 'line-canary', 'lexical-plus-one'],
 ]
 
 function gateNode(script, mustSay, argv = []) {
@@ -5037,13 +5118,14 @@ function gateNode(script, mustSay, argv = []) {
     return {
       ok: false,
       code: r.code,
+      out: r.out,
       detail: `exit ${r.code} but no "${sentinel}" output — the fixture never printed its sentinel`,
     }
   }
   // The fixture scripts exit 1 only on the intended violation (2 = unexpected
   // error, 0 = vacuous), so require exactly 1.
   if (r.code !== 1) {
-    return { ok: false, code: r.code, detail: `exit ${r.code} (${mustSay})` }
+    return { ok: false, code: r.code, out: r.out, detail: `exit ${r.code} (${mustSay})` }
   }
   // ...and it must name the rule the gate claims. Proving the fixture RAN is not
   // proving the RIGHT rule fired: where a preset bundles several checks, any of
@@ -5053,10 +5135,11 @@ function gateNode(script, mustSay, argv = []) {
     return {
       ok: false,
       code: r.code,
+      out: r.out,
       detail: `exit 1 but never named "${mustSay}" — the fixture failed for some other reason`,
     }
   }
-  return { ok: true, code: r.code, detail: `exit ${r.code} (${mustSay})` }
+  return { ok: true, code: r.code, out: r.out, detail: `exit ${r.code} (${mustSay})` }
 }
 
 // --- Harness self-check: a crashed fixture must NOT read as a detected violation ---
@@ -5178,6 +5261,8 @@ const gates = [
     () => gateNode('bad-crossval-gherkin-e2e.mjs', 'crossval/scenarios-covered'),
   ],
   ['corpus/adr', () => gateNode('bad-adr.mjs', 'adr/valid-tiers')],
+  // Bug 0292: a table in a blockquote reaches the model, so its row is checked.
+  ['corpus/adr-nested-table', () => gateNode('bad-adr-nested.mjs', 'nested-table: clause')],
   [
     'corpus/state-in-vocabulary-bugs',
     () =>
@@ -5369,6 +5454,12 @@ const gates = [
   [
     'corpus/ledger/state-in-code',
     () => gateNode('bad-ledger-fences.mjs', 'ledger/state-in-code', ['state-in-code']),
+  ],
+  // Bug 0120: a State line outside the header the gate reads is reported where it is.
+  [
+    'corpus/ledger/state-outside-header',
+    () =>
+      gateNode('bad-ledger-fences.mjs', 'ledger/state-outside-header', ['state-outside-header']),
   ],
   // Plan 0405: one row per declaration finding. The ten share the rule's id, so each row's
   // token is the scenario name the fixture prints only when THAT finding is on THAT file.
@@ -5575,14 +5666,27 @@ const gates = [
   ],
   // The mechanism removed from the BUILT package (dist/ is untracked, and the next build restores
   // it if a run is killed): each row passes when the fixture goes red on a block that is fine.
-  ...MERMAID_PARSER_SABOTAGE.map(([row, file, from, to, scenario]) => [
+  ...MERMAID_PARSER_SABOTAGE.map(([row, file, from, to, scenario, mutant]) => [
     `corpus/mermaid-parser/${row}`,
-    () =>
-      withRewrittenFile(
-        join(repoRoot, 'packages', 'mermaid', 'dist', file),
-        (text) => text.replace(from, to),
-        () => gateNode('bad-mermaid-parser.mjs', `${scenario}: reported`, [scenario]),
-      ),
+    mutant === undefined
+      ? () =>
+          withRewrittenFile(
+            join(repoRoot, 'packages', 'mermaid', 'dist', file),
+            (text) => text.replace(from, to),
+            () => gateNode('bad-mermaid-parser.mjs', `${scenario}: reported`, [scenario]),
+          )
+      : () => {
+          const r = withEngineMutant(MERMAID_MUTANTS, mutant, () =>
+            gateNode('bad-mermaid-parser.mjs', `${scenario}: reported`, [scenario]),
+          )
+          const took = tookMutant(r.out ?? '', mutant)
+          // Taken, the row says what stock's says; not taken, it fails and says so.
+          return {
+            ...r,
+            ok: r.ok && took,
+            detail: took ? r.detail : `${r.detail}, but the engine did not take ${mutant}`,
+          }
+        },
   ]),
   // Bug 0131 follow-up (six-persona review): the fold's zero-examined guard
   // must actually reach `honestyAtClose`'s `headerViolations` lane, not just
@@ -5684,6 +5788,10 @@ const gates = [
     'corpus/exclusion-inert/no-id',
     () => gateNode('bad-inert-exclusion-no-id.mjs', 'exclusion/no-rule-id-is-reported'),
   ],
+  // Bug 0233: an exclusion that suppresses every violation a rule found is a configuration
+  // finding unless the rule declares `.expectAllExcluded()`; asserted by the rule's id and the
+  // finding's words, with the declared rule as the control.
+  ['exclusion/all-excluded', () => gateNode('bad-all-excluded.mjs', 'nonvacuity/all-excluded')],
   // The two `applyFilters` copies must answer alike. Bug 0255 is the fourth
   // recorded incident of a fix landing on one copy (plan 0188), and reviewing
   // its own fix found the same defect twice more: the ts copy missed both
@@ -5720,6 +5828,9 @@ const gates = [
   // guard. Runs a copy of the real script with the list widened — the unit test
   // proves the classifier, only this proves the gate calls it.
   ['corpus/frozen-scope', gateCorpusFrozenScope],
+  // Bug 0675: the two other refusals to start, each a finding under its own id.
+  ['corpus/unclassified-root', gateCorpusUnclassifiedRoot],
+  ['corpus/site-resolves-directories', gateCorpusSiteResolvesDirectories],
   // Plan 0142 (closing bug 0141): proposal→plan linkage, built on the
   // gateCorpusProbe shape from day one.
   ['arch/one-fence-reader (packages)', () => gateFenceReader(PROBE_FENCE_PKG, 'packages/md/src')],
@@ -5987,8 +6098,8 @@ const gates = [
   // Bug 0184. The only release rule guarding an IRREVERSIBLE effect: npm refuses
   // to re-publish a version, so a break shipped as a patch is permanent.
   [
-    'release/breaking-needs-minor',
-    () => gateNode('bad-release.mjs', 'release/breaking-needs-minor'),
+    'release/breaking-needs-major',
+    () => gateNode('bad-release.mjs', 'release/breaking-needs-major'),
   ],
   // Bug 0185. A break announced only on the package that broke reaches adopters
   // of its dependents as a patch whose changelog says "Updated dependencies".
@@ -6372,6 +6483,9 @@ const GATE_FOR = {
     'arch/one-fence-reader (scripts)',
     'arch/no-new-kernel-registry',
     'engine/applyfilters-parity',
+    // Bug 0233: the rules of `check:arch` exclude by `.excluding()`, and four of them exclude
+    // every finding they make, declared; this row proves an undeclared one is a finding.
+    'exclusion/all-excluded',
   ],
   'check:family': [
     'family re-export (index)',
@@ -6458,6 +6572,7 @@ const GATE_FOR = {
     'corpus/dead-root',
     'corpus/undocumented-waiver',
     'corpus/adr',
+    'corpus/adr-nested-table',
     'corpus/links/site',
     'corpus/links/html',
     'corpus/links/fragment-site',
@@ -6481,6 +6596,8 @@ const GATE_FOR = {
     'corpus/exclusion-inert/no-id',
     'corpus/pointers/work-root',
     'corpus/frozen-scope',
+    'corpus/unclassified-root',
+    'corpus/site-resolves-directories',
     'corpus/proposal-plan-linkage',
     'corpus/proposal-ruling-behind-a-fence',
     'corpus/proposal-ruling-unparseable',
@@ -6629,6 +6746,7 @@ const GATE_FOR = {
     'corpus/ledger/fenced-example',
     'corpus/ledger/unterminated-fence',
     'corpus/ledger/state-in-code',
+    'corpus/ledger/state-outside-header',
     'corpus/ledger/state-under-another-label',
     'corpus/ledger/no-readable-state',
   ],
@@ -6637,7 +6755,7 @@ const GATE_FOR = {
     'release/needs-changeset',
     'release/names-real-package',
     'release/unparseable',
-    'release/breaking-needs-minor',
+    'release/breaking-needs-major',
     'release/break-names-dependents',
     'release/gate-fails-the-build',
   ],
@@ -6972,6 +7090,14 @@ if (modes.length > 1) {
 // `gateCoverage` reports it on an unsharded run; the shard and merge refuse it.
 const DUPLICATE_NAMES = duplicateNames(gates.map(([n]) => n))
 
+/**
+ * The event loop turns once between two rows (finding 5155). Natively, what the engine holds for a
+ * corpus or a handle this process loaded is given back by a finalizer once the object is collected,
+ * and finalizers run only when the loop turns: a run that never yielded kept every corpus of every
+ * in-process row to its end (3.8 GB, where this process peaks at 1.2 GB on eess's own build).
+ */
+const betweenRows = () => new Promise((resolve) => setImmediate(resolve))
+
 const RAN = []
 function runGate(name, run) {
   let res
@@ -7053,6 +7179,7 @@ if (SHARD_SPEC !== undefined) {
     const t0 = Date.now()
     if (!runGate(name, runs.get(name))) failed.push(name)
     durations[name] = Date.now() - t0
+    await betweenRows()
   }
   if (!corpusInProcessAgreement()) allOk = false
   const ran = [...RAN]
@@ -7129,6 +7256,7 @@ if (MERGE_DIR !== undefined) {
   for (const [name, run] of gates) {
     if (QA_ONLY && !QA_ONLY.includes(name)) continue
     runGate(name, run)
+    await betweenRows()
   }
   if (!corpusInProcessAgreement()) allOk = false
 }
@@ -7158,11 +7286,13 @@ function jsonFilesUnder(dir) {
 // a regex that was wrong both times.
 //
 // Emitted ids are read from the SOURCE; asserted ids from the RUN. The two halves
-// must come from different places or the audit proves nothing.
-const corpusSource = readFileSync(join(repoRoot, 'scripts', 'check-corpus.mjs'), 'utf8')
-const emittedRuleIds = new Set(
-  [...corpusSource.matchAll(/'(corpus\/[a-z0-9-]+)'/g)].map((m) => m[1]),
-)
+// must come from different places or the audit proves nothing. The source is the
+// gate and every module it imports, followed through theirs: `corpus/frozen-scope`
+// is quoted only in `scripts/lib/frozen-scope.mjs`, which the gate imports, and an
+// audit of the gate's own file could not see it (finding 6122).
+const corpusSources = corpusRuleIdSources(repoRoot)
+const corpusSource = corpusSources.map(({ text }) => text).join('\n')
+const emittedRuleIds = corpusRuleIds(corpusSources)
 
 // The extractor needs its OWN denominator. `[a-z-]+` — the obvious character
 // class — cannot see `corpus/unfixtured-0218`, in a repo that names things 0218;
@@ -7186,13 +7316,14 @@ if (parsedAssignments < literalAssignments) {
 } else if (unfixturedRuleIds.length > 0) {
   allOk = false
   console.log(
-    `nonvacuity: rule-id coverage — FAILED · check-corpus.mjs can emit ${unfixturedRuleIds.length} ` +
+    `nonvacuity: rule-id coverage — FAILED · check-corpus.mjs (with the ${corpusSources.length - 1} ` +
+      `modules it imports) can emit ${unfixturedRuleIds.length} ` +
       `rule id(s) no fixture asserts on: ${unfixturedRuleIds.join(', ')}`,
   )
 } else {
   console.log(
     `nonvacuity: rule-id coverage — OK · all ${emittedRuleIds.size} rule ids check-corpus.mjs ` +
-      'can emit are asserted by a fixture',
+      `(with the ${corpusSources.length - 1} modules it imports) can emit are asserted by a fixture`,
   )
 }
 

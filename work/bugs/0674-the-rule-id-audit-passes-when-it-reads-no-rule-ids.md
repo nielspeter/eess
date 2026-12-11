@@ -22,7 +22,7 @@
 
 ## Symptom
 
-`check:nonvacuity`'s rule-id coverage audit (`scripts/check-nonvacuity.mjs:7152-7197`) checks that
+`check:nonvacuity`'s rule-id coverage audit (`scripts/check-nonvacuity.mjs:7227-7272`) checks that
 every rule id `check-corpus.mjs` can emit has a fixture asserting it. When the gate's source has no
 `'corpus/…'` literal in it, the audit reads zero emittable ids and prints OK:
 
@@ -67,7 +67,7 @@ below took under a second.
    Run step 1 again: `OK · all 0 rule ids`, exit 0. Restore the file with
    `git checkout -- scripts/check-corpus.mjs`.
 
-3. Copy `scripts/check-nonvacuity.mjs:7162-7177` verbatim into a script that takes the source path
+3. Copy `scripts/check-nonvacuity.mjs:7237-7252` verbatim into a script that takes the source path
    as its argument, with an empty asserted set. Run it over the real gate and over
    `sed -E "s/'corpus\/([a-z0-9-]+)'/IDS['\1']/g" scripts/check-corpus.mjs`. Output above.
 
@@ -75,9 +75,9 @@ below took under a second.
 
 The ids the gate can emit are read from its source text with a regex,
 `/'(corpus\/[a-z0-9-]+)'/g` over `readFileSync('scripts/check-corpus.mjs')`
-(`scripts/check-nonvacuity.mjs:7162-7165`). The audit fails in two cases: the extractor parsed
-fewer `ruleId: '` assignments than it counted (`:7173-7176`, `:7179`), or an emitted id is not
-asserted (`:7177`, `:7186`). In any other case it prints OK (`:7192-7197`). Nothing requires the
+(`scripts/check-nonvacuity.mjs:7237-7240`). The audit fails in two cases: the extractor parsed
+fewer `ruleId: '` assignments than it counted (`:7248-7251`, `:7254`), or an emitted id is not
+asserted (`:7252`, `:7261`). In any other case it prints OK (`:7267-7272`). Nothing requires the
 emitted set to be non-empty. The extractor guard counts its denominator in the same text, so when
 the text carries no literals both counts are 0 and the guard passes too. Any change that takes the
 ids out of quoted literals in that one file leaves the audit with nothing to read: a constant, an
@@ -86,7 +86,7 @@ OK.
 
 The comment above the audit states the design: "Emitted ids are read from the SOURCE; asserted ids
 from the RUN. The two halves must come from different places or the audit proves nothing"
-(`:7160-7161`). That rationale holds. The gap is the missing floor, plus a source reader that only
+(`:7235-7236`). That rationale holds. The gap is the missing floor, plus a source reader that only
 understands one way of writing the gate.
 
 ## Fix

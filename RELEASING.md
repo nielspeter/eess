@@ -44,7 +44,7 @@ not by the build, and the build's job is to make the convention worth following:
 the moment you state where a symbol lives, that statement becomes falsifiable.
 
 ```ts
-import { finishPreset } from '@nielspeter/eess-ts/presets'
+import { finishPreset } from '@nielspeter/eess-ts'
 
 finishPreset(violations, { report: 'throw' })
 ```
@@ -157,7 +157,7 @@ leave a frozen document holding the engine still.
 
 ## Signalling a breaking change (bug 0184)
 
-A break must be **marked in the body** and bumped past `patch`. `check:release`
+A break must be **marked in the body** and bumped `major`. `check:release`
 reads the marker, not your prose.
 
 | what you write                                        | also accepted                                                   |
@@ -179,28 +179,34 @@ silent false negative on a path that cannot be undone. Write a bolded `**Breakin
 …**` lead only when something actually broke; if you hit this, the remedy the gate
 prints (delete the marker) is the right one.
 
-On a `0.x` package a break is a **`minor`**, never `major` — `major` takes the
-package to `1.0.0`, which is a permanent stability claim, and never `patch`,
-which is the bump an adopter takes without reading anything.
+**From 1.0 a break is a `major`**, never `minor` and never `patch`: both are
+releases an adopter's `^1.0.0` takes without reading anything. `check:release`
+fails a marked break whose owner is not `major` (`release/breaking-needs-major`).
+
+Before 1.0 the rule was the other way round: on a `0.x` package a break was a
+`minor`, because `^0.x` ranges do not take a minor and `major` would have taken
+the package to `1.0.0`, a permanent stability claim. The native release made that
+claim on purpose (the next section, "The 1.0 release"), so the `0.x` rule no
+longer applies to any package of the family.
 
 **Name the owning package when the changeset touches several.**
 `**Breaking (@nielspeter/eess-ts):**` makes ownership machine-readable, and the
-rule then requires _that_ package past `patch`.
+rule then requires _that_ package at `major`.
 
-Without an owner it can only ask that **at least one** package is past `patch`,
+Without an owner it can only ask that **at least one** package is `major`,
 because a break is owned by one package while its siblings take a dependency
-patch — `assertion-less-rules-fail.md` is kernel `minor` plus five dialects on
+patch — `assertion-less-rules-fail.md` was kernel `minor` plus five dialects on
 `patch`, and demanding all of them would redden a correct changeset.
 
 That weaker form has a real hole, and the gate says so out loud rather than
-hiding it: kernel `minor` with the break actually in a dialect on `patch` passes.
+hiding it: kernel `major` with the break actually in a dialect on `patch` passes.
 A green run prints how many changesets were checked loosely for exactly this
 reason. If your changeset names more than one package, name the owner.
 
-**A break in the kernel must name the dialects, at `minor`.** `@nielspeter/eess`
+**A break in the kernel must name the dialects, at `major`.** `@nielspeter/eess`
 is a regular dependency of all five dialects. An adopter installs `eess-ts`, holds
 no range on the kernel at all, and an undeclared dialect inherits the kernel's
-release as a **patch** — a version their `^0.3.0` takes without asking, under a
+release as a **patch** — a version their `^1.0.0` takes without asking, under a
 changelog reading only "Updated dependencies" (bug 0185).
 
 **There is no configuration that changes this.** `updateInternalDependencies` is
@@ -209,16 +215,17 @@ not it: changesets hard-codes the inherited type to `patch` in
 the threshold for rewriting the dependency RANGE string. Declaring the dialect is
 the only lever.
 
-Declaring each dialect at `minor` in the same changeset does both things: the
+Declaring each dialect at `major` in the same changeset does both things: the
 dialect ships on a version an adopter will not silently take, and the changeset's
 TEXT lands in that dialect's own changelog instead of "Updated dependencies".
 `release/break-names-dependents` enforces it.
 
 `patch` is not enough and the gate says so. Measured on this repo's own model
-changeset: with the dialects at `patch`, `eess-ts` releases as `0.3.1` and the
-rendered entry reads `**Breaking:** …` under a heading that says
-`### Patch Changes`. At `minor` it releases as `0.4.0` with the text under
-`### Minor Changes`.
+changeset, on `0.x`: with the dialects at `patch`, `eess-ts` released as `0.3.1`
+and the rendered entry read `**Breaking:** …` under a heading that said
+`### Patch Changes`; at `minor` it released as `0.4.0` with the text under
+`### Minor Changes`. From 1.0 a `minor` is what `^1.0.0` takes, so the dialects
+are named at `major`, and the text lands under `### Major Changes`.
 
 Peer dependents are NOT required — but not for the reason first written here.
 Declaring a peer dependent does **not** trigger the `1.0.0` escalation: measured,
@@ -239,12 +246,14 @@ collisions, the cache registry), so the state silently splits. Raise each floor
 to the version this release ships. A `>=X` range never goes out of range upward,
 so doing so cannot trigger the escalation.
 
-**Do it in the `changeset version` commit, not before it.** Raising a floor to a
-version that is not published yet makes `npm install` fail with `ETARGET` for every
-fresh clone — and CI does not notice, because `npm ci` builds from
-`package-lock.json` and npm's lockfile validation compares names and versions only,
-never `peerDependencies`. Green build, broken clone. Measured on this repo when the
-floors were raised one commit early.
+**Do it in the `changeset version` commit, not before it.** `npm run
+version-packages` does: `scripts/raise-peer-floors.mjs` runs after `changeset
+version` (step 3a). Raising a floor to a version that is not published yet makes
+`npm install` fail with `ETARGET` for every fresh clone — and CI does not notice,
+because `npm ci` builds from `package-lock.json` and npm's lockfile validation
+compares names and versions only, never `peerDependencies`. Green build, broken
+clone. Measured on this repo when the floors were raised one commit early, and
+again on the 1.0 branch (`npm install` refused `@nielspeter/eess-gherkin@>=1.0.0`).
 
 **The limit, stated because it is load-bearing:** an unmarked break is not
 caught. This gate exists to stop a changeset that SAYS "Breaking" from shipping
@@ -265,6 +274,28 @@ pending". The gate reads the consumed files back out of the base ref and credits
 them — but it still fails if `changeset version` bumped a package no changeset
 named.
 
+## The 1.0 release
+
+The release that moves eess onto its native engine is **1.0.0 for all six
+packages**, released together: ADR-025 clause 10's one major version of every
+package. It is the family's stability claim, and from it the rule above holds:
+every breaking change is a major version.
+
+- **Every changeset of the release declares `major`** for each package it names
+  (`none` stays `none`), so `changeset version` takes each package from its `0.x`
+  version to `1.0.0`. A changeset that breaks nothing is `major` too: it ships in
+  the same release, and its entry sits under `### Major Changes` with the rest.
+- **The tag is `v1.0.0`**: the kernel's version, and above the last tag, `v0.22.0`.
+- **One migration page**, [Migrating to 1.0](./docs/migrating-to-1.0.md): what the
+  native engine means for an adopter, every breaking change with what it prints
+  and its before and after, and every changeset of the release.
+- **Steps 3a and 3b as for any release**: eess-crossvalidate's peer floors go to
+  `>=1.0.0`, and the README Packages table reads `1.0.x` for each package.
+- **`@nielspeter/eess-binding`**, the package of the native library, is not a
+  workspace package here, so `changeset version` does not move it. The kernel
+  pins it exactly, and its version moves with the change that brings it into
+  `packages/`.
+
 ## Release steps
 
 From a clean `main`:
@@ -274,26 +305,32 @@ From a clean `main`:
 npm run changeset
 
 # 2. Apply the bumps — updates package.json versions, writes per-package
-#    CHANGELOG.md, and bumps internal dependency ranges
+#    CHANGELOG.md, and bumps internal dependency ranges; then raises
+#    eess-crossvalidate's peer floors (step 3a) and writes the README
+#    Packages table's Status cells (step 3b)
 npm run version-packages
 
 # 3. Sync the lockfile — changeset does NOT touch package-lock.json, and a stale
 #    lock breaks `npm ci` in CI (see Gotchas). This step is mandatory.
 npm install
 
-# 3a. Raise eess-crossvalidate's peerDependencies floors to the versions this
-#     release ships. `changeset version` does NOT touch them, so they sit at the
-#     PREVIOUS release's numbers and admit a dialect built against the previous
-#     kernel — two kernels in one tree, with the counters and registries inside
-#     them split. Measured on the 0.5 train, where the kernel's surface actually
-#     differed between the two. This was documented in prose below and not in
-#     these steps, so the documented sequence produced the wrong artifact.
-$EDITOR packages/crossvalidate/package.json
+# 3a. eess-crossvalidate's peerDependencies floors are the versions this
+#     release ships: step 2 raised them (scripts/raise-peer-floors.mjs) and
+#     printed each one it moved. `changeset version` does NOT touch them, so they
+#     sat at the PREVIOUS release's numbers and admitted a dialect built against
+#     the previous kernel — two kernels in one tree, with the counters and
+#     registries inside them split. Measured on the 0.5 train, where the kernel's
+#     surface actually differed between the two. Done by hand, the step was
+#     skipped and the sequence produced the wrong artifact, so step 2 runs it.
+git diff packages/crossvalidate/package.json
 
-# 3b. Update the README Packages table's version column. It is gated against the
-#     real versions, so `check:spec` reds in step 4 on every release that moves a
-#     major or minor — six violations on the 0.5 train. Expected, not a defect.
-$EDITOR README.md
+# 3b. The README Packages table's Status cells say each package's new
+#     major.minor: step 2 wrote them (scripts/write-readme-status.mjs) and printed
+#     each one it changed; a patch release keeps its cell. `check:spec` gates them
+#     against the real versions, so a cell left behind reds step 4 — six
+#     violations on the 0.5 train, seven on the 1.0 branch, where the step was
+#     skipped. A cell it cannot read as `<major>.<minor>.x` stops step 2 by name.
+git diff README.md
 
 # 3c. Diff the about-to-ship surface against what is on npm — EVERY subpath, every
 #     package — and require a changeset to name every removal. Nothing in the repo
@@ -416,7 +453,7 @@ npm does not allow re-publishing a version, and `publish.yml` attaches
 provenance, so a bad release is permanent. Two things then have to happen, in
 this order:
 
-1. **Ship the fix as a new version.** A restored export is a `patch` at `0.x` —
+1. **Ship the fix as a new version.** A restored export is a `patch` —
    both versions live under the same `^0.5.0` range, so the range cannot tell
    them apart, and patch is the bump an adopter takes without reading anything.
 2. **Deprecate the broken version**, so `npm install` says so at install time
@@ -429,12 +466,12 @@ this order:
    Deprecate the exact version, never a range that would catch the fix. This is
    a manual step; nothing in `publish.yml` does it.
 
-3. **Do not skip step 3a because the fix touched one package.** The peer floors
+3. **Do not undo step 3a because the fix touched one package.** The peer floors
    in `eess-crossvalidate` are what stop a broken version resolving beside its
    siblings, and after a fix release they still admit the broken one — a
-   `>=0.5.0` floor keeps accepting `0.5.0` once `0.5.1` exists. Raise the floor
-   to the version that carries the fix, or decide out loud that it does not
-   matter for this one and say why in the changeset.
+   `>=0.5.0` floor keeps accepting `0.5.0` once `0.5.1` exists. Step 2 raises
+   the floor to the version that carries the fix; to keep one lower, decide out
+   loud that it does not matter for this one and say why in the changeset.
 
 Do not reach for `npm unpublish`. Inside 72 hours it succeeds and breaks every
 tree that already installed the version. Past 72 hours npm allows it only under

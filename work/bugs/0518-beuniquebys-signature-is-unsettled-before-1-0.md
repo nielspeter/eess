@@ -61,6 +61,12 @@ on both builders. Widening it to `string | undefined` later changes `docs().beUn
 
 Questions 2 and 3 stay open below.
 
+Question 2 now concerns eess-kernel-native's `unique_by`
+(`crates/eess-kernel-native/src/unique_by.rs`, about line 51, taking `at` while the dialect sets the
+finding's location); `packages/core/src/unique-by.ts` and `UniqueByOptions` were removed at the
+cutover. Question 3 still stands on `docs().beUniqueBy` (`packages/md/src/builders/docs.ts` about
+line 86) and `fields()`/`terms().beUniqueBy` (`builders/vocabulary.ts` about line 107).
+
 Question 1 is decided above. The other two are settled before 1.0, together, since they are one
 signature:
 

@@ -466,6 +466,6 @@ Deferred, each re-homed:
   the `no-checks` cell is the preset-constructs-nothing hole 4a claims to expose.
 - **Evidence at the seam, and the declared-empty grammar it requires** → 0088
   Phase 3/4.
-- **The shipped CLI summary** → [0130](../0130-cli-summary-counts-the-invocation.md)
+- **The shipped CLI summary** → [0130](./0130-cli-summary-counts-the-invocation.md)
   — filed since this record was first drafted; it's the adopter-facing half of
   this defect, exactly as anticipated here.

@@ -913,7 +913,7 @@ corollaries — not from this document's list of what it thinks it changed.
   plan. Opt-in, independently closable; holding this plan on it would couple a
   contract to a lint.
 - **A catch-all `.excluding()` turning a rule off** —
-  [bug 0233](../../bugs/0233-an-exclusion-that-suppresses-every-violation-is-silent.md).
+  [bug 0233](../../bugs/fixed/0233-an-exclusion-that-suppresses-every-violation-is-silent.md).
   Same failure class, different seam.
 - **The two crossvalidate presets that return `void`** —
   [bug 0097](../../bugs/fixed/0097-crossval-presets-bypass-caller-owns-reporting.md).

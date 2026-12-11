@@ -14,15 +14,22 @@
 
 ## Symptom
 
+`applyFixes` is still `/internal` only (`packages/core/src/internal.ts` line 22) and `withBaseline`
+still kernel root only (`packages/core/src/index.ts` line 87); `commentSuppressionNotice` is no
+longer in `packages/core` (removed after the native cutover with the other `/internal` names nothing
+imported), and the CLI writes the notice from the kernel's run end (eess-kernel-native `src/cli.rs`
+about line 367); `movedLinkFix` is eess-md-native
+`src/resolve.rs` `moved_link_fix` (about line 1572); check-all.ts line 163 is gone.
+
 Each run-level service lives in the kernel and is reached only through eess-ts:
 
-| service                  | where it is                                                                                         | reachable from eess-md alone?                                                                                              |
-| ------------------------ | --------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| apply a fix (`ArchFix`)  | `applyFixes`, exported from `@nielspeter/eess/internal` only (`packages/core/src/internal.ts:24`)   | no: eess-md has no `bin`, and the only caller is `eess-ts check --fix --apply` (`packages/ts/src/cli/commands/check.ts:2`) |
-| make or read a baseline  | `withBaseline`, `generateBaseline`, exported from the kernel root (`packages/core/src/index.ts:87`) | no: `packages/md/src/index.ts` re-exports neither, so an eess-md user needs a direct `@nielspeter/eess` install            |
-| disclose waived findings | `commentSuppressionNotice()`, from `/internal` (`packages/core/src/internal.ts:85`)                 | no: called only by eess-ts (`packages/ts/src/core/check-all.ts:163`, `packages/ts/src/cli/commands/check.ts:283`)          |
+| service                  | where it is                                                                                            | reachable from eess-md alone?                                                                                                              |
+| ------------------------ | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| apply a fix (`ArchFix`)  | `applyFixes`, exported from `@nielspeter/eess/internal` only (`packages/core/src/internal.ts` line 22) | no: eess-md has no `bin`, and the only caller is `eess-ts check --fix --apply` (`packages/ts/src/cli/commands/check.ts` line 2 at 8595143) |
+| make or read a baseline  | `withBaseline`, `generateBaseline`, exported from the kernel root (`packages/core/src/index.ts:87`)    | no: `packages/md/src/index.ts` re-exports neither, so an eess-md user needs a direct `@nielspeter/eess` install                            |
+| disclose waived findings | `commentSuppressionNotice()`, no longer exported from `/internal`                                      | no: called only by eess-ts (`packages/ts/src/core/check-all.ts` line 149 and `packages/ts/src/cli/commands/check.ts` line 283 at 8595143)  |
 
-eess-md's conditions emit fixes today (`movedLinkFix`, `packages/md/src/model/resolve-link.ts:257`),
+eess-md's conditions emit fixes today (`movedLinkFix`, `packages/md/src/model/resolve-link.ts` line 257 at 8595143),
 and its README says baseline mode works "unchanged" (`packages/md/README.md:41`).
 
 `check:family` ([plan 0089](../plans/completed/0089-family-standalone-sufficiency.md)) does not catch the baseline gap: it requires a dialect to re-export the

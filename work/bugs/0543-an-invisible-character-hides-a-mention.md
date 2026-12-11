@@ -34,6 +34,11 @@ invisible character between every two letters of every word.
 
 ## Root cause
 
+At the native cutover `collectMentions` is eess-md-native
+(`crates/eess-md-native/src/mentions_rule.rs` `collect_mentions` about line 458, and `calls.rs`
+about line 415), which matches the caller's pattern over the text as parsed, Cf characters kept;
+packages/md/src/model/mentions.ts no longer holds it.
+
 `collectMentions` (`packages/md/src/model/mentions.ts`) matches the caller's pattern against the
 text as parsed. Unicode format characters (category `Cf`: zero-width space, joiner and non-joiner,
 soft hyphen, and the like) are kept in that text and are invisible when rendered.

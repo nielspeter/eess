@@ -13,6 +13,12 @@
 
 ## Symptom
 
+At the native cutover the empty-source finding is built in eess-kernel-native
+(`crates/eess-kernel-native/src/emitter.rs` `source_empty_violation`, about line 46, which takes no
+source) and carried by `collect_result.rs` `with_source_empty(bool)` (about line 150) and
+`host_rule.rs` about line 860; `ts/src/core/empty-project-advice.ts` was removed. The fix (carry the
+source's name) goes there and through each dialect's selection.
+
 `emitter/source-empty` (`packages/core/src/emitter-findings.ts`, `sourceEmptyViolation()`) and the
 terminal's rule-attributed form both say a source "loaded zero units before any selection ran — an
 empty project, an unreadable config, or a glob resolving to nothing". They name the kinds of empty

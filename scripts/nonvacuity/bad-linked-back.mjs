@@ -32,8 +32,17 @@ import { corpus, links } from '@nielspeter/eess-md'
 const ROOT = join('scripts', 'nonvacuity', 'bad-linked-back')
 const ZERO = 'this rule examined zero units'
 
+// A frozen scenario's history sits in `archived/`, named: no folder is frozen unless the corpus names
+// it (bug 0497), so a scenario that leaves it out reads `archived/f.md` as live.
+const FROZEN = ['archived/**']
+
 function run(dir, o = {}) {
-  const c = corpus({ roots: o.roots ?? ['**/*.md'], cwd: join(ROOT, dir), ...(o.ignore ? { ignore: o.ignore } : {}) })
+  const c = corpus({
+    roots: o.roots ?? ['**/*.md'],
+    cwd: join(ROOT, dir),
+    ...(o.ignore ? { ignore: o.ignore } : {}),
+    ...(o.frozen ? { frozen: o.frozen } : {}),
+  })
   const declared = links(c).that().areLabelled('Related to')
   const selected = o.live ? declared.and().haveLiveTargets(o.resolve) : declared
   const v = selected.should().beLinkedBack(o.resolve).rule({ id: 'nonvacuity/linked-back' }).violations()
@@ -51,7 +60,7 @@ const one = (line, element, message) => [`${line} ${element} | ${message}`]
 // A finding is keyed by its line too, so one reported on the wrong line fails.
 const SCENARIOS = {
   'live-no-link-back': () => [run('oneway'), one(3, 'a.md → b.md', 'a.md declares b.md, and b.md does not link back')],
-  'frozen-target': () => [run('frozen'), one(3, 'a.md → archived/f.md', 'archived/f.md is frozen and cannot answer')],
+  'frozen-target': () => [run('frozen', { frozen: FROZEN }), one(3, 'a.md → archived/f.md', 'archived/f.md is frozen and cannot answer')],
   'outside-roots': () => [
     run('outside', { roots: ['in/**'] }),
     one(3, 'in/a.md → out/o.md', 'out/o.md is outside the corpus, so its links are not read'),
@@ -68,10 +77,10 @@ const SCENARIOS = {
     run('external'),
     one(3, 'a.md → https://example.com/e', 'the declaration links outside the repository, to https://example.com/e'),
   ],
-  'all-frozen': () => [run('all-frozen', { live: true }), [ZERO]],
+  'all-frozen': () => [run('all-frozen', { live: true, frozen: FROZEN }), [ZERO]],
   'mixed-frozen': () => {
-    const withSelector = run('frozen', { live: true })
-    const without = run('frozen')
+    const withSelector = run('frozen', { live: true, frozen: FROZEN })
+    const without = run('frozen', { frozen: FROZEN })
     const ok =
       withSelector.found.length === 0 &&
       withSelector.examined === 1 &&

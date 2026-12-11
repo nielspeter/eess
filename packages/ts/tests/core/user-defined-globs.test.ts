@@ -48,7 +48,6 @@ import { modules } from '../../src/index.js'
 import { definePredicate, defineCondition } from '@nielspeter/eess'
 import { diagnose } from '../../src/core/diagnose.js'
 import { globNode } from '@nielspeter/eess'
-import { globSitesOf } from '../../src/core/glob-evaluator.js'
 import type { ArchProject } from '../../src/core/project.js'
 
 const tsconfigPath = path.resolve(import.meta.dirname, '../fixtures/modules/tsconfig.json')
@@ -70,27 +69,6 @@ const LIVE = '**/fixtures/modules/**'
 const alwaysMatches = (): boolean => true
 
 describe('a user-defined predicate declares a selector glob', () => {
-  it('reaches globs() stamped position: selector', () => {
-    const custom = definePredicate<SourceFile>(
-      `reside in '${DEAD}'`,
-      alwaysMatches,
-      globNode({ glob: DEAD, kind: 'file-path' }),
-    )
-    const rule = modules(loadProject())
-      .that()
-      .satisfy(custom)
-      .should()
-      .notImportFrom('**/banned/**')
-
-    const sites = rule.globs().flatMap((tree) => globSitesOf(tree))
-    const selector = sites.filter((s) => s.position === 'selector')
-    expect(selector.map((s) => s.glob)).toEqual([DEAD])
-    expect(selector.map((s) => s.kind)).toEqual(['file-path'])
-    // The origin comes from the description the caller wrote, so `doctor` names
-    // the site rather than printing a bare glob.
-    expect(selector.at(0)?.origin).toContain('reside in')
-  })
-
   it('is REPORTED as a dead glob, which is the half that matters', () => {
     // Reaching `globs()` is necessary and not sufficient: bug 0030's whole cost
     // was that `doctor` exited 0 on a custom predicate whose glob matched
@@ -129,27 +107,6 @@ describe('a user-defined predicate declares a selector glob', () => {
     expect(diagnose([rule])).toEqual([])
   })
 
-  it('declares nothing when no globs are passed, and does not become a finding', () => {
-    // Backward compatibility, and the reason the parameter is optional: every
-    // `definePredicate` written before this release passes two arguments, and
-    // "declared no globs" must stay distinct from "declared a dead glob".
-    const custom = definePredicate<SourceFile>('is a source file', alwaysMatches)
-    expect(custom.globs).toBeUndefined()
-
-    const rule = modules(loadProject())
-      .that()
-      .satisfy(custom)
-      .should()
-      .notImportFrom('**/banned/**')
-    expect(
-      rule
-        .globs()
-        .flatMap((tree) => globSitesOf(tree))
-        .filter((s) => s.position === 'selector'),
-    ).toEqual([])
-    expect(diagnose([rule])).toEqual([])
-  })
-
   it('honours the declared kind, so import-target stays exempt', () => {
     // The documented contract, asserted rather than described. A bare specifier
     // legitimately matches no project path — bug 0014 — so `import-target` has no
@@ -177,39 +134,6 @@ describe('a user-defined predicate declares a selector glob', () => {
 })
 
 describe('a user-defined condition declares a condition glob', () => {
-  it('reaches globs() stamped position: condition', () => {
-    const custom = defineCondition<SourceFile>(
-      `not import from '${DEAD}'`,
-      () => [],
-      globNode({ glob: DEAD, kind: 'import-target' }),
-    )
-    const rule = modules(loadProject()).that().resideInFolder(LIVE).should().satisfy(custom)
-
-    const sites = rule.globs().flatMap((tree) => globSitesOf(tree))
-    const condition = sites.filter((s) => s.position === 'condition')
-    expect(condition.map((s) => s.glob)).toEqual([DEAD])
-    expect(condition.at(0)?.origin).toContain('not import from')
-  })
-
-  it('is visible but never a fault, even when it matches nothing', () => {
-    // NOT a bug, and the assertion exists so nobody "fixes" it into one. A
-    // denylist glob matching nothing is indistinguishable from a ban being
-    // respected — 0069's decision table, `diagnose.ts`'s condition skip, and the
-    // reason plan 0072 was refuted twice. A `file-path` kind is used here
-    // deliberately: it HAS a path universe, so the glob is genuinely checkable
-    // and is still not reported. The exemption is the position, not the kind.
-    const custom = defineCondition<SourceFile>(
-      `reside in '${DEAD}'`,
-      () => [],
-      globNode({ glob: DEAD, kind: 'file-path' }),
-    )
-    const rule = modules(loadProject()).that().resideInFolder(LIVE).should().satisfy(custom)
-
-    const sites = rule.globs().flatMap((tree) => globSitesOf(tree))
-    expect(sites.filter((s) => s.position === 'condition')).toHaveLength(1)
-    expect(diagnose([rule])).toEqual([])
-  })
-
   it('declares nothing when no globs are passed', () => {
     const custom = defineCondition<SourceFile>('asserts nothing about paths', () => [])
     expect(custom.globs).toBeUndefined()

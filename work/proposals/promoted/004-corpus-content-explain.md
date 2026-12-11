@@ -103,11 +103,11 @@ catches — see _The defect this proposal surfaced_ below.
 ### Why the primitive is rejected as specified
 
 1. **The capability already exists, publicly, in both dialects.**
-   `packages/md/src/corpus.ts:36-40` exposes `documents()`, `root`, and
-   `fileIndex`; `packages/gherkin/src/load.ts:18-20` exposes `features()` and
+   `packages/md/src/corpus.ts:30-34` exposes `documents()`, `root`, and
+   `fileIndex`; `packages/gherkin/src/load.ts:20-22` exposes `features()` and
    `scenarios()`, with `title`/`keyword`/`relPath`/`line`/`tags` per scenario at
    `packages/gherkin/src/model.ts:12-27`. Both are re-exported
-   (`packages/md/src/index.ts:8-9`, `packages/gherkin/src/index.ts:11-13`). The
+   (`packages/md/src/index.ts` lines 8-9 at 8595143 (the file has changed since), `packages/gherkin/src/index.ts:11-13`). The
    proposed `.describe()` is a rename, not new capability.
 2. **The CLI half is two new CLIs, not two new subcommands.** Neither package
    has a `bin` key. `eess-ts` and `eess-mermaid` ship seven CLI files apiece,
@@ -120,14 +120,14 @@ catches — see _The defect this proposal surfaced_ below.
    a misconfigured inventory yields a _more_ confident false claim than the
    incident it is meant to prevent. The walkers make this concrete — md silently
    drops symlinked files from both `documents` and `fileIndex` and swallows
-   unreadable directories (`packages/md/src/corpus.ts:50-65`), gherkin does the
-   opposite and throws (`packages/gherkin/src/load.ts:29-36`), and
+   unreadable directories (`packages/md/src/corpus.ts:44-59`), gherkin does the
+   opposite and throws (`packages/gherkin/src/load.ts` lines 29-36 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-gherkin-native/src/load.rs`)), and
    `BUILTIN_IGNORE` is invisible to callers in both.
 4. **`--roots` breaks the invariant that makes `explain` trustworthy.** Both
    existing implementations load exactly what `check` loads and describe instead
    of executing (`docs/explain.md`: "loads your rule files the same way `check`
    does"), so `explain` cannot disagree with the gate. `--roots` supplies one of
-   `CorpusOptions`' four fields (`packages/md/src/corpus.ts:12-28`), so it would
+   `CorpusOptions`' four fields (`packages/md/src/corpus.ts:6-22`), so it would
    report frozen documents as live and ignore the project's `ignore` list — the
    `-maxdepth 3` failure class rebuilt inside the tool.
 5. **It adds zero new ways to fail a build, and does not say so.** `explain`
@@ -155,7 +155,7 @@ catches — see _The defect this proposal surfaced_ below.
   eess-mermaid (`packages/mermaid/src/cli/commands/explain.ts`). So `explain` is
   already a two-dialect convention that generalized once, cleanly, with **zero**
   kernel change — because `describeRule()` lives on the base builder
-  (`packages/core/src/rule-builder.ts:176`). A dialect gets `explain` free the
+  (`packages/core/src/rule-builder.ts:173`). A dialect gets `explain` free the
   moment it has a CLI to host it. This partly answers Open Question 1 from the
   tree: `explain` is not the one-off the proposal takes it for.
 - **_Proposed shape_'s `--roots "docs/** work/**"` is unsound as an argument
@@ -174,7 +174,7 @@ catches — see _The defect this proposal surfaced_ below.
 **Docs, not code.** `docs/agent-integration.md` plus the two package READMEs.
 
 Nothing here goes to `packages/core`. The kernel already owns the
-element-inventory shape — `Selection<T>` (`packages/core/src/correspondence.ts:16`),
+element-inventory shape — `Selection<T>` (`packages/core/src/correspondence.ts:13`),
 produced by `select()` on the base builder and therefore inherited by every
 dialect. A kernel `describe()` for corpus content would be a second inventory
 hierarchy beside it, and the first thing pulling dialect concepts inward.
@@ -194,13 +194,13 @@ currently reads _gate_ for md and gherkin.
 
 `explain --format agent` emits its sentinel-wrapped block containing
 `_No rules found._` and exits 0 when zero rules load
-(`packages/ts/src/cli/commands/explain.ts:69-73`), and
+(`packages/ts/src/cli/commands/explain.ts` lines 69-73 at 8595143), and
 `packages/ts/tests/cli/explain-command.test.ts:237` ratifies that. The recipe at
 `docs/agent-integration.md:92` guards with `[ -s … ]`, which tests only for
 non-empty — the ~11-line empty block passes it, and the `awk` then replaces the
 real rules block in `AGENTS.md` with "No rules found", in the step whose selling
 point is that standing instructions "cannot drift from what CI enforces".
-`packages/mermaid/src/cli/commands/explain.ts:36-41` has no empty branch at all,
+`packages/mermaid/src/cli/commands/explain.ts` lines 36-41 at 8595143 has no empty branch at all,
 so the two implementations do not agree on the empty case. Filed as bug
 [0134](../../bugs/0134-explain-empty-green-wipes-the-agents-block.md); independent
 of any ruling here.

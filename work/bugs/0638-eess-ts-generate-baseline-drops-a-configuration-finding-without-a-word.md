@@ -10,7 +10,14 @@
 
 ## Symptom
 
-eess-ts's `generateBaseline` (`packages/ts/src/helpers/baseline.ts:417`, on the root at
+At the native cutover generateBaseline is in eess-ts-native (`crates/eess-ts-native/src/called.rs`
+`generate_baseline`, about line 299), which drops a configuration finding silently;
+`packages/ts/src/helpers/baseline.ts` (844->278 lines) and the CLI's `baseline.ts` (137->28) only
+call it. The fix (the kernel's refusal,
+[bug 0595](./fixed/0595-generate-baseline-drops-a-configuration-finding-without-a-word.md)) goes
+there.
+
+eess-ts's `generateBaseline` (`packages/ts/src/helpers/baseline.ts` line 417 at 8595143, on the root at
 `packages/ts/src/index.ts:301`) filters out every finding that carries `bypassFilters` and returns a
 `BaselineDelta` with no count of what it left out. Measured: one such finding in,
 `{"after":0,"added":0,"removed":0,"priorUnreadable":false}` out, nothing printed, exit 0.

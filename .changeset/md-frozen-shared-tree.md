@@ -1,5 +1,5 @@
 ---
-'@nielspeter/eess-md': minor
+'@nielspeter/eess-md': major
 ---
 
 **Breaking:** a document's `root` is now read-only. It is the parsed tree, deep-frozen, and documents of the same text may share it. Before, each document got its own mutable copy.

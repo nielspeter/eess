@@ -6,8 +6,8 @@
 - **Severity:** Medium — a false red with a false attribution ([ADR-009](../../adr/009-agent-first-failure-surfaces.md) rule 2). A rule reports a
   finding from a check it never declared, under its own id, so its author goes looking for a fault
   in the wrong rule. Exposure is user-written rule code: every shipped consumer builds a fresh
-  `correspondence()` per rule (`packages/crossvalidate/src/md-ts.ts:190`,
-  `packages/crossvalidate/src/md-mermaid.ts:126`, `packages/crossvalidate/src/mermaid-ts.ts:64`),
+  `correspondence()` per rule (`packages/crossvalidate/src/md-ts.ts` line 190 at 8595143,
+  `packages/crossvalidate/src/md-mermaid.ts` line 126 at 8595143, `packages/crossvalidate/src/mermaid-ts.ts` line 64 at 8595143),
   and no rule file in this repo derives two rules from one base.
 - **Origin:** self-found · architect review of [proposal 013](../proposals/promoted/013-md-a-declared-relation-is-reciprocated.md), 2026-10-07.
 - **Reported:** 2026-10-07
@@ -39,11 +39,17 @@ links `@nielspeter/eess` and `@nielspeter/eess-ts` to this repo's packages. Abou
 
 ## Root cause
 
+At the native cutover the shared list is still the host glue's: packages/core/src/correspondence.ts
+`_checks` (about line 97), pushed by beComplete() and preserveRelations() (about lines 118-132),
+which return this. The crossvalidate presets no longer build a correspondence() in TypeScript
+(md-ts.ts, md-mermaid.ts, mermaid-ts.ts call eess-crossvalidate-native), so the fix is the host
+glue's copy alone.
+
 `CorrespondenceBuilder` keeps its checks in a mutable array field
-(`packages/core/src/correspondence.ts:88`), and both `beComplete()` and `preserveRelations()` push
-onto `this` and return `this` (`correspondence.ts:109-115`, `:123-129`) instead of a copy. The class
+(`packages/core/src/correspondence.ts` line 88 at 8595143), and both `beComplete()` and `preserveRelations()` push
+onto `this` and return `this` (`correspondence.ts:89-95`, `:123-129`) instead of a copy. The class
 does not override `copy()`, though `TerminalBuilder.copy()` says a subclass with extra fields "MUST
-override this … and call `super.copy()` first" (`packages/core/src/terminal-builder.ts:355-364`). So
+override this … and call `super.copy()` first" (`packages/core/src/terminal-builder.ts` lines 355-364 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-kernel-native/src/terminal.rs`)). So
 every builder derived from one base, through `beComplete()`, `preserveRelations()`, or the
 copy-on-write `rule()`, `because()`, `expectNonEmpty()` and `excluding()`, shares one array: a
 check added to any of them is checked by all.

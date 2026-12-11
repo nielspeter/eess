@@ -33,14 +33,14 @@ reports the inline one only. The reproduction is
 
 - **The link walk** reads `link` nodes and, since
   [bug 0558](../../bugs/fixed/0558-a-reference-style-or-raw-html-link-is-never-examined.md)'s part (a), defined `linkReference`
-  nodes (`packages/md/src/model/links.ts:197`); an `html` node is not scanned.
+  nodes (`packages/md/src/model/links.ts` line 197 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-md-native/src/links.rs`)); an `html` node is not scanned.
 - **Resolution is `resolveLink`**, one resolver for every case ([plan 0404](../../plans/completed/0404-md-one-link-resolver-names-each-case.md)). An `href`
   is a URL like any other, so resolution needs no second resolver: the new part is finding the
   URL in HTML.
 - **Unread disclosure exists**: `mentions()` reports a mention inside a raw HTML block as
-  `md/unread-mention` (`packages/md/src/builders/mentions.ts:43`).
+  `md/unread-mention` (`packages/md/src/builders/mentions.ts:19`).
 - **An inline `<a href>` recogniser exists:** `OPENS_A = /^<a\s[^>]*\bhref\s*=/i`
-  (`packages/md/src/model/phrasing.ts:64` on `6bcd35e6`), which `mentions()` uses to report a mention in an inline
+  (`packages/md/src/model/phrasing.ts` line 64 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-md-native/src/handoff/mentions.rs`) on `6bcd35e6`), which `mentions()` uses to report a mention in an inline
   HTML link as unread. It reads inline HTML only; a block-level `html` node is a separate cause
   (`'html-block'`). It is the reuse point for
   [bug 0558](../../bugs/fixed/0558-a-reference-style-or-raw-html-link-is-never-examined.md)'s unread finding and the
@@ -71,7 +71,7 @@ reports the inline one only. The reproduction is
 - **Break class (false red):** an `href` in a code span or fenced block is not a link; an
   `href` to an external URL is external. _Corrected 2026-11-01 (review): this holds in Markdown and
   fails inside an HTML block, where GitHub renders backticks and fences literally. That disagrees
-  with the choice `fencesInHtml` makes (`packages/md/src/model/prose.ts:235`), and the plan states
+  with the choice `fencesInHtml` makes (`packages/md/src/model/prose.ts` line 235 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-md-native/src/prose.rs`)), and the plan states
   the choice as a decision._
 - **Break class:** HTML the reader cannot parse is reported as unread, never skipped; this keeps
   [bug 0558](../../bugs/fixed/0558-a-reference-style-or-raw-html-link-is-never-examined.md)'s guarantee. _Corrected
@@ -152,8 +152,8 @@ Each decision below can be overruled; its basis is stated so that it can be.
    closes done-otherwise against [plan 0580](../../plans/completed/0580-md-a-raw-html-link-is-resolved.md), and
    this proposal's Priority line, which assumed unread first, is superseded (see the corrections).
 2. **One owner for reading HTML attributes.** Today the only HTML recogniser is `OPENS_A`
-   (`packages/md/src/model/phrasing.ts:64` on `6bcd35e6`). It answers yes or no and pulls out no value, and
-   `mentions()` uses it (`packages/md/src/model/phrasing.ts:203` on `6bcd35e6`) only to report a mention in an
+   (`packages/md/src/model/phrasing.ts` line 64 at 8595143 on `6bcd35e6`). It answers yes or no and pulls out no value, and
+   `mentions()` uses it (`packages/md/src/model/phrasing.ts` line 203 at 8595143 on `6bcd35e6`) only to report a mention in an
    inline `<a>` as unread, cause `html-link`. Three records are queued on the same reader: this
    proposal (`href`), [proposal 024](../024-md-an-images-file-exists.md) Ask B (`src`, and `srcset`
    per entry), and [spike 0574](../../spikes/0574-what-checking-a-link-fragment-needs.md) decision 2
@@ -164,7 +164,7 @@ Each decision below can be overruled; its basis is stated so that it can be.
    `packages/md/src/model/html-attributes.ts`. `links()`, a future `images()`, the anchor sets and
    `mentions()` all read from it, and an arch rule gates it, as
    [ADR-019](../../../adr/019-a-code-blocks-language-tag-is-read-in-any-letter-case.md) gates its tag
-   comparison (`arch.rules.ts:361`). With it, `mentions()` can judge a mention inside `<a>` as
+   comparison (`arch.rules.ts:347`). With it, `mentions()` can judge a mention inside `<a>` as
    linked instead of reporting it unread, so the two builders agree on what an `<a href>` is.
 3. **Scope: `<a>` and `<area>`, in any letter case, quoted or unquoted**, as [bug 0558](../../bugs/fixed/0558-a-reference-style-or-raw-html-link-is-never-examined.md)'s Fix 2
    scoped it. The plan pins `<area>` against GitHub's Markdown API, since only `<a>` was measured
@@ -175,7 +175,7 @@ Each decision below can be overruled; its basis is stated so that it can be.
      block's start and in a table cell) while GitHub renders it as a link. It is reported, not
      re-tokenized, since a second tokenizer would go against asking the parser. The scan reads
      source offsets, so an escaped `\<a href>` stays text (`sourceOffsets`,
-     `packages/md/src/model/phrasing.ts:76-112`, is the precedent);
+     `packages/md/src/model/phrasing.ts` lines 76-112 at 8595143, is the precedent);
    - Vue's `:href` and `v-bind:href`;
    - `<a title="a>b" href=…>`, where a `>` sits inside a quoted value;
    - an unterminated quote;
@@ -193,9 +193,9 @@ Each decision below can be overruled; its basis is stated so that it can be.
 ### What the plan must add
 
 - **A misread `href` is a false green as well as a false red.** The link walk
-  (`collectLinkBlocks`, `packages/md/src/model/links.ts:117`) feeds `beLinkedBack()`'s back-link
-  index (`packages/md/src/conditions/linked-back.ts:14-24`) and `sections().haveLink()`
-  (`packages/md/src/model/section-holds.ts:50,76`). A commented-out `<a href>` read as a link would
+  (`collectLinkBlocks`, `packages/md/src/model/links.ts` line 117 at 8595143) feeds `beLinkedBack()`'s back-link
+  index (`packages/md/src/conditions/linked-back.ts` lines 14-24 at 8595143 (deleted at the native cutover; now `proto/eess-native/crates/eess-md-native/src/link_rule.rs`)) and `sections().haveLink()`
+  (`packages/md/src/model/section-holds.ts` lines 50 and 76 at 8595143 (deleted at the native cutover; now `proto/eess-native/crates/eess-md-native/src/sections_rule.rs`)). A commented-out `<a href>` read as a link would
   count as a link back, and would give a section a link. Each needs a row that goes red when the
   comment is read. A section whose only link is an unread `href` is undecided ([ADR-021](../../../adr/021-a-predicate-that-cannot-judge-a-subject-says-so.md)), not "has no
   link".
@@ -209,11 +209,11 @@ Each decision below can be overruled; its basis is stated so that it can be.
 - **Break classes for context:** raw-text elements (`<script>`, `<style>`, `<textarea>`, `<title>`,
   CDATA) hold no links, and GFM's tagfilter changes what renders, so measure against GitHub rather
   than reason it out. The content of `<pre>` is a link. A comment inside a larger `html` node needs
-  its own skipping; `ONE_COMMENT` (`packages/md/src/model/phrasing.ts:63` on `6bcd35e6`) skips only a node that is
+  its own skipping; `ONE_COMMENT` (`packages/md/src/model/phrasing.ts` line 63 at 8595143 on `6bcd35e6`) skips only a node that is
   all comment. Whether an `<a>` inside a Markdown link is one element or two is stated.
 - **The autofix span.** An `html` node's `value` drops `> `, list indentation and continuation
   indentation (measured), so an offset into the value is not an offset into the source, and
-  `movedLinkFix` (`packages/md/src/model/resolve-link.ts:273-294`) would rewrite the wrong bytes.
+  `movedLinkFix` (`packages/md/src/model/resolve-link.ts` lines 273-294 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-md-native/src/resolve.rs`)) would rewrite the wrong bytes.
   Either an `href` gets no fix, or its span is mapped to the source and checked with `writtenAt`,
   the fix is left out when the value is entity-encoded, and it is refused when the replacement
   cannot be written in that attribute's quoting. Rows: in a blockquote, on an indented continuation
@@ -230,11 +230,11 @@ Each decision below can be overruled; its basis is stated so that it can be.
   [bug 0136](../../bugs/fixed/0136-link-fragments-are-never-checked.md). `href="#…"` is 1,346 of the 2,349
   hrefs measured (57%), and [spike 0574](../../spikes/0574-what-checking-a-link-fragment-needs.md) counted 1,124 more at this proposal's boundary.
 - **Pin what is honest but surprising:** `href=""` resolves as `self`; `javascript:` is external by
-  `EXTERNAL_RE` (`packages/md/src/model/external.ts:6`); a templated `href` (`{{ site.baseurl }}`)
+  `EXTERNAL_RE` (`packages/md/src/model/external.ts` line 6 at 8595143 (deleted at the native cutover; now `proto/eess-native/crates/eess-md-native/src/links.rs`)); a templated `href` (`{{ site.baseurl }}`)
   reds as missing, as its Markdown twin does; a component's `href` prop (`<VPButton href>`) is not
   an `<a>` and stays out.
 - **The docs state the subset** where `links()` is described (`docs/markdown.md:232-240`,
-  `docs/markdown.md:690-700`, and the `links()` docstring, `packages/md/src/builders/links.ts:149`),
+  `docs/markdown.md:690-700`, and the `links()` docstring, `packages/md/src/builders/links.ts` line 149 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-md-native/src/link_rule.rs`)),
   with one phrase for the construct where today there are three.
 - **The scan is linear:** no nested quantifier over `[^>]*`. Security is fine: an `href` reaches only
   `resolveLink`'s index lookup, and the autofix is the only path that writes.
@@ -261,9 +261,9 @@ The submission above is kept as written. These are the defects the review found 
   for [bug 0558](../../bugs/fixed/0558-a-reference-style-or-raw-html-link-is-never-examined.md).
 - **"An `href` in a code span or fenced block is not a link" holds in Markdown and fails inside an
   HTML block**, where GitHub renders backticks and fences literally. That disagrees with the choice
-  `fencesInHtml` makes (`packages/md/src/model/prose.ts:235`), and the plan states it as a decision.
+  `fencesInHtml` makes (`packages/md/src/model/prose.ts` line 235 at 8595143), and the plan states it as a decision.
 - **The entity criterion cannot fail as written.** `linkTargets` never strips a query string
-  (`packages/md/src/model/resolve-link.ts:136`), so `./a.md?x=1&amp;y=2` is broken decoded or not.
+  (`packages/md/src/model/resolve-link.ts` line 136 at 8595143), so `./a.md?x=1&amp;y=2` is broken decoded or not.
   The row puts the entity in the path, `./R&amp;D.md` against `R&D.md`, and says whether the
   message quotes the URL decoded or as written. The query-string defect breaks Markdown links too
   and is recorded on its own as

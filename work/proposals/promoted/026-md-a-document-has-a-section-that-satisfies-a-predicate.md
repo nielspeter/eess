@@ -24,7 +24,7 @@ The two forms eess offers today:
 - `correspondence({ left: documents in scope, right: sections().areNamed(G).and().haveCodePointer() })
 .should().beComplete({ direction: 'left-to-right' })` says each document has a matching section,
   but a document with two qualifying sections is reported `matches multiple … — the correspondence
-is ambiguous` (`packages/core/src/correspondence.ts:228`): a red on a document that satisfies the
+is ambiguous` (`packages/core/src/correspondence.ts` line 228 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-kernel-native/src/host_rule.rs`)): a red on a document that satisfies the
   rule.
 
 The adopter first bridged the correspondence by collapsing its right side to one element per
@@ -52,19 +52,19 @@ correspondence(records, group sections citing code)
 ## Existing code survey
 
 - **`inSections(p)`** ([plan 0503](../../plans/completed/0503-in-sections-boxes-by-section.md)) lifts a section predicate onto any
-  element that sits on a line (`packages/md/src/predicates/in-documents.ts:130`), with strong Kleene
+  element that sits on a line (`packages/md/src/predicates/in-documents.ts` line 130 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-md-native/src/lift.rs`)), with strong Kleene
   membership over the enclosing sections ([ADR-021](../../../adr/021-a-predicate-that-cannot-judge-a-subject-says-so.md)). It already computes, per document, whether any
   section satisfies `p` (`docMembership`), but only for its scope statistics.
 - **`inDocuments(p)`** ([plan 0470](../../plans/completed/0470-a-lifted-predicate-carries-its-findings.md))
   lifts a document predicate onto elements in it: the other direction of the same family.
-- **`predicateHaveSection(name, { depth })`** (`packages/md/src/predicates/document.ts:53`) asks
+- **`predicateHaveSection(name, { depth })`** (`packages/md/src/predicates/document.ts:24`) asks
   whether a document has a section by **name** only, not by what the section holds.
 - **The dual-use section methods** (`haveCodePointer()` and its siblings,
   [plan 0522](../../plans/completed/0522-the-rest-of-blocks-3-and-14-on-sections.md)) select or assert on
   `sections()`, so the hand step per pattern is
   `sections(c).that().areNamed(re).and().haveCodePointer()` and a set of the paths it yields.
 - **The section predicates** `sectionsNamed`, `sectionsAtDepth` and `sectionsWithSubsection` are
-  public (`packages/md/src/index.ts:71`); `sectionsHolding` (`packages/md/src/predicates/section.ts:74`),
+  public (`packages/md/src/index.ts` line 71 at 8595143 (the file has changed since)); `sectionsHolding` (`packages/md/src/predicates/section.ts` line 74 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-md-native/src/judge.rs`)),
   behind the dual-use `haveCodePointer()`, `haveLink()`, `haveCodeBlock()` and `haveListItem()`, is
   not. So "a section named G that holds a code pointer" cannot be composed as a predicate from the
   root today.
@@ -145,23 +145,23 @@ coordinator made the decisions below; each is recorded with its basis so it can 
 
 - **Ask A is new as public API, but its engine exists.** `inSections` already computes, per
   document and memoised, whether some section satisfies `p` under strong Kleene
-  (`verdictsOf` and `docMembership`, `packages/md/src/predicates/in-documents.ts:132-139` and
+  (`verdictsOf` and `docMembership`, `packages/md/src/predicates/in-documents.ts` lines 132-139 at 8595143 and
   `:159-164`). It publishes that result only for scope diagnosis. `elementMembership` (`:141-152`)
   is a second hand-written Kleene `any` in the same function, so ask A reuses that fold rather than
   writing a third. No sibling dialect has a container predicate that takes a member predicate:
   eess-ts's `haveMethodNamed`/`havePropertyNamed` and eess-mermaid's `haveMemberNamed` select by
-  name only, as `predicateHaveSection` does (`packages/md/src/predicates/document.ts:53`). The word
+  name only, as `predicateHaveSection` does (`packages/md/src/predicates/document.ts:24`). The word
   that ships becomes the family's precedent for a later `have<Member>(name, { … })`, under
   [ADR-017](../../../adr/017-a-heritage-predicate-names-a-relation-not-a-clause.md)'s "one word means
   one thing". This ruling builds nothing for that.
-- **Ask B exists, unexported.** `sectionsHolding(h)` (`packages/md/src/predicates/section.ts:74`)
-  sits behind the dual-use methods (`packages/md/src/builders/sections.ts:88-92`). It is useful
+- **Ask B exists, unexported.** `sectionsHolding(h)` (`packages/md/src/predicates/section.ts` line 74 at 8595143)
+  sits behind the dual-use methods (`packages/md/src/builders/sections.ts` lines 88-92 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-md-native/src/sections_rule.rs`)). It is useful
   without A: `inSections(<holds a code pointer>)` works as soon as it is exported.
 - **Today's hand step** (`sections().…select()`, a path set, a custom predicate) gives the right
   verdicts in four lines (product, measured). It loses the idiom, the scope diagnosis and the
   undecided path.
 - **`correspondence()` stays one-to-one,** as the submission says: its ambiguity finding
-  (`packages/core/src/correspondence.ts:228`) is right for every dialect.
+  (`packages/core/src/correspondence.ts` line 228 at 8595143) is right for every dialect.
 
 ### Placement
 
@@ -181,9 +181,9 @@ and owns the general fix. The plan cross-references it and does not fix it.
 1. **Shape: the group name is its own argument, through an option on the existing dual-use
    `haveSection` / `predicateHaveSection`.** The option takes a section predicate that the matching
    section must satisfy. The name stays a parameter the predicate records itself
-   (`packages/md/src/predicates/document.ts:53-68`), so the section-name scan sees it, and a
+   (`packages/md/src/predicates/document.ts` lines 53-68 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-md-native/src/judge.rs`)), so the section-name scan sees it, and a
    misspelt string name is reported as a near miss. The dual-use dispatch already exists
-   (`packages/md/src/builders/docs.ts:85-90`). The
+   (`packages/md/src/builders/docs.ts` lines 85-90 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-md-native/src/docs_rule.rs`)). The
    [ADR-023](../../../adr/023-a-predicate-and-a-condition-that-share-a-word.md) twins already exist,
    so no new name is published. **The condition form on `docs().should()` is required, not
    optional** (the submission's open question treats it as optional). It is the only form with no
@@ -223,7 +223,7 @@ and owns the general fix. The plan cross-references it and does not fix it.
    exported union whose `kind` strings carry spaces (product; the architect left it to product).
    Either way `lang` stays routed through `tagIsLanguage`
    ([ADR-019](../../../adr/019-a-code-blocks-language-tag-is-read-in-any-letter-case.md),
-   `packages/md/src/model/section-holds.ts:71`), and the plan runs `check:surface` ([ADR-023](../../../adr/023-a-predicate-and-a-condition-that-share-a-word.md) clause
+   `packages/md/src/model/section-holds.ts` line 71 at 8595143 (deleted at the native cutover; now `proto/eess-native/crates/eess-md-native/src/sections_rule.rs`)), and the plan runs `check:surface` ([ADR-023](../../../adr/023-a-predicate-and-a-condition-that-share-a-word.md) clause
    2).
    _Basis:_ this is the submission's own open question, and
    [ADR-023](../../../adr/023-a-predicate-and-a-condition-that-share-a-word.md) is the rule that decides
@@ -241,10 +241,10 @@ and owns the general fix. The plan cross-references it and does not fix it.
 ### What the plan also carries, from the reviews
 
 - **The option is absent-safe.** Without it, `predicateHaveSection`'s description and the
-  `haveSection` message (`packages/md/src/conditions/structure.ts:23` and `:34`) stay
+  `haveSection` message (`packages/md/src/conditions/structure.ts` line 23 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-md-native/src/docs_rule.rs`) and `:34`) stay
   byte-identical, pinned by a test, because baselines and `.excluding()` keys depend on them. It
   stays two-valued unless `p` declares `undecided`. It does not register in scope diagnosis,
-  or `admittedDocuments` (`packages/md/src/predicates/in-documents.ts:223`) starts narrowing the
+  or `admittedDocuments` (`packages/md/src/predicates/in-documents.ts` line 223 at 8595143) starts narrowing the
   scan's documents.
 - **The option takes a `Predicate<MdSectionElement>`, not a `SectionHolding`.** Every stock section
   predicate is two-valued, so only a caller's predicate can be undecided; a holding-kind option
@@ -252,7 +252,7 @@ and owns the general fix. The plan cross-references it and does not fix it.
 - **The finding names its cause per document.** Today's absence form prints "should not exist" for
   three documents that need three different fixes. The condition form separates them:
   - no section matches `G`: line 1, with the near-miss and container notes, as `haveSection` does
-    (`packages/md/src/conditions/structure.ts:28-38`);
+    (`packages/md/src/conditions/structure.ts` lines 28-38 at 8595143);
   - sections match `G` and none satisfies `p`: each such section's line, recorded with
     `citesHeadings` so the scan does not report the heading again.
 
@@ -264,14 +264,14 @@ and owns the general fix. The plan cross-references it and does not fix it.
   reported only where the verdict depends on it. A cause carries its own `file` and `line`
   (`packages/core/src/predicate.ts:7-13`) and is forwarded, never re-keyed to line 1 of the
   document. The condition form follows `haveField`'s precedent
-  (`packages/md/src/builders/field-findings.ts:54`). No shipped section predicate declares
+  (`packages/md/src/builders/field-findings.ts` line 54 at 8595143 (deleted at the native cutover; now `proto/eess-native/crates/eess-md-native/src/findings.rs`)). No shipped section predicate declares
   `undecided`, so the fixture builds one.
 - **Non-vacuity has a named mechanism.** `scripts/vacuity-matrix.mjs` exempts md's section
   predicates and lifts as "used inside a builder" (`:451-459`), so new exports would be exempted
   too. The mechanism that worked for
   [plan 0503](../../plans/completed/0503-in-sections-boxes-by-section.md) is `examples/md/` with
   `clean/` and `violating-<x>/` fixtures, made load-bearing by `check:nonvacuity`
-  (`scripts/check-nonvacuity.mjs:5506`), plus a recorded sabotage matrix. The mutants, committed up
+  (`scripts/check-nonvacuity.mjs:5520`), plus a recorded sabotage matrix. The mutants, committed up
   front:
   1. only the first group section is tested (the mixed record reds: a false red);
   2. every group section is required instead of one;
@@ -285,7 +285,7 @@ and owns the general fix. The plan cross-references it and does not fix it.
   7. the guard over a misspelt `const G`.
 - **"Cites code" means a `path.ext:line` pointer** (`packages/md/src/model/pointers.ts`), not a
   backticked path. A pointer in a subsection counts for its parent section
-  (`packages/md/src/model/section-holds.ts:28`), so a group section whose subsection cites code
+  (`packages/md/src/model/section-holds.ts` line 28 at 8595143), so a group section whose subsection cites code
   qualifies. This is inherited from `haveCodePointer()` and is named as a residual.
 - **The description reads as "at least one"** section. The every-section and some-section forms
   are documented side by side in `docs/markdown.md` and `packages/md/README.md`, beside the "three
@@ -310,9 +310,9 @@ and owns the general fix. The plan cross-references it and does not fix it.
    enough. The example hides the group name three ways. The inner `and()` hides `sectionsNamed(G)`
    from the lift ([bug 0512](../../bugs/0512-a-section-name-inside-a-kernel-combinator-is-not-scanned.md), re-measured on dist). The outer `not()` hides the lift's own
    registration from the `docs()` rule's scan, whatever the lift registers
-   (`packages/md/src/model/section-declarations.ts:21`, read in
-   `packages/md/src/builders/corpus-rule-builder.ts:77-90`). And a `RegExp` name never gets a near
-   miss, even held directly (`packages/md/src/model/sections.ts:189`), while the adopter's group is a
+   (`packages/md/src/model/section-declarations.ts` line 21 at 8595143 (deleted at the native cutover; now `proto/eess-native/crates/eess-md-native/src/sections_rule.rs`), read in
+   `packages/md/src/builders/corpus-rule-builder.ts` lines 77-90 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-md-native/src/corpus_rule.rs`)). And a `RegExp` name never gets a near
+   miss, even held directly (`packages/md/src/model/sections.ts` line 189 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-md-native/src/model.rs`)), while the adopter's group is a
    `RegExp` alternation. Measured: the strict example reds every document with an unattributed
    "should not exist"; the conditional rule is fully green. The criterion holds for a string name
    held directly. A misspelt `RegExp` group is caught by the guard (decision 2), or by the strict
@@ -330,7 +330,7 @@ and owns the general fix. The plan cross-references it and does not fix it.
 4. **The dogfooding claim (`:107`) is false.** The plans' "Files changed" sections do not cite code
    in the sense the rule reads: 0 of 32 hold a `path:line` pointer (decision 5).
 5. **Ask B lists four kinds; there are five** (`:79-80`). `SectionHolding` also has `content`,
-   behind `haveContent()` (`packages/md/src/model/section-holds.ts:14-19`). Phase 1 exports all
+   behind `haveContent()` (`packages/md/src/model/section-holds.ts` lines 14-19 at 8595143). Phase 1 exports all
    five.
 
 ### Disposition, per ask

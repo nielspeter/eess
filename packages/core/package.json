@@ -41,5 +41,8 @@
     "architecture-testing",
     "rule-engine",
     "specification"
-  ]
+  ],
+  "dependencies": {
+    "@nielspeter/eess-binding": "0.1.0"
+  }
 }

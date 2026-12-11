@@ -35,6 +35,12 @@ Measured against the real call model:
 
 ## Root cause
 
+At the native cutover the call reading is in eess-crossvalidate-native: the enriched name is built
+in `crates/eess-crossvalidate-native/src/ts.rs` (about line 160), the root-callee guard is
+`src/md_ts.rs` `test_defs` (about line 97; `gherkin_ts.rs` `it_titles` has its own), and the
+anchored grammar is `src/it_title.rs`; `it.skipIf(c)(...)` fails both fences as in stock. The fix
+goes there.
+
 Exactly 0105's shape, one level deeper. The callee of the outer call is itself a
 **CallExpression**, so `fromCallExpression` takes its `else` branch and
 `methodName` becomes the whole `it.skipIf(true)` text — never `it`. The inner

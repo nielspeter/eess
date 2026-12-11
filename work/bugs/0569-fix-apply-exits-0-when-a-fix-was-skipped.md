@@ -11,9 +11,14 @@
 
 ## Symptom
 
+At the native cutover the --fix --apply exit code is computed in eess-kernel-native
+(`crates/eess-kernel-native/src/cli.rs`, about lines 675-689), which counts a skipped overlapping
+fix as fixed; the host glue `packages/ts/src/cli/commands/check.ts` only hands off to it. The fix
+goes there.
+
 After applying fixes, `runFix` exits with the number of violations that carry no fix:
 `const remaining = all.filter((v) => v.fix === undefined)` and `return Math.min(remaining.length,
-255)` (`packages/ts/src/cli/commands/check.ts:471`, `:479`). A violation whose fix `applyFixes`
+255)` (`packages/ts/src/cli/commands/check.ts` lines 471 and 479 at 8595143). A violation whose fix `applyFixes`
 skipped as overlapping carries a fix, so it is not in `remaining`: the file still holds the
 defect, the run prints `N fix(es) skipped (overlapping — resolve manually)`, and it exits 0.
 

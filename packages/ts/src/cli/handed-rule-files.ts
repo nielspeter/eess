@@ -1,0 +1,34 @@
+import { nativeRuleFiles } from '@nielspeter/eess/internal'
+import { loadRuleFiles } from './load-rules.js'
+
+/**
+ * Each rule file as a command that reports once finds it, handed to the kernel's end of the run
+ * (`nativeRuleFiles`, finding 5988): loaded one at a time, so a rule file whose import throws is a
+ * finding of its own and the other files still run (bug 0025); each builder run where its rule file
+ * is known, a builder that throws caught on its own. `check --fix` and `baseline` end what this
+ * answers; `check` keeps its own loop, which also measures what a rule file printed while it loaded.
+ */
+export async function handedRuleFiles(
+  ruleFiles: string[],
+  options?: { fresh?: boolean },
+): Promise<ReturnType<typeof nativeRuleFiles>> {
+  const found = nativeRuleFiles()
+  for (const file of ruleFiles) {
+    let builders
+    try {
+      builders = await loadRuleFiles([file], options)
+    } catch (error: unknown) {
+      found.failed(file, error, false)
+      continue
+    }
+    found.loaded(file)
+    for (const builder of builders) {
+      try {
+        found.receipt(builder.violations())
+      } catch (error: unknown) {
+        found.threw(error)
+      }
+    }
+  }
+  return found
+}

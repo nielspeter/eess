@@ -10,6 +10,11 @@
 
 ## Symptom
 
+At the native cutover codeBlocks()' absence check is eess-md-native
+(`crates/eess-md-native/src/code_blocks_rule.rs`, about line 344:
+`selector_fault_over(&sites, &[], &[], ...)`, an empty index and loaded list); `mdSelectorFault` is
+gone from TS. The fix passes the corpus's index and loaded paths there.
+
 [Plan 0456](../plans/completed/0456-kernel-notexist-and-dead-glob.md) gives eess-md's corpus builders three checks for an absence rule that examined nothing: a
 fault in the glob's text, Markdown under the glob that the corpus did not load, and a backslash
 written as a path separator. `codeBlocks()` gets the first only

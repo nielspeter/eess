@@ -88,7 +88,7 @@ No changeset — comments only, no package surface and no runtime effect.
       `adr/`. It fails today on these two lines and passes after the fix.
       (Natural home: `scripts/check-workspace-integrity.mjs`, which already
       walks the workspace reading files — see
-      [0092](../0092-integrity-gate-misses-three-packages.md) and
+      [0092](./0092-integrity-gate-misses-three-packages.md) and
       [0099](./0099-nul-bytes-make-md-gherkin-unsearchable.md), which edit the
       same script.) Not written — the symptom this test would have caught
       resolved on its own when [plan 0088](../../plans/completed/0088-fold-ts-archunit-into-eess.md) created the target file, before

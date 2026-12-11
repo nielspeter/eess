@@ -1,6 +1,5 @@
 import { describe, it, expect } from 'vitest'
 import { formatViolationsGitHub } from '@nielspeter/eess'
-import { escapeGitHub } from '@nielspeter/eess/internal'
 import { makeViolation } from '../support/test-rule-builder.js'
 
 /** Shorthand with format-github-test defaults. */
@@ -31,12 +30,6 @@ describe('formatViolationsGitHub', () => {
     const output = formatViolationsGitHub(violations)
     expect(output).toContain('file=src/service.ts,')
     expect(output).not.toContain(process.cwd())
-  })
-
-  it('escapes newlines and percent in text', () => {
-    expect(escapeGitHub('line1\nline2')).toBe('line1%0Aline2')
-    expect(escapeGitHub('100% done')).toBe('100%25 done')
-    expect(escapeGitHub('a\rb')).toBe('a%0Db')
   })
 
   it('includes because in message when present', () => {

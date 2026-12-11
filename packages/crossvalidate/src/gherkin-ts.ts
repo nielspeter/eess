@@ -1,21 +1,7 @@
-import {
-  finishPreset,
-  type ArchViolation,
-  type PresetReportOptions,
-  collectResult,
-  type CollectResult,
-} from '@nielspeter/eess'
-import {
-  featurePaths,
-  featuresLoadedNothing,
-  projectLoadedNothing,
-  violationsFor,
-} from './shared.js'
-import { withSourceEmpty } from '@nielspeter/eess/internal'
-import { calls, type ArchProject } from '@nielspeter/eess-ts'
+import { finishPreset, type PresetReportOptions, type CollectResult } from '@nielspeter/eess'
+import { nativeReceipt, nativeTestCitation, nativeSites, nativeCounts } from './native/glue.js' // one line: eess's line numbers stay
+import { type ArchProject } from '@nielspeter/eess-ts'
 import type { FeatureSet, GherkinScenario } from '@nielspeter/eess-gherkin'
-import path from 'node:path'
-import { itOrTestTitleOf } from './it-title.js'
 
 // Kernel re-exports (plan 0089 — standalone sufficiency): see mermaid-ts.ts.
 export { finishPreset, collectResult } from '@nielspeter/eess'
@@ -70,53 +56,11 @@ export interface TestCitationSite {
 // The gherkin↔ts citation convention (plan 0080): a test names the scenario it
 // proves in its `it()` title — a feature path (unique `/`-boundary suffix, like
 // md↔gherkin) then the scenario title, separated by `›` or `·`.
-const IT_CITE_RE = /^(?<path>.*\.feature)\s*[›·]\s*(?<title>.+)$/
-const RULE = 'tests that cite a scenario should cite one that exists'
 
 /** The default `it()`-title convention: `<path>.feature › <title>`. */
 function defaultExtract(itTitle: string): ExtractedTestCitation | undefined {
-  const m = IT_CITE_RE.exec(itTitle)
-  const path = m?.groups?.path
-  const title = m?.groups?.title
-  if (path === undefined || title === undefined) return undefined
-  return { path, title }
+  return nativeTestCitation(itTitle)
 }
-
-/**
- * Read every `it('…')` title from the project via eess-ts's public call API —
- * no ts-morph here, per ADR-007, exactly as `adrCitationsResolve` does. Sees
- * `` it(`no-substitution template`) `` titles a source regex would miss. The
- * title grammar itself lives in `it-title.ts`, shared with md↔ts (bug 0104).
- */
-function itTitles(project: ArchProject): TestCitationSite[] {
-  const allCalls = calls(project).select({
-    label: 'call',
-    identify: (c) => ({ name: c.getName() ?? '' }),
-  }).elements
-  const out: TestCitationSite[] = []
-  for (const call of allCalls) {
-    // Accept `it(...)` / `test(...)` and their modifier forms (`it.only`,
-    // `it.skip`, `test.concurrent`, …) — the root callee is what matters, not
-    // the modifier. The gate binds a citation, it does not run the test, so a
-    // skipped test's citation is still checked (consistent with "cites, not
-    // exercises"). `it.each(table)(...)` is a call-of-a-call with a templated
-    // `%s` title — no static citation — so `root` is undefined and it is skipped.
-    const root = call.getObjectName() ?? call.getMethodName()
-    if (root !== 'it' && root !== 'test') continue
-    const title = itOrTestTitleOf(call.getName({ withArgument: 0 }) ?? '')
-    if (title === undefined) continue
-    out.push({ title, file: call.getSourceFile().getFilePath(), line: call.getStartLineNumber() })
-  }
-  return out
-}
-
-/** Resolve a cited path against the set: exact relPath, or unique `/`-boundary suffix. */
-
-const v = violationsFor<TestCitationSite>(RULE, 'crossval/scenario-tests-resolve', (site) => ({
-  element: `${site.file}:${site.line}`,
-  file: site.file,
-  line: site.line,
-}))
 
 /**
  * Cross-validate that every scenario citation in the *test* AST resolves against
@@ -138,72 +82,11 @@ export function scenarioTestsResolve(
   set: FeatureSet,
   options: ScenarioTestsResolveOptions = {},
 ): CollectResult {
-  const extract = options.extract ?? defaultExtract
-  const scenarioKeys = new Set(set.scenarios().map((s) => `${s.relPath} ${s.title}`))
-  const violations: ArchViolation[] = []
-  let examined = 0
-
-  const paths = featurePaths(set)
-  for (const site of itTitles(project)) {
-    const cite = extract(site.title)
-    if (cite === undefined) continue // not a scenario-citing test
-    // AFTER the `continue`, deliberately — ADR-014 §2: "a count taken before the
-    // loop's own `continue` is the same mistake one line earlier." The unit this
-    // rule examines is a CITATION it resolved, not every `it()` in the project;
-    // counting titles would report a healthy denominator for a suite that cites
-    // nothing at all, which is the exact state this rule exists to notice.
-    examined++
-    const resolved = paths.resolve(cite.path)
-    if (resolved.kind === 'none') {
-      violations.push(
-        v(
-          site,
-          `cites \`${cite.path}\` — no such feature file in the set`,
-          'a test citing a missing behavior spec is a dangling reference',
-        ),
-      )
-      continue
-    }
-    if (resolved.kind === 'ambiguous') {
-      violations.push(
-        v(
-          site,
-          `cites \`${cite.path}\` — ambiguous, matches ${String(resolved.files.length)} feature files (${resolved.files.join(', ')})`,
-          'an ambiguous citation cannot be mechanically resolved; cite a longer suffix',
-        ),
-      )
-      continue
-    }
-    // `none` and `ambiguous` already returned above, so this is exact or unique.
-    const rel = resolved.file
-    if (!scenarioKeys.has(`${rel} ${cite.title}`)) {
-      violations.push(
-        v(
-          site,
-          `cites '${cite.title}' in \`${rel}\` — no such scenario in that feature file`,
-          'a renamed or deleted scenario must not silently orphan the test that proves it',
-        ),
-      )
-    }
-  }
-
-  return finishPreset(withInputs(project, set, collectResult(violations, { examined })), options)
+  return finishPreset(
+    nativeReceipt('scenarioTestsResolve', [project, set, options], [defaultExtract]),
+    options,
+  )
 }
-
-/**
- * Spike 0640 (bugs 0584, 0594) and bug 0642: a project that loaded no source file, or a feature set
- * that loaded no feature file, is an empty input, reported once beside the receipt.
- */
-const withInputs = (project: ArchProject, set: FeatureSet, receipt: CollectResult): CollectResult =>
-  withSourceEmpty(projectLoadedNothing(project) || featuresLoadedNothing(set), receipt)
-
-const COVER_RULE = 'every scenario should be proven by a citing test'
-
-const sv = violationsFor<GherkinScenario>(COVER_RULE, 'crossval/scenarios-covered', (s) => ({
-  element: `${s.relPath} › ${s.title}`,
-  file: s.file,
-  line: s.line,
-}))
 
 /**
  * Every test citation, keyed by the scenario it cites (`relPath title`) —
@@ -219,27 +102,7 @@ export function citedScenarioSites(
   set: FeatureSet,
   extract: TestCitationExtractor,
 ): Map<string, TestCitationSite> {
-  const sites = new Map<string, TestCitationSite>()
-  const paths = featurePaths(set)
-  for (const site of itTitles(project)) {
-    const cite = extract(site.title)
-    if (cite === undefined) continue
-    const resolved = paths.resolve(cite.path)
-    // Unambiguous only: `exact` and `unique` both name one file; `ambiguous`
-    // and `none` name none, and this map is keyed on a real path.
-    const rel = resolved.kind === 'exact' || resolved.kind === 'unique' ? resolved.file : undefined
-    if (rel !== undefined) sites.set(`${rel} ${cite.title}`, site)
-  }
-  return sites
-}
-
-/** The set of `relPath title` keys a test unambiguously cites in the project. */
-function citedScenarioKeys(
-  project: ArchProject,
-  set: FeatureSet,
-  extract: TestCitationExtractor,
-): Set<string> {
-  return new Set(citedScenarioSites(project, set, extract).keys())
+  return new Map(nativeSites([project, set, extract], [defaultExtract]))
 }
 
 /**
@@ -261,23 +124,10 @@ export function scenariosCovered(
   set: FeatureSet,
   options: ScenariosCoveredOptions = {},
 ): CollectResult {
-  const extract = options.extract ?? defaultExtract
-  const include = options.include ?? (() => true)
-  const covered = citedScenarioKeys(project, set, extract)
-  // The unit is every scenario this rule CONSIDERED, not the ones that failed —
-  // counting the misses would report `examined: 0` on a perfectly healthy run.
-  const considered = set.scenarios().filter(include)
-  const examined = considered.length
-  const violations = considered
-    .filter((s) => !covered.has(`${s.relPath} ${s.title}`))
-    .map((s) =>
-      sv(
-        s,
-        'no test cites this scenario',
-        'an unproven use-case flow is a spec with no gate behind it',
-      ),
-    )
-  return finishPreset(withInputs(project, set, collectResult(violations, { examined })), options)
+  return finishPreset(
+    nativeReceipt('scenariosCovered', [project, set, options], [defaultExtract]),
+    options,
+  )
 }
 
 export interface ScenarioExemptionsCurrentOptions extends PresetReportOptions {
@@ -299,8 +149,6 @@ export interface ScenarioExemptionsCurrentOptions extends PresetReportOptions {
   readonly extract?: TestCitationExtractor
 }
 
-const EXEMPTION_RULE = 'an exempt scenario should have its exemption removed once a test cites it'
-
 /**
  * Cross-validate that no scenario currently exempted (via `isExempt`) already
  * has a real citing test — the complement of `scenariosCovered`: that gate
@@ -320,32 +168,10 @@ export function scenarioExemptionsCurrent(
   set: FeatureSet,
   options: ScenarioExemptionsCurrentOptions,
 ): CollectResult {
-  const extract = options.extract ?? defaultExtract
-  const sites = citedScenarioSites(project, set, extract)
-  // Every exemption this rule weighed. A run with no exemptions declared
-  // examines nothing and says so, rather than passing silently.
-  const exempt = set.scenarios().filter((s) => options.isExempt(s))
-  const examined = exempt.length
-  const violations = exempt.flatMap((s) => {
-    const site = sites.get(`${s.relPath} ${s.title}`)
-    if (site === undefined) return []
-    const citedAt = `${path.relative(process.cwd(), site.file)}:${String(site.line)}`
-    return [
-      {
-        rule: EXEMPTION_RULE,
-        ruleId: 'crossval/scenario-exemption-stale',
-        element: `${s.relPath} › ${s.title}`,
-        file: s.file,
-        line: s.line,
-        message: `scenario "${s.title}" is exempt but ${citedAt} already cites it`,
-        because: 'an exemption that has outlived its reason is a silent hole in the coverage gate',
-        suggestion:
-          'if the scenario is genuinely done, remove the exempting tag; if the exemption is ' +
-          'still intentional (flaky, partial, tracked elsewhere), narrow isExempt to exclude it',
-      },
-    ]
-  })
-  return finishPreset(withInputs(project, set, collectResult(violations, { examined })), options)
+  return finishPreset(
+    nativeReceipt('scenarioExemptionsCurrent', [project, set, options], [defaultExtract]),
+    options,
+  )
 }
 
 /** Count citing tests / scenarios for a caller's non-vacuity summary line. */
@@ -354,11 +180,13 @@ export function scenarioTestStats(
   set: FeatureSet,
   options: ScenarioTestsResolveOptions = {},
 ): { citations: number; scenarios: number } {
-  const extract = options.extract ?? defaultExtract
-  return {
-    citations: itTitles(project).filter((s) => extract(s.title) !== undefined).length,
-    scenarios: set.scenarios().length,
-  }
+  const n = nativeCounts(
+    'scenarioTestStats',
+    [project, set, options],
+    [defaultExtract],
+    ['citations', 'scenarios'],
+  )
+  return { citations: n('citations'), scenarios: n('scenarios') }
 }
 
 // Referenced by tests to keep the default convention itself under test.

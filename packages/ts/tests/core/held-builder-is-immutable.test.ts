@@ -414,7 +414,10 @@ describe('a held builder is immutable — behavioural', () => {
     expect(all.length).toBeGreaterThan(1)
 
     // Suppress everything on a derived rule.
-    expect(held.excluding(/.*/).should().notExist().violations()).toHaveLength(0)
+    // A catch-all exclusion is declared, or it is a finding of its own (bug 0233).
+    expect(held.excluding(/.*/).expectAllExcluded().should().notExist().violations()).toHaveLength(
+      0,
+    )
     // A leaked exclusion is the worst kind of leak: it silences a later rule
     // with no output at all.
     expect(held.should().notExist().violations()).toHaveLength(all.length)

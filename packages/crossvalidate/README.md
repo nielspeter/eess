@@ -25,8 +25,8 @@ diagramMatchesCode(diagram('docs/architecture.mmd'), project('tsconfig.json'))
 ```
 
 If the code gains a `ModuloOperation` class the diagram doesn't have (or vice
-versa), the build fails with a two-sided, actionable message. This supersedes the
-deprecated `fromDiagram()` bridge — class-level correspondence, both directions.
+versa), the build fails with a two-sided, actionable message: class-level
+correspondence, both directions.
 
 ## Markdown ↔ TypeScript
 

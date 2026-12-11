@@ -1,4 +1,4 @@
-/**
+export * from '../native-glue.js' /**
  * GraphQL extension for eess-ts.
  *
  * Sub-path export: `import { schema, resolvers } from '@nielspeter/eess-ts/graphql'`
@@ -8,7 +8,8 @@
  */
 
 import type { ArchProject } from '../core/project.js'
-import { loadSchemaFromGlob, loadSchemaFromSDL } from './schema-loader.js'
+import { nativeCalled, nativePassed } from '@nielspeter/eess/internal'
+import { graphqlFiles, ruleSchema } from './schema-loader.js'
 import { SchemaRuleBuilder } from './schema-rule-builder.js'
 import { ResolverRuleBuilder } from './resolver-rule-builder.js'
 
@@ -35,10 +36,19 @@ import { ResolverRuleBuilder } from './resolver-rule-builder.js'
  * ```
  */
 export function schema(projectOrRoot: ArchProject | string, glob: string): SchemaRuleBuilder {
-  const rootDir =
-    typeof projectOrRoot === 'string' ? projectOrRoot : extractRootDir(projectOrRoot.tsConfigPath)
-  const loaded = loadSchemaFromGlob(rootDir, glob)
-  return new SchemaRuleBuilder(loaded)
+  return nativeCalled(
+    'schema',
+    '@nielspeter/eess-ts/graphql',
+    nativePassed([projectOrRoot, glob]),
+    () => {
+      const rootDir =
+        typeof projectOrRoot === 'string'
+          ? projectOrRoot
+          : extractRootDir(projectOrRoot.tsConfigPath)
+      const { sdl, documents } = graphqlFiles(rootDir, glob)
+      return new SchemaRuleBuilder(ruleSchema(sdl, documents))
+    },
+  )
 }
 
 /**
@@ -49,8 +59,14 @@ export function schema(projectOrRoot: ArchProject | string, glob: string): Schem
  * @returns A SchemaRuleBuilder
  */
 export function schemaFromSDL(sdl: string, sourcePath?: string): SchemaRuleBuilder {
-  const loaded = loadSchemaFromSDL(sdl, sourcePath)
-  return new SchemaRuleBuilder(loaded)
+  return nativeCalled(
+    'schemaFromSDL',
+    '@nielspeter/eess-ts/graphql',
+    nativePassed([sdl, sourcePath]),
+    () => {
+      return new SchemaRuleBuilder(ruleSchema(sdl, [{ filePath: sourcePath ?? '<inline>', sdl }]))
+    },
+  )
 }
 
 /**
@@ -80,11 +96,17 @@ export function schemaFromSDL(sdl: string, sourcePath?: string): SchemaRuleBuild
  * ```
  */
 export function resolvers(p: ArchProject, glob: string): ResolverRuleBuilder {
-  const sourceFiles = p.getSourceFiles().filter((sf) => {
-    const filePath = sf.getFilePath()
-    return picomatchFilter(filePath, glob, extractRootDir(p.tsConfigPath))
+  return nativeCalled('resolvers', '@nielspeter/eess-ts/graphql', nativePassed([p, glob]), () => {
+    // Which files the glob matches by their path from the tsconfig's folder: the engine's (finding 5320).
+    const all = p.getSourceFiles()
+    const kept = nativeTsCall('resolverFiles', [
+      all.map((sf) => sf.getFilePath()),
+      glob,
+      extractRootDir(p.tsConfigPath),
+    ])
+    const sourceFiles = all.filter((_, i) => Array.isArray(kept) && kept[i] === true)
+    return new ResolverRuleBuilder(sourceFiles, glob, p)
   })
-  return new ResolverRuleBuilder(sourceFiles, glob, p)
 }
 
 // --- Re-exports ---
@@ -115,20 +137,8 @@ export type {
 // --- Internal helpers ---
 
 import path from 'node:path'
-import picomatch from 'picomatch'
+import { nativeTsCall } from '../native-call.js'
 
 function extractRootDir(tsConfigPath: string): string {
   return path.dirname(tsConfigPath)
-}
-
-const matcherCache = new Map<string, picomatch.Matcher>()
-
-function picomatchFilter(filePath: string, glob: string, rootDir: string): boolean {
-  const relativePath = path.relative(rootDir, filePath)
-  let matcher = matcherCache.get(glob)
-  if (!matcher) {
-    matcher = picomatch(glob)
-    matcherCache.set(glob, matcher)
-  }
-  return matcher(relativePath)
 }

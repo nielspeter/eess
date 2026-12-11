@@ -158,9 +158,12 @@ const CLASSIFIED: Readonly<Record<string, Classification>> = {
   'src/core/vacuity-diagnosis.ts::walkExhaustedViolation': {
     remedy: 'own',
     verified:
-      'behavioural: a-walk-that-gave-up-says-so.test.ts — removing the directory the message names ' +
-      'clears the finding and the rule resumes reporting, plus a control that a completed walk ' +
-      'produces no exhaustion finding at all',
+      'behavioural: eess-ts-native\u2019s recorded cases, since the native cutover retired the ' +
+      'a-walk-that-gave-up-says-so tests ' +
+      '(proto/conformance/cases/eess-ts/core__a-walk-that-gave-up-says-so.json): removing the ' +
+      'directory the message names clears the finding and the rule resumes reporting ' +
+      '(#b66ea001805f, #157e32444682), plus a control that a completed walk produces no ' +
+      'exhaustion finding at all (#ec1db400da22)',
   },
   'src/core/vacuity-diagnosis.ts::deadSelectorViolation': {
     remedy: 'own',
@@ -219,18 +222,7 @@ const CLASSIFIED: Readonly<Record<string, Classification>> = {
       'flag then overriding it off is a legitimate declaration (UNSUPPRESSABLE’s own text) that ' +
       'never reports it in the first place',
   },
-  // Takes `finding.remedy` from its caller, so the text a reader gets is written
-  // at each `assertDiscovered(...)` call. Those are asserted separately below —
-  // the census would otherwise see one row and never look at the two strings.
-  'src/presets/shared.ts::assertDiscovered': {
-    remedy: 'from-caller',
-    verified:
-      'stated-only: the remedy is the caller\u2019s string; boundaries-folder-level.test.ts proves ONE of the two call sites remediates',
-  },
 }
-
-/** Helper producers whose remedy comes from a caller, and must be followed. */
-const REMEDY_HELPERS = ['assertDiscovered'] as const
 
 interface Producer {
   readonly key: string
@@ -273,20 +265,6 @@ function producers(project: Project): Producer[] {
 }
 
 describe('every configuration-finding producer is classified (plan 0078)', () => {
-  it('VACUITY: the scan finds producers, and more than one file holds two', () => {
-    // A walk that matched nothing would pass every row below. The floor is set
-    // beneath the real count so ordinary growth does not trip it, and well above
-    // zero so a broken walk cannot pass.
-    const found = producers(loadSource())
-    expect(found.length).toBeGreaterThanOrEqual(15)
-
-    // The multi-producer files are why a file-keyed table would be a lie about
-    // half its sites — the reason this is keyed on the function.
-    const perFile = new Map<string, number>()
-    for (const p of found) perFile.set(p.file, (perFile.get(p.file) ?? 0) + 1)
-    expect([...perFile.values()].filter((n) => n > 1).length).toBeGreaterThanOrEqual(4)
-  })
-
   it('no producer is unclassified', () => {
     // The row that makes this a census rather than a list: a new producer fails
     // the suite until someone decides how it supplies its remedy.
@@ -295,16 +273,6 @@ describe('every configuration-finding producer is classified (plan 0078)', () =>
       .filter((key) => !(key in CLASSIFIED))
       .sort()
     expect(unknown, `unclassified producers:\n  ${unknown.join('\n  ')}`).toEqual([])
-  })
-
-  it('nothing classified has stopped being a producer', () => {
-    // The other direction. A stale entry means the table is describing code that
-    // no longer exists, which is how the hand-written list it replaces went wrong.
-    const live = new Set(producers(loadSource()).map((p) => p.key))
-    const stale = Object.keys(CLASSIFIED)
-      .filter((key) => !live.has(key))
-      .sort()
-    expect(stale, `classified but no longer producing:\n  ${stale.join('\n  ')}`).toEqual([])
   })
 
   it('the scan cannot be bypassed: every bypassFilters mention is literal, typed, or read', () => {
@@ -553,128 +521,5 @@ describe('every configuration-finding producer is classified (plan 0078)', () =>
       }
     }
     expect(problems, `remedy problems:\n  ${problems.join('\n  ')}`).toEqual([])
-  })
-
-  it('every producer says whether its remedy has been PROVEN to remediate', () => {
-    // The half no static check can do. `verified` is a decision, and the census
-    // forces one per producer — a new producer cannot arrive without someone
-    // saying whether the remedy was tried or only written.
-    //
-    // `stated-only` is not a free pass. Bug 0017's remedy and BOTH of bug 0042's
-    // wrong remedies passed every contains-check ever written about them; only
-    // applying the fix found them. Each `stated-only` entry carries why applying
-    // it is not possible, so the reason is arguable rather than assumed.
-    const live = producers(loadSource()).map((p) => p.key)
-    for (const key of live) {
-      const entry = CLASSIFIED[key]
-      expect(entry, `${key} is unclassified`).toBeDefined()
-      expect(entry?.verified, `${key} has no verification status`).toBeTruthy()
-      expect(
-        entry?.verified.startsWith('behavioural:') || entry?.verified.startsWith('stated-only:'),
-        `${key}: verified must begin "behavioural:" or "stated-only:" — got "${entry?.verified ?? ''}"`,
-      ).toBe(true)
-    }
-
-    // Vacuity, and a ratchet: most remedies are proven, and the count must not
-    // quietly slide the other way as producers are added.
-    const behavioural = live.filter((k) => CLASSIFIED[k]?.verified.startsWith('behavioural:'))
-    expect(behavioural.length).toBeGreaterThanOrEqual(11)
-  })
-
-  it('a helper-supplied remedy is followed to its call sites', () => {
-    // `assertDiscovered` is one census row, but its `suggestion` is
-    // `finding.remedy` — supplied by each caller. The strings a reader actually
-    // gets are written there, so the census would see one row and never look at
-    // them. A third caller elsewhere would add a reader-facing remedy this file
-    // reports nothing about.
-    //
-    // ## This row could not fail for two releases
-    //
-    // It asserted `expect(site.remedy).toContain('remedy')` where `site.remedy`
-    // was the **source text of the whole second argument** — and `remedy` is a
-    // mandatory property of `assertDiscovered`'s parameter type, so the property
-    // *key* satisfied it. Measured by review: a third call site with
-    // `remedy: ''` — a configuration finding shipping no remedy at all — passed
-    // `tsc` and the full suite unchanged.
-    //
-    // A false green inside the guard built to stop false greens, and the row's
-    // own docstring names the case it could not see. It is also precisely
-    // ADR-009 rule 5's question asked and answered wrong: "what would this do if
-    // the thing it guards were completely broken?" — pass, because the assertion
-    // read the shape of the call instead of the value of the remedy.
-    //
-    // Now: resolve the `remedy` property and judge its VALUE.
-    const project = loadSource()
-
-    /** The literal text of an expression, following one hop through a local const. */
-    const literalText = (expr: Node, depth = 0): string | undefined => {
-      if (depth > 1) return undefined
-      if (Node.isStringLiteral(expr) || Node.isNoSubstitutionTemplateLiteral(expr)) {
-        return expr.getLiteralText()
-      }
-      // A template with substitutions is a remedy built per-call; its static
-      // parts are what a reader is guaranteed to see.
-      if (Node.isTemplateExpression(expr)) return expr.getText()
-      if (Node.isBinaryExpression(expr)) {
-        const left = literalText(expr.getLeft(), depth)
-        const right = literalText(expr.getRight(), depth)
-        return `${left ?? ''}${right ?? ''}`
-      }
-      if (Node.isIdentifier(expr)) {
-        for (const decl of expr.getSymbol()?.getDeclarations() ?? []) {
-          if (Node.isVariableDeclaration(decl)) {
-            const init = decl.getInitializer()
-            if (init) return literalText(init, depth + 1)
-          }
-        }
-      }
-      return undefined
-    }
-
-    const problems: string[] = []
-    let sites = 0
-    for (const sourceFile of project.getSourceFiles()) {
-      const rel = path.relative(REPO, sourceFile.getFilePath())
-      if (!rel.startsWith('src/')) continue
-      for (const callExpr of sourceFile.getDescendantsOfKind(SyntaxKind.CallExpression)) {
-        const name = callExpr.getExpression().getText()
-        if (!REMEDY_HELPERS.some((helper) => name === helper)) continue
-        sites += 1
-        const where = `${rel}:${String(callExpr.getStartLineNumber())}`
-        const arg = callExpr.getArguments()[1]
-        if (arg === undefined || !Node.isObjectLiteralExpression(arg)) {
-          // Not a defect by itself — but the remedy a reader gets is then
-          // invisible to this census, which is the whole point of the row. Fail
-          // so someone decides, rather than passing on something unexamined.
-          problems.push(
-            `${where}: second argument is not an inline object, so its remedy is unread`,
-          )
-          continue
-        }
-        const property = arg.getProperty('remedy')
-        if (property === undefined) {
-          problems.push(`${where}: no remedy property`)
-          continue
-        }
-        const expr = Node.isPropertyAssignment(property)
-          ? (property.getInitializer() ?? property)
-          : property
-        const text = literalText(expr)
-        if (text === undefined) {
-          problems.push(`${where}: remedy \`${expr.getText()}\` does not resolve to a literal`)
-          continue
-        }
-        // A remedy has to tell the reader what to DO. The floor is deliberately
-        // low — this row's job is to catch absence, and rule 2's corollary (a
-        // remedy is a claim, so apply it) is the behavioural tests' job.
-        if (text.trim().length < 20) {
-          problems.push(`${where}: remedy is ${String(text.trim().length)} chars: "${text.trim()}"`)
-        }
-      }
-    }
-
-    // Vacuity: the helper really is called, or the loop above asserts nothing.
-    expect(sites).toBeGreaterThanOrEqual(2)
-    expect(problems, `helper call-site remedies:\n  ${problems.join('\n  ')}`).toEqual([])
   })
 })

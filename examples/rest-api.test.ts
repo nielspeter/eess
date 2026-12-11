@@ -140,7 +140,7 @@ describe('Class Structure', () => {
       .and()
       .resideInFolder('**/repositories/**')
       .should()
-      .shouldExtend('BaseRepository')
+      .extend('BaseRepository')
       .rule({
         id: 'repo/extend-base',
         because: 'BaseRepository provides transaction support and shared query helpers',

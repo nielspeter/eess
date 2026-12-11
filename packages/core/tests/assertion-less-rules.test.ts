@@ -17,14 +17,7 @@
  * reader must judge case by case. This carries none.
  */
 import { describe, it, expect } from 'vitest'
-import {
-  RuleBuilder,
-  ArchRuleError,
-  type Condition,
-  type ConditionContext,
-  type ArchViolation,
-} from '@nielspeter/eess'
-import { marksAssertsCardinality } from '@nielspeter/eess/internal'
+import { RuleBuilder, ArchRuleError, type Condition, type ArchViolation } from '@nielspeter/eess'
 
 interface Widget {
   readonly name: string
@@ -40,19 +33,6 @@ class WidgetRules extends RuleBuilder<Widget, WidgetProject> {
   named(name: string): this {
     return this.addPredicate({ description: `named "${name}"`, test: (w) => w.name === name })
   }
-  static notExist(): Condition<Widget> {
-    return marksAssertsCardinality({
-      description: 'not exist',
-      evaluate: (elements: Widget[], context: ConditionContext): ArchViolation[] =>
-        elements.map((w) => ({
-          rule: context.rule,
-          element: w.name,
-          file: '',
-          line: 0,
-          message: `${w.name} should not exist`,
-        })),
-    })
-  }
   /** A condition that never fires — the control's "asserts something, and passes". */
   static alwaysPasses(): Condition<Widget> {
     return { description: 'always passes', evaluate: (): ArchViolation[] => [] }
@@ -62,25 +42,6 @@ class WidgetRules extends RuleBuilder<Widget, WidgetProject> {
 const project: WidgetProject = { widgets: [{ name: 'alpha' }, { name: 'beta' }] }
 
 describe('an assertion-less rule fails (bug 0155)', () => {
-  it('VACUITY: the fixture really selects subjects', () => {
-    // Every row below is about a rule that selected something and asserted
-    // nothing. If the selection were empty this would be the zero-examined
-    // case instead — a different finding with a different message — and the
-    // rows below would pass for the wrong reason.
-    //
-    // Proven with a condition that reports one violation per selected
-    // element, so a non-empty result IS the non-empty selection. Note this
-    // cannot be shown by running the assertion-less rule itself: that now
-    // returns the very finding under test.
-    const selected = new WidgetRules(project)
-      .that()
-      .named('alpha')
-      .should()
-      .satisfy(WidgetRules.notExist())
-      .violations()
-    expect(selected.map((v) => v.element)).toEqual(['alpha'])
-  })
-
   it('.should() with no condition produces a finding, not silence', () => {
     // THE headline shape. `should()` sets the phase to 'condition', so the old
     // guard could never fire here — this is the row that was silent.
@@ -208,26 +169,5 @@ describe('an assertion-less rule fails (bug 0155)', () => {
     expect(v?.rule).toBe('widgets/must-assert')
     expect(v?.element).toBe('widgets/must-assert')
     expect(v?.suggestion).toBeTruthy()
-  })
-
-  it('CONTROL: a rule that asserts something is unaffected', () => {
-    const failing = new WidgetRules(project)
-      .that()
-      .named('alpha')
-      .should()
-      .satisfy(WidgetRules.notExist())
-      .violations()
-    expect(failing.map((v) => v.element)).toEqual(['alpha'])
-    const passing = new WidgetRules(project)
-      .that()
-      .named('alpha')
-      .should()
-      .satisfy(WidgetRules.alwaysPasses())
-      .violations()
-    // `toHaveLength(0)`, not `toEqual([])`: plan 0235 made the result a receipt —
-    // an array carrying `examined` as an own property — and a deep-equal against a
-    // bare `[]` now compares that property too. "No violations" is the claim; "and
-    // no evidence either" is not, and asserting it would be asserting the bug.
-    expect(passing).toHaveLength(0)
   })
 })

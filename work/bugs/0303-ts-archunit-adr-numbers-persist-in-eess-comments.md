@@ -8,7 +8,7 @@
   `scripts/check-review-harness.mjs:173` tells a reader that the lens it requires is
   ts-archunit's ADR-008/009.
 - **Origin:** self-found · correcting one such comment for
-  [0233](./0233-an-exclusion-that-suppresses-every-violation-is-silent.md). Known and
+  [0233](./fixed/0233-an-exclusion-that-suppresses-every-violation-is-silent.md). Known and
   unrecorded before that: `.claude/skills/review/SKILL.md:72-75` notes the same
   off-by-one "still sits in three persona files and one gate message".
 - **Reported:** 2026-09-14
@@ -37,49 +37,55 @@ The classification is a reading, not a mechanism.
 
 ### The 35
 
-- `packages/core/src/correspondence-core.ts:12`, `packages/core/src/diff-disclosure.ts:7`,
-  `packages/core/src/diff-aware.ts:39`, `packages/core/src/comment-suppression.ts:14`,
-  `packages/core/src/violation.ts:312`
-- `packages/ts/src/core/element-cache.ts:28`, `packages/ts/src/core/element-cache.ts:44`,
-  `packages/ts/src/core/module-edges.ts:257`, `packages/ts/src/core/terminal-builder.ts:249`,
-  `packages/ts/src/core/terminal-builder.ts:303`, `packages/ts/src/core/terminal-builder.ts:330`,
-  `packages/ts/src/core/rule-declaration.ts:32`, `packages/ts/src/core/rule-builder.ts:255`,
-  `packages/ts/src/core/execute-rule.ts:166`, `packages/ts/src/core/diagnose.ts:167`
-- `packages/ts/src/builders/correspondence-builder.ts:114`,
-  `packages/ts/src/builders/correspondence-builder.ts:388`,
-  `packages/ts/src/builders/slice-rule-builder.ts:39`,
-  `packages/ts/src/builders/slice-rule-builder.ts:367`,
-  `packages/ts/src/builders/slice-rule-builder.ts:386`,
-  `packages/ts/src/builders/correspondence-findings.ts:311`,
-  `packages/ts/src/builders/slice-discovery-message.ts:45`
-- `packages/ts/src/models/slice.ts:177`, `packages/ts/src/cli/index.ts:284`,
-  `packages/ts/src/graphql/resolver-rule-builder.ts:176`,
-  `packages/ts/src/conditions/cross-layer.ts:25`, `packages/ts/src/conditions/cross-layer.ts:187`,
-  `packages/ts/src/presets/boundaries.ts:201`, `packages/ts/src/presets/shared.ts:110`,
-  `packages/ts/src/helpers/baseline.ts:712`
+- `packages/core/src/correspondence-core.ts:12`, `packages/core/src/diff-disclosure.ts` line 7 at 8595143,
+  `packages/core/src/diff-aware.ts` line 39 at 8595143, `packages/core/src/comment-suppression.ts:14`,
+  `packages/core/src/violation.ts` line 312 at 8595143
+- `packages/ts/src/core/element-cache.ts` line 28 at 8595143, `packages/ts/src/core/element-cache.ts` line 44 at 8595143,
+  `packages/ts/src/core/module-edges.ts` line 257 at 8595143, `packages/ts/src/core/terminal-builder.ts:234`,
+  `packages/ts/src/core/terminal-builder.ts:303`, `packages/ts/src/core/terminal-builder.ts:315`,
+  `packages/ts/src/core/rule-declaration.ts` line 32 at 8595143 (deleted on the stripped tree, its derivations the engine's), `packages/ts/src/core/rule-builder.ts:254`,
+  `packages/ts/src/core/execute-rule.ts` line 166 at 8595143, `packages/ts/src/core/diagnose.ts:153`
+- `packages/ts/src/builders/correspondence-builder.ts:36`,
+  `packages/ts/src/builders/correspondence-builder.ts:281`,
+  `packages/ts/src/builders/slice-rule-builder.ts:30`,
+  `packages/ts/src/builders/slice-rule-builder.ts:337`,
+  `packages/ts/src/builders/slice-rule-builder.ts` line 386 at 8595143,
+  `packages/ts/src/builders/correspondence-findings.ts` line 311 at 8595143,
+  `packages/ts/src/builders/slice-discovery-message.ts` line 45 at 8595143
+- `packages/ts/src/models/slice.ts` line 177 at 8595143, `packages/ts/src/cli/index.ts:284`,
+  `packages/ts/src/graphql/resolver-rule-builder.ts:154`,
+  `packages/ts/src/conditions/cross-layer.ts` line 25 at 8595143, `packages/ts/src/conditions/cross-layer.ts` line 187 at 8595143,
+  `packages/ts/src/presets/boundaries.ts` line 201 at 8595143, `packages/ts/src/presets/shared.ts:111`,
+  `packages/ts/src/helpers/baseline.ts` line 712 at 8595143
 - `scripts/check-review-harness.mjs:17`, `scripts/check-review-harness.mjs:173`
 - `.claude/agents/reviewer-enforcement.md:8`, `.claude/agents/reviewer-testing.md:26`,
   `.claude/skills/review/SKILL.md:39`
 
 ### The 6 ambiguous
 
-`packages/core/src/violation.ts:130`, `packages/md/src/index.ts:34`,
-`packages/ts/src/core/glob-diagnosis.ts:18`, `packages/ts/src/core/empty-project-advice.ts:35`,
-`packages/ts/src/helpers/baseline-diagnostics.ts:123`, `packages/ts/src/presets/shared.ts:174`
+`packages/core/src/violation.ts:129`, `packages/md/src/index.ts` line 34 at 8595143 (the file has changed since),
+`packages/ts/src/core/glob-diagnosis.ts:14`, `packages/ts/src/core/empty-project-advice.ts` line 35 at 8595143,
+`packages/ts/src/helpers/baseline-diagnostics.ts` line 123 at 8595143, `packages/ts/src/presets/shared.ts:175`
 
 ### Not measured
 
 - Mentions that cite ts-archunit's ADR-009 by its bare number and mean eess's [ADR-010](../../adr/010-a-pass-is-constructed-from-evidence.md).
-- Plan numbers carried the same way. `packages/ts/src/core/execute-rule.ts:153`,
+- Plan numbers carried the same way. `packages/ts/src/core/execute-rule.ts` line 153 at 8595143,
   `:159` and `:219` cite ts-archunit plan 0104 by its bare number, and no such plan exists in `work/` — the only
   0104 is a bug. Likely the same carry-over; not verified.
 
 ## Fix
 
+At the native cutover the grep finds 48 lines (73 on stock 8595143); seven listed files are removed
+(`element-cache.ts`, `module-edges.ts`, `rule-declaration.ts`, `correspondence-findings.ts`,
+`slice-discovery-message.ts`, `empty-project-advice.ts`, `baseline-diagnostics.ts`) and others
+reduced to engine calls, so the site list is re-taken on the stripped tree. The gate message
+`scripts/check-review-harness.mjs` (about line 173) is unchanged.
+
 One sweep that reads each site, not a find-and-replace — 26 of the 67 are correct.
 A guard is possible for the unambiguous shapes (the slash pair and the numbered rule, ts-archunit's ADR-008/009 and ts-archunit's ADR-008 rule N,
 since eess's [ADR-008](../../adr/008-caller-owns-reporting.md) has no numbered rules) and not for the rest. One site was
-already fixed in the change that filed this: `packages/ts/src/core/execute-rule.ts:228`.
+already fixed in the change that filed this: `packages/ts/src/core/execute-rule.ts` line 228 at 8595143.
 
 ## Verification
 

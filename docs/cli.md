@@ -150,6 +150,8 @@ npx eess-ts check arch.rules.ts --watch
 - Clears screen between runs, preserving scrollback
 - Only triggers on `.ts` / `.tsx` / `.mts` / `.cts` file changes
 - Queues re-runs if a change arrives during an active check
+- Ends at once, exit 1, where no native library loads, printing the refusal as `check` does: no edit
+  brings the library. A rule the engine refuses is reported in the run, and the watch goes on
 
 ### Large projects
 

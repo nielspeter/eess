@@ -25,8 +25,13 @@ rule whose diagnosis throws on purpose; it closes on its own, not with 0396.
 
 ## Root cause
 
+At the native cutover the load try still wraps diagnose(): packages/ts/src/cli/commands/doctor.ts
+(about lines 47-56) pushes `threw` for any throw from loadRuleFiles or diagnose(loaded), and the
+kernel reports both as a load failure; 0396's case no longer reaches it the stock way. The fix
+splits the try there.
+
 `doctor`'s per-file `try` wraps both loading the file and diagnosing it
-(`packages/ts/src/cli/commands/doctor.ts:127-131`):
+(`packages/ts/src/cli/commands/doctor.ts` lines 127-131 at 8595143):
 
 ```ts
 const loaded = await loadRuleFiles([file])
@@ -38,7 +43,7 @@ The `catch` reports every error as a load failure, including one thrown by `diag
 load succeeded. Reasoned, not measured: the `catch` also records it in `loadFailures`, so a
 `--format json` consumer would get the same wrong cause. Today that output is never written:
 `doctor spec.rules.ts --format json` prints nothing to stdout, because [bug 0396](./0396-doctor-assumes-every-rule-has-a-ts-morph-project.md)'s uncaught throw
-(`packages/ts/src/cli/commands/doctor.ts:202`) comes first.
+(`packages/ts/src/cli/commands/doctor.ts` line 202 at 8595143) comes first.
 
 ## Fix
 

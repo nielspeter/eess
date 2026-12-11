@@ -1,9 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { Project } from 'ts-morph'
-import { ArchConfigError } from '@nielspeter/eess'
 import { functions } from '../../src/builders/function-rule-builder.js'
-import { collectFunctions, functionKindOf } from '../../src/models/arch-function.js'
-import { areNotOfKind, areOfKind } from '../../src/predicates/function.js'
+import { collectFunctions } from '../../src/models/arch-function.js'
 import { functionNoEval } from '../../src/rules/security.js'
 import { noEmptyBodies, noStubComments } from '../../src/rules/hygiene.js'
 import type { ArchProject } from '../../src/core/project.js'
@@ -138,7 +136,7 @@ describe('bug 0315: the function builder collects class members and wrapped func
     ])
   })
 
-  it('a finding on a class member is reported at the member, not the read', () => {
+  it('a finding on a class member is named by the member and anchored at the read (bug 0304)', () => {
     const result = functions(
       project('/src/lines.ts', [
         'export class Lines {', // 1
@@ -162,12 +160,12 @@ describe('bug 0315: the function builder collects class members and wrapped func
     expect(
       result.map((v) => [v.line, v.message]).sort((a, b) => Number(a[0]) - Number(b[0])),
     ).toEqual([
-      [2, "Lines.handler contains call to 'eval' at line 5"],
-      [7, "Lines.get g contains call to 'eval' at line 9"],
+      [5, "Lines.handler contains call to 'eval' at line 5"],
+      [9, "Lines.get g contains call to 'eval' at line 9"],
     ])
   })
 
-  // The finding is reported at the function it belongs to, as for a function declaration, not at the comment.
+  // The finding is the function's it belongs to, as for a function declaration, anchored at the comment (bug 0304).
   it('a comment above a class member belongs to the member', () => {
     const result = functions(
       project('/src/stubs.ts', [
@@ -185,8 +183,8 @@ describe('bug 0315: the function builder collects class members and wrapped func
       .violations()
 
     expect(result.map((v) => [v.element, v.line]).sort()).toEqual([
-      ['Stubs.get g', 5],
-      ['Stubs.handler', 3],
+      ['Stubs.get g', 4],
+      ['Stubs.handler', 2],
     ])
   })
 
@@ -204,76 +202,6 @@ describe('bug 0315: the function builder collects class members and wrapped func
       "satisfied contains call to 'eval' at line 10",
       "wrapped contains call to 'eval' at line 9",
     ])
-  })
-
-  it('each function reports its kind, and a rule narrows by kind', () => {
-    const file = sourceFile('/src/kinds.ts', [
-      'export function declared() { work() }',
-      'export const held = () => work()',
-      'export const routes = { get() { work() }, post: () => work() }',
-      'export class K {',
-      '  m() { work() }',
-      '  constructor() { work() }',
-      '  get g() { return 1 }',
-      '  set g(v: number) { work(v) }',
-      '  p = () => work()',
-      '}',
-    ])
-
-    expect(
-      collectFunctions(file, { includeObjectLiteralFunctions: true }).map((fn) => [
-        fn.getName(),
-        functionKindOf(fn),
-      ]),
-    ).toEqual([
-      ['declared', 'function'],
-      ['held', 'function'],
-      ['K.m', 'method'],
-      ['K.constructor', 'constructor'],
-      ['K.get g', 'getter'],
-      ['K.set g', 'setter'],
-      ['K.p', 'property'],
-      ['routes.get', 'method'],
-      ['routes.post', 'function'],
-    ])
-
-    const kept = functions(project('/src/shapes.ts', SHAPES))
-      .that()
-      .areNotOfKind('constructor', 'getter', 'setter')
-      .should()
-      .satisfy(functionNoEval())
-      .rule({ id: 'test/0315-not-of-kind' })
-      .violations()
-    expect(kept.map((v) => v.element).sort()).toEqual([
-      'Service.cast',
-      'Service.handler',
-      'Service.m',
-      'asserted',
-      'bang',
-      'plain',
-      'satisfied',
-      'wrapped',
-    ])
-
-    const onlyAccessors = functions(project('/src/shapes.ts', SHAPES))
-      .that()
-      .areOfKind('getter', 'setter')
-      .should()
-      .satisfy(functionNoEval())
-      .rule({ id: 'test/0315-of-kind' })
-      .violations()
-    expect(onlyAccessors.map((v) => v.element).sort()).toEqual(['Service.get g', 'Service.set g'])
-
-    expect(() => areOfKind()).toThrow(ArchConfigError)
-
-    // A rule file loaded without a type check can name a kind that does not exist. A typo in a list
-    // would otherwise narrow the rule to the kinds spelled right.
-    // @ts-expect-error — 'seter' is not a FunctionKind
-    const typo = () => areOfKind('getter', 'seter')
-    expect(typo).toThrow(ArchConfigError)
-    expect(typo).toThrow(/'seter' is not a function kind/)
-    // @ts-expect-error — nor is 'constructors'
-    expect(() => areNotOfKind('constructors')).toThrow(/'constructors' is not a function kind/)
   })
 
   it('noEmptyBodies reports an empty constructor only when it does nothing', () => {

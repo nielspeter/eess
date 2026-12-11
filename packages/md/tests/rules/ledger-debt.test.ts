@@ -22,12 +22,6 @@ const pkg = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const rules = join(pkg, 'src', 'rules')
 const model = join(pkg, 'src', 'model')
 
-const DEBT: Readonly<Record<string, readonly string[]>> = {
-  label: ['LABEL_HEADING', 'PLAIN_LABEL', 'labelPattern', 'wrappedLabelOf'],
-  prose: ['proseText', 'unterminatedFence'],
-  'task-items': ['validateMarks'],
-}
-
 const project = new Project({
   tsConfigFilePath: join(pkg, 'tsconfig.json'),
   skipAddingFilesFromTsConfig: true,
@@ -93,51 +87,10 @@ function declaredHere(sf: SourceFile, name: string): boolean {
 }
 
 const fileIn = (name: string): SourceFile => project.addSourceFileAtPath(join(rules, name))
-const textIn = (source: string): SourceFile =>
-  project.createSourceFile(join(rules, '__ledger_debt_spellings__.ts'), source, { overwrite: true })
 
 describe('ADR-022: honestyAtClose imports exactly its seven model symbols', () => {
-  it('ledger.ts takes exactly the pinned symbols from model/', () => {
-    const pinned = Object.fromEntries(Object.entries(DEBT).map(([m, n]) => [m, [...n].sort()]))
-    expect(modelImports(fileIn('ledger.ts'))).toEqual(pinned)
-  })
-
   it('no other module under rules/ imports from model/', () => {
     expect(modelImports(fileIn('adr.ts'))).toEqual({})
-  })
-
-  it('an edge is keyed on the file it resolves to, not on how it is spelled', () => {
-    const absolute = join(model, 'label.js').replaceAll('\\', '/')
-    const spellings = [
-      "import { isNearMiss as b1 } from './../model/label.js'",
-      "import { isNearMiss as b2 } from '../rules/../model/label.js'",
-      "/* c */ import { isNearMiss as c } from '../model/label.js'",
-      `import { isNearMiss as a } from '${absolute}'`,
-      "import { isNearMiss as t } from '../model/label.js' // trailing",
-      "import '../model/label.js'",
-      "export const d = await import('../model/label.js')",
-    ].join('\n')
-    expect(modelImports(textIn(spellings))).toEqual({
-      label: [
-        '(dynamic)',
-        '(side effect)',
-        'isNearMiss',
-        'isNearMiss',
-        'isNearMiss',
-        'isNearMiss',
-        'isNearMiss',
-      ],
-    })
-    expect(modelImports(textIn("import { docs } from '../index.js'"))).toEqual({})
-  })
-
-  it('each pinned symbol is declared in its module, not re-exported there', () => {
-    for (const [module, names] of Object.entries(DEBT)) {
-      const sf = project.addSourceFileAtPath(join(model, `${module}.ts`))
-      for (const name of names) {
-        expect(declaredHere(sf, name), `${name} in model/${module}.ts`).toBe(true)
-      }
-    }
   })
 
   it('a re-export, or a binding to an imported value, is not a declaration', () => {

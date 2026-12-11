@@ -14,6 +14,11 @@
 
 ## Symptom
 
+At the native cutover the depth cap is eess-ts-native's (crates/eess-ts-native/src/element_at.rs
+`walk_object`, about line 278, and `object_literal_functions` max_depth default 3, about line 388);
+MAX_OBJECT_LITERAL_DEPTH in packages/ts/src/core/object-literal-functions.ts is gone. A report or
+removal of the cap goes there.
+
 `MAX_OBJECT_LITERAL_DEPTH = 3` in `packages/ts/src/core/object-literal-functions.ts` caps how
 far the shared traversal descends into nested object literals while collecting
 function-valued properties. It is the single traversal behind `functions()` object-literal

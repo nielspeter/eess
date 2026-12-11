@@ -35,7 +35,7 @@ const RULES = [
   'release/changed-package-needs-changeset',
   'release/changeset-names-real-package',
   'release/unparseable-changeset',
-  'release/breaking-needs-minor',
+  'release/breaking-needs-major',
   'release/break-names-dependents',
 ]
 
@@ -272,8 +272,8 @@ if (!waivedRules.has('release/changeset-names-real-package'))
   vacuous('an empty changeset silenced release/changeset-names-real-package — `--empty` must not disable the gate')
 if (!waivedRules.has('release/unparseable-changeset'))
   vacuous('an empty changeset silenced release/unparseable-changeset — `--empty` must not disable the gate')
-if (!waivedRules.has('release/breaking-needs-minor'))
-  vacuous('an empty changeset silenced release/breaking-needs-minor — `--empty` must not disable the gate')
+if (!waivedRules.has('release/breaking-needs-major'))
+  vacuous('an empty changeset silenced release/breaking-needs-major — `--empty` must not disable the gate')
 // The waived run has to name what it did not check, or the summary can print a ✓
 // over an unchecked package (the shape of bug 0119, inside the waiver).
 if (waived.stats.unchecked.join(',') !== '@fixture/core')
@@ -301,7 +301,7 @@ try {
 } catch (err) {
   threw('on the empty-but-breaking input', err)
 }
-if (!emptyBreak.violations.some((v) => v.ruleId === 'release/breaking-needs-minor'))
+if (!emptyBreak.violations.some((v) => v.ruleId === 'release/breaking-needs-major'))
   vacuous(
     'an empty changeset whose body declares a break produced no finding — `--empty` waives the ' +
       'changed-package rule for every package, so this shape silences more than itself',
@@ -324,39 +324,45 @@ try {
       // ships with provenance and npm refuses a re-publish, so a contract break
       // released as a patch cannot be taken back.
       { pkg: '@fixture/quiet', bump: 'patch', file: '.changeset/breaks-on-patch.md', line: 2 },
-      // Breaking body, minor bump on ONE of several packages: must stay quiet.
+      // Breaking body, minor bump: from 1.0 a break is a major version, and a
+      // minor is a release an adopter's caret range takes without asking.
+      { pkg: '@fixture/quiet', bump: 'minor', file: '.changeset/breaks-on-minor.md', line: 2 },
+      // Breaking body, major bump on ONE of several packages: must stay quiet.
       // Siblings legitimately take a dependency patch while the owner declares
       // the break — `assertion-less-rules-fail.md` is exactly this shape.
       // NOT @fixture/core — that one must stay undeclared so the changed-package
       // rule keeps firing. Choosing it here silently disabled that rule and the
       // fixture caught it, which is the reason this file asserts an exact SET.
-      { pkg: '@fixture/untouched', bump: 'minor', file: '.changeset/breaks-on-minor.md', line: 2 },
-      { pkg: '@fixture/quiet', bump: 'patch', file: '.changeset/breaks-on-minor.md', line: 3 },
+      { pkg: '@fixture/untouched', bump: 'major', file: '.changeset/breaks-on-major.md', line: 2 },
+      { pkg: '@fixture/quiet', bump: 'patch', file: '.changeset/breaks-on-major.md', line: 3 },
       { pkg: '@fixture/quiet', bump: 'none', file: '.changeset/breaks-on-none.md', line: 2 },
-      { pkg: '@fixture/untouched', bump: 'minor', file: '.changeset/breaks-owned.md', line: 2 },
+      { pkg: '@fixture/untouched', bump: 'major', file: '.changeset/breaks-owned.md', line: 2 },
       { pkg: '@fixture/quiet', bump: 'patch', file: '.changeset/breaks-owned.md', line: 3 },
-      { pkg: '@fixture/untouched', bump: 'minor', file: '.changeset/breaks-owned-ok.md', line: 2 },
+      { pkg: '@fixture/untouched', bump: 'major', file: '.changeset/breaks-owned-ok.md', line: 2 },
       { pkg: '@fixture/quiet', bump: 'patch', file: '.changeset/breaks-owned-ok.md', line: 3 },
-      { pkg: '@fixture/quiet', bump: 'minor', file: '.changeset/kernel-break.md', line: 2 },
-      { pkg: '@fixture/quiet', bump: 'minor', file: '.changeset/dep-none.md', line: 2 },
+      { pkg: '@fixture/quiet', bump: 'major', file: '.changeset/kernel-break.md', line: 2 },
+      { pkg: '@fixture/quiet', bump: 'major', file: '.changeset/dep-none.md', line: 2 },
       { pkg: '@fixture/untouched', bump: 'none', file: '.changeset/dep-none.md', line: 3 },
+      { pkg: '@fixture/quiet', bump: 'major', file: '.changeset/dep-minor.md', line: 2 },
+      { pkg: '@fixture/untouched', bump: 'minor', file: '.changeset/dep-minor.md', line: 3 },
     ],
     breakingFiles: [
       { file: '.changeset/breaks-on-patch.md', marker: '**Breaking:**' },
       { file: '.changeset/breaks-on-minor.md', marker: '**Breaking:**' },
+      { file: '.changeset/breaks-on-major.md', marker: '**Breaking:**' },
       // `none` is not an escape hatch here. It means "no release, recorded", and
       // a body declaring a break alongside it is still wrong — review measured an
       // earlier message ADVISING that exact state while firing on it.
       { file: '.changeset/breaks-on-none.md', marker: '**Breaking:**' },
       // OWNER NAMED, and the owner is the one on patch. The weak form accepts
-      // this — a sibling took minor — and it is the shape that actually ships a
+      // this — a sibling took major — and it is the shape that actually ships a
       // break as a patch. Naming the owner is what closes it.
       { file: '.changeset/breaks-owned.md', marker: '**Breaking (@fixture/quiet):**' },
-      // Owner named and the owner IS past patch: must stay quiet, or naming the
+      // Owner named and the owner IS major: must stay quiet, or naming the
       // owner would be a worse deal than not naming one.
       { file: '.changeset/breaks-owned-ok.md', marker: '**Breaking (@fixture/untouched):**' },
       // Bug 0185: a break in a package OTHERS depend on, announced only on
-      // itself. Correctly bumped `minor`, so `breaking-needs-minor` is quiet —
+      // itself. Correctly bumped `major`, so `breaking-needs-major` is quiet —
       // and the dependent still ships the break to anyone who installs it, with
       // a changelog reading "Updated dependencies".
       { file: '.changeset/kernel-break.md', marker: '**Breaking:**' },
@@ -366,6 +372,8 @@ try {
       // bump as a patch regardless of config, so `patch` is exactly the state the
       // bug is about. Without this row the bump condition is unexercised.
       { file: '.changeset/dep-none.md', marker: '**Breaking:**' },
+      // From 1.0 a dependent at `minor` is not enough either: `^1.0.0` takes it.
+      { file: '.changeset/dep-minor.md', marker: '**Breaking:**' },
     ],
     // `@fixture/untouched` depends on `@fixture/quiet`. Regular dependencies
     // only: a peer is a range the consumer resolves.
@@ -393,11 +401,13 @@ const EXPECTED = [
   'release/changed-package-needs-changeset :: @fixture/core',
   'release/changeset-names-real-package :: @fixture/ghost',
   'release/unparseable-changeset :: .changeset/bad.md',
-  'release/breaking-needs-minor :: .changeset/breaks-on-patch.md',
-  'release/breaking-needs-minor :: .changeset/breaks-on-none.md',
-  'release/breaking-needs-minor :: .changeset/breaks-owned.md',
+  'release/breaking-needs-major :: .changeset/breaks-on-patch.md',
+  'release/breaking-needs-major :: .changeset/breaks-on-minor.md',
+  'release/breaking-needs-major :: .changeset/breaks-on-none.md',
+  'release/breaking-needs-major :: .changeset/breaks-owned.md',
   'release/break-names-dependents :: .changeset/kernel-break.md',
   'release/break-names-dependents :: .changeset/dep-none.md',
+  'release/break-names-dependents :: .changeset/dep-minor.md',
 ]
 const actual = result.violations.map((v) => `${v.ruleId} :: ${v.element}`).sort()
 if (actual.join(' | ') !== [...EXPECTED].sort().join(' | ')) {
@@ -431,18 +441,18 @@ if (unexplained.length > 0)
 const EXPECTED_STATS = {
   changed: 2,
   changedDeclared: 1,
-  declarations: 14,
+  declarations: 17,
   workspace: 4,
   unparseable: 1,
   // The summary prints this. Sourced from the caller's own variable instead, it
   // once printed a ✓ over a rule that examined nothing — see release-gate.mjs.
-  breakingExamined: 7,
+  breakingExamined: 9,
   // Several packages, no owner named — only "at least one" could be asked.
-  breakingLoose: 2,
+  breakingLoose: 3,
   // Dependency edges weighed by break-names-dependents. Zero is reachable — if
   // every dependent edge became a peer, the rule could never fire — so the number
   // is pinned rather than left to be inferred from a ✓.
-  breakDependentEdges: 3,
+  breakDependentEdges: 4,
 }
 for (const [k, want] of Object.entries(EXPECTED_STATS)) {
   if (result.stats[k] !== want)

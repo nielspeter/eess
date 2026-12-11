@@ -1,14 +1,6 @@
-import {
-  zeroExaminedViolation,
-  deadGlobViolation,
-  unmetExpectNonEmptyViolation,
-  zeroLoadedSourceViolation,
-  cardinalitySelectorFaultViolation,
-  expiredExpectEmptyViolation,
-} from './vacuity-findings.js'
-import type { RuleFacts, SelectorFault } from './vacuity-findings.js'
-import { UNSUPPRESSABLE } from './unsuppressable.js'
-import type { ArchViolation } from './violation.js'
+import type { SelectorFault } from './vacuity-findings.js'
+import { steps as nativeSteps } from './native-seam.js'
+import { nativeEvidenced } from './native-seam.js' // prettier-ignore: one line, so eess's own line numbers stay as they were
 import { type CollectResult, collectResult } from './collect-result.js'
 import type { CheckOptions } from './check-options.js'
 import type { RuleMetadata } from './rule-metadata.js'
@@ -41,21 +33,26 @@ import { shallowClone } from './shallow-clone.js'
 export type { CollectResult } from './collect-result.js'
 
 /**
- * Abstract base class for builders that share the terminal method pattern
- * (because, rule, excluding, check, warn, severity) but have different
- * element collection and evaluation models.
+ * Abstract base class for eess's own builders that share the terminal method
+ * pattern (because, rule, excluding, check, warn, severity) but have different
+ * element collection and evaluation models: the dialects' builders,
+ * `correspondence()` and `RuleBuilder`.
  *
- * Used by SliceRuleBuilder, SchemaRuleBuilder, ResolverRuleBuilder,
- * PairFinalBuilder, SmellBuilder, CorrespondenceBuilder, TsconfigBuilder, and
- * (as of plan 0088 Phase 4) RuleBuilder — all of which implement the same
- * terminal methods and now share evidence-of-examination (ADR-010) alongside
- * evaluation-model differences.
+ * **Not an extension contract (ADR-025 clause 9).** It is exported because the
+ * dialects build on it. A builder written outside eess that subclasses it is
+ * not supported, and its protected members and abstract methods may change in
+ * any release without a breaking changeset.
  */
 export abstract class TerminalBuilder {
   protected _reason?: string
   protected _metadata?: RuleMetadata
   protected _exclusions: (string | RegExp)[] = []
   protected _silentIndices: Set<number> = new Set()
+  /**
+   * Bug 0233: `.expectAllExcluded()`, the exclusions may suppress every violation. Declared, not
+   * initialised: a builder that never declares it holds no such property, as before the method.
+   */
+  declare protected _expectAllExcluded?: boolean
   /** ADR-010 part 3 — `.expectEmpty()`/`.expectNonEmpty()`. `undefined` = no declaration. */
   protected _expectEmpty?: boolean
 
@@ -93,6 +90,22 @@ export abstract class TerminalBuilder {
   expectNonEmpty(): this {
     const next = this.copy()
     next._expectEmpty = false
+    return next
+  }
+
+  /**
+   * Declare that this rule's exclusions may suppress every violation it finds
+   * (bug 0233). Without it, a rule whose `.excluding()` leaves none of the violations it
+   * produced fails with an unsuppressable configuration finding: a pass that
+   * shows nothing it found is also the shape a catch-all exclusion
+   * (`.excluding(/.+/)`) takes, and that one passes whatever the code does.
+   * Declare it on an allow-list rule whose every current finding is an accepted
+   * exception; a finding no exclusion matches still fails the rule. `silent()`
+   * does not stand in for it.
+   */
+  expectAllExcluded(): this {
+    const next = this.copy()
+    next._expectAllExcluded = true
     return next
   }
 
@@ -150,15 +163,6 @@ export abstract class TerminalBuilder {
     })
   }
 
-  /** This rule's own account of itself, for `vacuity-findings.ts`. */
-  private facts(): RuleFacts {
-    return {
-      ruleClass: { name: this.constructor.name },
-      reason: this._reason,
-      describeRule: () => this.describeRule(),
-    }
-  }
-
   /**
    * What every terminal method hands the filter pipeline.
    *
@@ -178,6 +182,7 @@ export abstract class TerminalBuilder {
       metadata: this._metadata,
       exclusions: this._exclusions,
       silentIndices: this._silentIndices,
+      expectAllExcluded: this._expectAllExcluded === true,
       // Bug 0258 round 2: an id-less rule still has a sentence, and every
       // builder already implements `describeRule()`. Deferred, because this
       // runs on every terminal call and is read only when an id-less rule meets
@@ -265,95 +270,8 @@ export abstract class TerminalBuilder {
    *   exist): the rule's own violations stand as computed.
    */
   private evidencedViolations(): CollectResult {
-    const collected = this.collectViolations()
-    const { examined, sourceEmpty, deadGlob, undecided } = collected
-    const violations: ArchViolation[] = [...collected]
-
-    // The evidence travels with every return below. A declaration reaches the
-    // emitter ON the receipt (ADR-014 §3) rather than through delivery options:
-    // one boolean over a sum cannot carry per-rule declarations, and this is the
-    // moment the terminal knows the fact and used to discard it.
-    const fault = this.selectorFaultWhenEmpty(examined, sourceEmpty)
-    const evidence = {
-      examined,
-      sourceEmpty,
-      deadGlob,
-      undecided,
-      // `assertsCardinality()` is a declaration ONLY over zero subjects — ADR-010
-      // §3: "`.notExist()` over zero subjects is a declaration by construction."
-      // Over a non-empty selection it is an ordinary assertion that examined
-      // real units, and marking it declared there made every passing
-      // `.notExist()` expire the moment the emitter checked. Measured: it
-      // reddened six crossvalidate tests.
-      // Withheld beside a selector fault: the receipt must not claim "declared
-      // empty" next to a finding that says the emptiness is a fault (ADR-014 §3).
-      // Withheld too when subjects were undecided (ADR-021): the emptiness is theirs, not declared.
-      declaredEmpty:
-        fault === undefined &&
-        undecided === undefined &&
-        (this._expectEmpty === true || (examined === 0 && this.assertsCardinality()))
-          ? true
-          : undefined,
-    }
-    const withFinding = (f: ArchViolation): CollectResult =>
-      collectResult([...violations, f], evidence)
-
-    // Split out because threading the evidence through every branch pushed this
-    // method to cyclomatic complexity 11 and the repo's own `check:arch` said so.
-    // The ORDER is the content here, and it is unchanged.
-    if (examined === 0) {
-      // ADR-021: zero examined because every subject was undecided is explained by those findings, so
-      // the generic finding is not added; a more specific one (a dead glob, a selector fault, an unmet
-      // `.expectNonEmpty()`) still is.
-      const zero = this.zeroExaminedFinding(sourceEmpty, deadGlob, fault, undecided !== undefined)
-      return zero === undefined ? collectResult(violations, evidence) : withFinding(zero)
-    }
-    if (this._expectEmpty === true) {
-      return withFinding(expiredExpectEmptyViolation(this.facts(), examined))
-    }
-    return collectResult(violations, evidence)
-  }
-
-  /**
-   * Which finding a zero-examined rule earns, or `undefined` when it earned none
-   * because it declared the emptiness.
-   *
-   * Extracted from `evidencedViolations` under `check:arch`'s complexity rule.
-   * The precedence is the whole content: an empty source outranks every
-   * declaration (ADR-010 §3), an absence rule's broken selector comes next
-   * (bug 0460, plan 0456), an explicit declaration is
-   * satisfied, `.expectNonEmpty()` is unmet, a cardinality condition is
-   * satisfied by emptiness, and a nameable dead glob outranks the generic
-   * message because it is strictly more actionable.
-   */
-  private zeroExaminedFinding(
-    sourceEmpty: boolean | undefined,
-    deadGlob: string | undefined,
-    fault: SelectorFault | undefined,
-    explained = false,
-  ): ArchViolation | undefined {
-    if (sourceEmpty === true) return zeroLoadedSourceViolation(this.facts())
-    // After an empty source (ADR-010 §3), before every declaration: a broken
-    // selector is not something `.expectEmpty()` can declare away (bug 0460).
-    if (fault !== undefined) return cardinalitySelectorFaultViolation(this.facts(), fault)
-    if (this._expectEmpty === true) return undefined
-    if (this._expectEmpty === false) return unmetExpectNonEmptyViolation(this.facts())
-    if (this.assertsCardinality()) return undefined
-    if (deadGlob !== undefined) return deadGlobViolation(this.facts(), deadGlob)
-    return explained ? undefined : zeroExaminedViolation(this.facts())
-  }
-
-  /**
-   * Bug 0460: an absence rule that examined zero over a source that loaded,
-   * asked why. Only then, so a dialect's diagnosis never runs on an ordinary
-   * rule; the empty source is reported instead when there is one.
-   */
-  private selectorFaultWhenEmpty(
-    examined: number,
-    sourceEmpty: boolean | undefined,
-  ): SelectorFault | undefined {
-    if (examined !== 0 || sourceEmpty === true || !this.assertsCardinality()) return undefined
-    return this.cardinalitySelectorFault()
+    // ADR-025 clause 4: the native engine judges the rule; its evidenced receipt.
+    return nativeEvidenced(this)
   }
 
   /**
@@ -446,92 +364,4 @@ export abstract class TerminalBuilder {
     return undefined
   }
 }
-
-/**
- * The configuration finding for a rule that asserts nothing — bug 0155.
- *
- * An assertion-less rule — subjects found, nothing asserted about them —
- * cannot fail, so it certifies nothing while reading as coverage.
- *
- * **The guard was unreachable, not merely quiet.** It used to read
- * `_conditions.length === 0 && _phase === 'predicate'`, and `should()` sets
- * the phase to `'condition'`, so for every rule shape the DSL documents it
- * could never fire — the defect passed in total silence, never even reaching
- * the stderr warning it was routed to. Hence no `_phase` term at the call
- * site.
- *
- * **A finding, not a warning**, per ADR-009 rule 1's discriminator: the remedy
- * is not optional. There is no state in which "keeps asserting nothing" is
- * correct — add a condition, or delete the rule. The two rules ADR-009 names
- * as deliberately `warn` (`no-silent-catch`, `no-empty-bodies`) warn *because*
- * they carry suppressible false positives a reader must judge case by case.
- * This carries none.
- *
- * **A declared emptiness expectation is an assertion**, so `_expectEmpty`
- * exempts a rule from this gate. `.expectNonEmpty()` reddens when the corpus
- * it says must never be empty becomes empty; `.expectEmpty()` reddens the day
- * the set it says must stay empty gains a member. Neither lives in
- * `_conditions`. Without that term the gate called a working corpus guard
- * assertion-less and told its author to "add a condition or delete the rule" —
- * both of which destroy the guard — and for `.expectEmpty()` reported two
- * findings for one fault. Found in PR #71's review.
- *
- * **Placed AFTER the zero-examined branch**, so a dead selector still reports
- * as a dead selector. Measured: `resideInFolder('srcc/**')` with no condition
- * reports the dead glob, not this finding. An earlier draft of this docstring
- * (and of the changeset and bug record) claimed the opposite — "reports the
- * missing assertion only" — and justified it as gate-first. Both were wrong:
- * `getElements()` and the predicate filter already ran, so the ordering saves
- * no work, and the behaviour is the reverse. The real precedence is the better
- * one, and is now stated as what it is: this finding fires only when subjects
- * were actually selected.
- *
- * **Exported** rather than private to `RuleBuilder`. Its five siblings
- * (`zeroExaminedViolation`, `deadGlobViolation`, `unmetExpectNonEmptyViolation`,
- * `expiredExpectEmptyViolation`, `zeroLoadedSourceViolation`) have since moved to
- * `vacuity-findings.ts`; this one stayed, because unlike them it is constructed
- * from a builder's own condition list rather than from `RuleFacts` alone. The *detection* has to stay per-builder —
- * `TerminalBuilder` has no `_conditions` — but a private constructor meant
- * `eess-ts`'s slice/schema/resolver builders could not reuse it and were left
- * warning while the kernel's rules failed: the same defect, one DSL, four
- * different answers.
- *
- * `bypassFilters` makes it a **configuration** finding — `error` regardless of
- * `.asSeverity('warn')`, refused by `.excluding()`, skipped by diff and
- * baseline. It reports that the rule's own instrument is broken, not a fault
- * in what was examined, so a filter aimed at the latter must not suppress it.
- */
-export function assertionLessViolation(ruleId: string, advice?: string): ArchViolation {
-  const remedy =
-    advice ??
-    'Add a condition after .should() (a predicate-only method such as ' +
-      'areExported/areAsync filters elements, it does not assert), or delete the rule.'
-  // `message` is the diagnosis; `suggestion` is the remedy. Keeping them
-  // DISTINCT matters: `remedyRepeatsMessage()` suppresses a `Fix:` line only
-  // when it is byte-identical to `What:`, so folding the remedy into both
-  // printed the whole thing twice — plan 0147's double-print, which an earlier
-  // draft of this function reintroduced by appending UNSUPPRESSABLE to a
-  // suggestion that already repeated the message.
-  const message =
-    `Rule '${ruleId}' selects subjects but asserts nothing about them, so it ` +
-    `cannot fail and certifies nothing.`
-  return {
-    rule: ruleId,
-    element: ruleId,
-    file: '',
-    line: 0,
-    message,
-    // The `.expectNonEmpty()` carve-out is named ON PURPOSE. It satisfies this
-    // gate (a declared emptiness expectation IS an assertion), so an agent
-    // told "add a condition, or delete the rule" and liking neither will find
-    // that one token clears the finding — and on a non-empty corpus
-    // `.expectNonEmpty()` asserts nothing further. ADR-009 rule 3: a marker an
-    // agent can stamp to go green is worse than no marker unless the cost is
-    // stated, so state it here rather than let it be discovered.
-    suggestion:
-      `${remedy} (\`.expectNonEmpty()\` also satisfies this gate, but asserts ` +
-      `only that the corpus is non-empty — it is not a substitute for the ` +
-      `condition you meant.) ${UNSUPPRESSABLE}`,
-    bypassFilters: true,
-  }
-}
+nativeSteps(TerminalBuilder)

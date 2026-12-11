@@ -244,7 +244,7 @@ re-accepting in bulk.
 
 ## See Also
 
-- [Cross-Layer Validation](./cross-layer.md) — the superseded API, still documented
+- [Cross-Layer Validation](./cross-layer.md) — `crossLayer()`, for pairings that are not key equality
   for existing users
 - [API Reference](./api-reference.md)
 - `correspondence({ left, right })` in `@nielspeter/eess` — the kernel primitive for

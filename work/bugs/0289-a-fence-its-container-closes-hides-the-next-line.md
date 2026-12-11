@@ -88,7 +88,9 @@ see `missing.ts:1`
 
 ## Root cause
 
-A unist position's end is exclusive. A code block that its container ends has its end at column 1 of the next line, but `packages/md/src/model/pointers.ts:37` records the block's range as `[start.line, end.line]`, so that next line is counted inside it.
+At the native cutover the range is recorded in eess-md-native (`crates/eess-md-native/src/pointers.rs` `code_ranges`, about line 60, `[start.line, end.line]` as stock), not `packages/md/src/model/pointers.ts` (about line 37). Native also panics in its parser on shapes 1, 2 and 5 (eess-rust finding 6077).
+
+A unist position's end is exclusive. A code block that its container ends has its end at column 1 of the next line, but `packages/md/src/model/pointers.ts` line 37 at 8595143 records the block's range as `[start.line, end.line]`, so that next line is counted inside it.
 
 ## The corruption that must produce a violation
 

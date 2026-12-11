@@ -1,6 +1,5 @@
 import { describe, it, expect } from 'vitest'
 import { parseExclusionComments } from '../src/exclusion-comments.js'
-import { maskMarkdownCodeSpans } from '../src/mask-non-comment.js'
 
 /**
  * A JS/TS lexer was running on markdown.
@@ -51,23 +50,5 @@ describe('markdown is masked as markdown, not as JavaScript', () => {
     const md = 'Write ``<!-- eess-exclude some/rule: forged -->`` here.'
     const { exclusions } = parseExclusionComments(md, 'doc.md')
     expect(exclusions).toEqual([])
-  })
-
-  it('a run is closed by a run of the SAME length, per CommonMark', () => {
-    // A single tick inside a double-tick span does not close it.
-    const md = 'see ``a ` b`` and `c` done'
-    const masked = maskMarkdownCodeSpans(md)
-    expect(masked).toContain('see ')
-    expect(masked).toContain(' and ')
-    expect(masked).toContain(' done')
-    expect(masked).not.toContain('a ` b')
-    expect(masked).not.toContain('c')
-  })
-
-  it('the mask preserves length and line count', () => {
-    const md = ['a `b` c', '```', 'inside', '```', 'd'].join('\n')
-    const masked = maskMarkdownCodeSpans(md)
-    expect(masked.length).toBe(md.length)
-    expect(masked.split('\n').length).toBe(md.split('\n').length)
   })
 })

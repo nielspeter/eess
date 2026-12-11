@@ -1,4 +1,5 @@
 import type { RuleMetadata } from './rule-metadata.js'
+import { kernelText } from './native-seam.js'
 
 /**
  * Structured description of a rule, returned by `.describe()`.
@@ -32,7 +33,7 @@ export interface RuleDescription {
  * `describeRule?` as an optional structural member of their own input type, which
  * is a different mechanism and correct where it is used.
  */
-export interface Describable {
+interface Describable {
   describeRule: () => RuleDescription
 }
 
@@ -111,10 +112,8 @@ export function ruleDescriptionOf(
   conditions: readonly { description: string }[],
   subject?: string,
 ): string {
-  const predicateDesc = predicates.map((p) => p.description).join(' and ')
-  const conditionDesc = conditions.map((c) => c.description).join(' and ')
-  const parts: string[] = subject === undefined ? [] : [subject]
-  if (predicateDesc) parts.push(`that ${predicateDesc}`)
-  if (conditionDesc) parts.push(`should ${conditionDesc}`)
-  return parts.join(' ')
+  // The sentence is the kernel's (finding 5956); each description is handed over as `join` writes it.
+  const texts = (list: readonly { description: string }[]): string[] =>
+    list.map((p) => [p.description].join(''))
+  return kernelText('ruleDescriptionOf', [texts(predicates), texts(conditions), subject ?? null])
 }

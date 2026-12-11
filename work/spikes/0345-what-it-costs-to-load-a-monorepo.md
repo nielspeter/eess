@@ -230,7 +230,7 @@ where the rule loops switch project, at **3.49 GiB** — 1.49 GiB below the lowe
 baseline, with the finding set identical, compared per violation. Their diagnosis of
 why is the durable part: "the module-scope `project()` calls in `projects.ts` ran on
 ANY import and filled eess's process-wide cache in the first file." Filed as
-[0356](../bugs/0356-project-memoizes-for-process-lifetime-so-a-module-scope-export-builds-every-project.md).
+[0356](../bugs/fixed/0356-project-memoizes-for-process-lifetime-so-a-module-scope-export-builds-every-project.md).
 
 **The caveat that travels with all of it:** these are macOS RSS figures, which
 exclude compressed pages, and the OOM that started this is on a Linux CI runner.

@@ -285,11 +285,14 @@ describe('what changes for the other readers of links()', () => {
   })
 
   it('haveLiveTargets() reads an href into a frozen record as that record, and drops it', () => {
-    const c = corpusFromText({
-      'docs/p.md': page('<a href="./completed/r.md">old</a>\n\n<a href="./a.md">live</a>'),
-      'docs/completed/r.md': '# R\n',
-      'docs/a.md': '# A\n',
-    })
+    const c = corpusFromText(
+      {
+        'docs/p.md': page('<a href="./completed/r.md">old</a>\n\n<a href="./a.md">live</a>'),
+        'docs/completed/r.md': '# R\n',
+        'docs/a.md': '# A\n',
+      },
+      { frozen: ['**/completed/**'] },
+    )
     const live = links(c)
       .that()
       .haveLiveTargets()

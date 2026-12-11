@@ -13,6 +13,11 @@
 
 ## Symptom
 
+At the native cutover the printed-type test is eess-ts-native's
+(crates/eess-ts-native/src/element_reads.rs `extends`, about line 243: word.is_match(text));
+packages/ts/src/predicates/type.ts no longer calls getType().getText(). The fix goes there, tied to
+0383's wrapper ruling.
+
 For a type alias, `extendType` tests a word-boundary regex against the alias's printed type
 (`element.getType().getText()` in `packages/ts/src/predicates/type.ts`). Measured with
 `extendType('BaseConfig')`:

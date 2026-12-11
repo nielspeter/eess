@@ -10,6 +10,11 @@
 
 ## Symptom
 
+At the native cutover `kind` is derived in eess-kernel-native
+(`crates/eess-kernel-native/src/format_json.rs`, about line 18: `configuration` when
+`bypass_filters`); `packages/core/src/format-json.ts` keeps only the type's union, which the fix
+widens. eess-md-native's builder.rs (about line 555) sets bypass on the box-mark finding.
+
 `--format json` derives `kind: 'configuration'` from `bypassFilters`
 (`packages/core/src/format-json.ts:55`), whose documented meaning is "the rule enforces nothing, so
 editing the code cannot clear it". [Plan 0454](../plans/completed/0454-box-marks-are-the-callers.md)'s unread box mark and [ADR-021](../../adr/021-a-predicate-that-cannot-judge-a-subject-says-so.md)'s undecided subject are

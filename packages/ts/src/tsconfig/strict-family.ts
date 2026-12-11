@@ -1,4 +1,6 @@
 import type { CompilerOptions } from 'ts-morph'
+import { nativeCalled, nativePassed } from '@nielspeter/eess/internal'
+import { nativeTsBoolean } from '../native-call.js'
 
 /**
  * The compiler flags that `strict: true` turns on implicitly. tsc resolves each
@@ -33,7 +35,9 @@ const STRICT_FAMILY_SET: ReadonlySet<string> = new Set(STRICT_FAMILY)
 export const STRICT_FAMILY_SIZE = STRICT_FAMILY.length
 
 export function isStrictFamily(key: string): key is StrictFamilyFlag {
-  return STRICT_FAMILY_SET.has(key)
+  return nativeCalled('isStrictFamily', '@nielspeter/eess-ts', nativePassed([key]), () => {
+    return STRICT_FAMILY_SET.has(key)
+  })
 }
 
 /**
@@ -45,7 +49,25 @@ export function isStrictFamily(key: string): key is StrictFamilyFlag {
  *   3. `false` (the TypeScript default before `strict`).
  */
 export function resolveFlag(opts: CompilerOptions, flag: StrictFamilyFlag): boolean {
-  const explicit = opts[flag]
-  if (explicit !== undefined) return Boolean(explicit)
-  return Boolean(opts.strict)
+  return nativeCalled('resolveFlag', '@nielspeter/eess-ts', nativePassed([opts, flag]), () => {
+    // What it reads of `opts`, as stock reads it (`strict` only where the flag is not set), as
+    // data; the engine decides (finding 5956's E22).
+    const explicit: unknown = opts[flag]
+    const strict: unknown = explicit === undefined ? opts.strict : undefined
+    const read = Object.fromEntries([
+      ['strict', described(strict)],
+      [flag, described(explicit)],
+    ])
+    return nativeTsBoolean('resolveFlag', [read, flag])
+  })
+}
+
+/** A caller's value as the engine reads it: as it is where JSON holds it, else described. */
+function described(v: unknown): unknown {
+  if (v === undefined) return { $undefined: true }
+  if (typeof v === 'number' && !Number.isFinite(v)) return { $number: String(v) }
+  if (typeof v === 'bigint') return { $bigint: v.toString() }
+  if (v === null || typeof v === 'boolean' || typeof v === 'number' || typeof v === 'string')
+    return v
+  return { $typeof: typeof v }
 }

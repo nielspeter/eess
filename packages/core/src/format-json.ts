@@ -1,7 +1,7 @@
+import { called as nativeCalled, kernelFormatted, passed as nativePassed } from './native-seam.js'
 import type { ArchViolation } from './violation.js'
 import { hasEvidence } from './collect-result.js'
 import type { EdgeCoverage } from './edge-coverage.js'
-import { commentSuppressions } from './comment-suppression.js'
 
 /**
  * Format violations as a JSON string.
@@ -112,106 +112,16 @@ export function formatViolationsJson(
    * rule in the process, because nothing resets between them. Same input,
    * different output depending on history.
    */
-  untested: readonly EdgeCoverage[] = [],
+  untested?: readonly EdgeCoverage[],
 ): string {
-  const errors = violations.filter((v) => (v.severity ?? 'error') === 'error').length
-  const output = {
-    summary: {
-      total: violations.length,
-      errors,
-      warnings: violations.length - errors,
-      reason: reason ?? null,
-      /**
-       * The denominator, carried by hand — plan 0235.
-       *
-       * `JSON.stringify` DROPS an array's own properties: an `ArchViolation[]`
-       * carrying `examined` serialises as a bare `[…]` and the evidence is
-       * simply gone. Measured: `JSON.stringify(Object.assign([1,2],{examined:7}))`
-       * is `[1,2]`.
-       *
-       * Without this line `--format json` would carry violations and no
-       * denominator, which forecloses the machine-readable half of
-       * [bug 0174](../../../work/bugs/0174-eess-ts-reports-a-clean-gate-with-no-denominator.md)
-       * — a green with no way for a consumer to tell a clean run from one that
-       * examined nothing. `null` when the caller handed over a bare array, which
-       * is itself the honest answer: no evidence was supplied.
-       */
-      examined: hasEvidence(violations) ? violations.examined : null,
-    },
-    // Bug 0015: an allowlist constrains edges, so a subject with none passes
-    // whatever the allowlist says. Reported rather than failed — for the `only*`
-    // family zero edges is maximal compliance, and only the reader can tell a
-    // dependency-free module from a rule that certified nothing. Always present
-    // (an empty array, not omitted) so a consumer can distinguish "none" from
-    // "this version does not report it".
-    untestedAllowlists: untested.map((c) => ({
-      rule: c.rule,
-      subjects: c.subjects,
-      edges: c.edges,
-    })),
-    // What inline `// eess-exclude` comments removed from this report.
-    // Structural rather than prose, for the same reason `untestedAllowlists` is:
-    // the agent reading this document needs identities it can act on, not a
-    // sentence to grep. Always present — an empty array, not omitted — so a
-    // consumer can tell "nothing was suppressed" from "this version does not
-    // report it".
-    //
-    // Every other filter in the pipeline discloses itself; this one did not,
-    // which after bug 0041 made it the widest silent filter we ship.
-    commentSuppressed: commentSuppressions().map((c) => ({
-      ruleId: c.ruleId,
-      file: c.file,
-    })),
-    violations: violations.map((v) => ({
-      rule: v.rule,
-      ruleId: v.ruleId ?? null,
-      severity: v.severity ?? 'error',
-      element: v.element,
-      // `null`, not `''`/`1`, when there is no source location. A configuration
-      // finding reports that a RULE enforces nothing; it has no line, and saying
-      // `"file": "", "line": 1` states one that looks real (bug 0047). A human
-      // skims past it; an agent may open it or anchor an edit to it.
-      //
-      // `null` rather than omission, and consistent with the rest of this
-      // document — `ruleId`, `because`, `suggestion`, `docs` and `measured` all
-      // null when absent, so a consumer already handles the idiom here.
-      file: v.file === '' ? null : v.file,
-      line: v.file === '' ? null : v.line,
-      // What kind of finding this is, which drives what the reader should DO:
-      // `'violation'` — the code is wrong, edit the named file;
-      // `'configuration'` — the RULE enforces nothing, so editing the code
-      // cannot clear it. This distinction was absent from the payload entirely,
-      // so an agent could not tell them apart by any field.
-      //
-      // A string rather than a boolean, decided deliberately. There are twelve
-      // configuration-finding producers with materially different causes — an
-      // empty selector, a dead glob, a rule with no condition, a preset that
-      // discovered nothing — and someone will want to distinguish them. A
-      // boolean leaves nowhere to put that; adding a second overlapping field
-      // later is worse than one field with room in it. This is the agent
-      // contract, so the cost of the wrong shape is permanent.
-      //
-      // Not named after `bypassFilters`: the consumer cares what the finding
-      // IS, not which of our filters it happens to survive.
-      kind: v.bypassFilters === true ? 'configuration' : 'violation',
-      message: v.message,
-      because: v.because ?? null,
-      suggestion: v.suggestion ?? null,
-      docs: v.docs ?? null,
-      codeFrame: v.codeFrame ?? null,
-      // Bug 0012's measurement, on the wire. Without it the ratchet is
-      // machine-readable only inside the baseline file, and a dashboard wanting
-      // the number has to regex it back out of the message — which is the
-      // fragility bug 0012 was filed about.
-      measured: v.measured ?? null,
-      // Bug 0239. A finding about a relationship concerns several files and is
-      // reported at one of them; a consumer that filters by `file` needs the
-      // rest or it reproduces the very bug this field was added to fix. This is
-      // the documented agent-actionable stream, so omitting it would make the
-      // changeset's own advice — "read `relatedFiles` too" — impossible to
-      // follow through the interface CLAUDE.md points agents at.
-      relatedFiles: v.relatedFiles ?? null,
-    })),
-  }
-  return JSON.stringify(output, null, 2)
+  const given = nativePassed([violations, reason, untested])
+  if (untested === undefined) untested = []
+  return nativeCalled('formatViolationsJson', '@nielspeter/eess', given, () => {
+    // The native kernel's formatter (finding 5201): the evidence carried as data, which `JSON.stringify`
+    // drops from an array; the comment suppressions are the run's, which the native kernel holds.
+    const list = hasEvidence(violations)
+      ? { violations: [...violations], evidence: { examined: violations.examined } }
+      : violations
+    return kernelFormatted('formatViolationsJson', list, [reason ?? null, untested])
+  })
 }

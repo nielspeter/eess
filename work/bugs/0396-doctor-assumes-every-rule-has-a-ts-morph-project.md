@@ -62,17 +62,24 @@ export default [
 
 ## Root cause
 
+At the native cutover doctor no longer reaches ts-morph for an eess-md rule: native declines by name
+(ArchConfigError 'eess-native declined rule "diagnose()" (value-not-data)' from
+packages/ts/src/native-diagnose.ts), but the throw still escapes runDoctor
+(packages/ts/src/cli/commands/doctor.ts) with a stack and exit 1; empty-project-advice.ts is gone
+and diagnose.ts (about lines 53 and 290) no longer read the project. The fix is to diagnose
+kernel-dialect rules, or report the decline per file.
+
 `doctor` reads each rule's project through `DiagnosableRule.getProject`, typed as returning a
-ts-morph `ArchProject` (`packages/ts/src/core/diagnose.ts:53`). The kernel's builder returns its
-own generic project `P` (`packages/core/src/rule-builder.ts:276-278`); for eess-md that is the
+ts-morph `ArchProject` (`packages/ts/src/core/diagnose.ts:39`). The kernel's builder returns its
+own generic project `P` (`packages/core/src/rule-builder.ts:269-271`); for eess-md that is the
 markdown corpus. Two places then call `getSourceFiles()` on it:
 
-- `diagnose()`, which takes `rule.getProject?.() ?? project` (`packages/ts/src/core/diagnose.ts:290`)
+- `diagnose()`, which takes `rule.getProject?.() ?? project` (`packages/ts/src/core/diagnose.ts` line 290 at 8595143)
   and throws at `loadedNothing(target)` (`:386`, calling `getSourceFiles()` at
-  `packages/ts/src/core/empty-project-advice.ts:75`), inside `doctor`'s per-file `try`, so it is
+  `packages/ts/src/core/empty-project-advice.ts` line 75 at 8595143), inside `doctor`'s per-file `try`, so it is
   caught;
-- `orphanExclusions()` (`packages/ts/src/core/orphan-exclusions.ts:155` collects it, `:129` and
-  `:197` iterate it), called after that loop (`packages/ts/src/cli/commands/doctor.ts:202`), so
+- `orphanExclusions()` (`packages/ts/src/core/orphan-exclusions.ts` line 155 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-ts-native/src/eval/diagnose.rs`) collects it, `:129` and
+  `:197` iterate it), called after that loop (`packages/ts/src/cli/commands/doctor.ts` line 202 at 8595143), so
   it is not.
 
 Rule files are loaded at runtime, so nothing at compile time checks that the value is a ts-morph

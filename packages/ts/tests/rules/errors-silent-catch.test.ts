@@ -11,7 +11,6 @@ import {
   functionNoSilentCatch,
   moduleNoSilentCatch,
 } from '../../src/rules/errors.js'
-import { findSilentCatches } from '../../src/conditions/catch-analysis.js'
 
 const fixturesDir = path.resolve(import.meta.dirname, '../fixtures/rules')
 const tsconfigPath = path.join(fixturesDir, 'tsconfig.json')
@@ -334,70 +333,5 @@ describe('moduleNoSilentCatch() — module variant', () => {
         .satisfy(moduleNoSilentCatch())
         .check()
     }).not.toThrow()
-  })
-})
-
-describe('findSilentCatches() — destructured catch bindings', () => {
-  function createNonStrictProject() {
-    return new Project({
-      useInMemoryFileSystem: true,
-      compilerOptions: { strict: false, useUnknownInCatchVariables: false },
-    })
-  }
-
-  it('passes when destructured property is referenced', () => {
-    const proj = createNonStrictProject()
-    const sf = proj.createSourceFile(
-      't.ts',
-      'function f() { try { x() } catch ({ message }) { console.log(message) } }',
-    )
-    const fn = sf.getFunctions()[0]!
-    const results = findSilentCatches(fn.getBody()!)
-    expect(results).toHaveLength(0)
-  })
-
-  it('catches destructured binding where no property is referenced', () => {
-    const proj = createNonStrictProject()
-    const sf = proj.createSourceFile(
-      't.ts',
-      'function f() { try { x() } catch ({ message }) { return null } }',
-    )
-    const fn = sf.getFunctions()[0]!
-    const results = findSilentCatches(fn.getBody()!)
-    expect(results).toHaveLength(1)
-    expect(results[0]!.message).toContain('never references it')
-  })
-
-  it('passes when at least one destructured property is referenced', () => {
-    const proj = createNonStrictProject()
-    const sf = proj.createSourceFile(
-      't.ts',
-      'function f() { try { x() } catch ({ message, code }) { console.log(message) } }',
-    )
-    const fn = sf.getFunctions()[0]!
-    const results = findSilentCatches(fn.getBody()!)
-    expect(results).toHaveLength(0)
-  })
-
-  it('handles array destructured catch binding — referenced', () => {
-    const proj = createNonStrictProject()
-    const sf = proj.createSourceFile(
-      't.ts',
-      'function f() { try { x() } catch ([code, msg]) { console.log(msg) } }',
-    )
-    const fn = sf.getFunctions()[0]!
-    const results = findSilentCatches(fn.getBody()!)
-    expect(results).toHaveLength(0)
-  })
-
-  it('handles array destructured catch binding — unreferenced', () => {
-    const proj = createNonStrictProject()
-    const sf = proj.createSourceFile(
-      't.ts',
-      'function f() { try { x() } catch ([code, msg]) { return null } }',
-    )
-    const fn = sf.getFunctions()[0]!
-    const results = findSilentCatches(fn.getBody()!)
-    expect(results).toHaveLength(1)
   })
 })

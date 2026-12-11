@@ -27,6 +27,11 @@ three `if`s:
 
 ## Root cause
 
+At the native cutover the class's member list is built in eess-ts-native
+(`crates/eess-ts-native/src/reader.rs` `member_complexity`, about line 3238), still without static
+blocks or functions in property values; `callableMembers` no longer exists in
+`packages/ts/src/rules/metrics.ts`.
+
 The metrics rules measure callable members — declared methods, constructors and accessors, and
 properties whose value is a function (`callableMembers` in `packages/ts/src/rules/metrics.ts`). None
 of the three positions is one.

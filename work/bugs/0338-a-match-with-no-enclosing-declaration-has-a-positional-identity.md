@@ -77,14 +77,20 @@ Phase 1.
 
 ## Root cause
 
-`identifyMatches` (`packages/ts/src/conditions/match-identity.ts:44`) buckets by
+At the native cutover match identities are eess-ts-native's
+(crates/eess-ts-native/src/match_identity.rs `Identities`, about line 309, fed by eval_rest.rs
+`match_name`, about line 1160), which keep stock 8595143's kind-named bucket and ordinal;
+packages/ts/src/conditions/match-identity.ts is gone, and a finding with no identity is keyed by
+eess-kernel-native's `subject_of` (violation.rs, about line 476). The fix goes there.
+
+`identifyMatches` (`packages/ts/src/conditions/match-identity.ts` line 44 at 8595143) buckets by
 `getElementName(node)` and appends an ordinal within the bucket. For a match with no enclosing named
 declaration — a call at top level, a catch in module scope — `getElementName` answers with the
 node's KIND (`CallExpression`, `CatchClause`), so every such match in a file shares one bucket and
 is told apart only by position. That module's own docstring rejects a per-file counter; for these
 matches it degenerates into one.
 
-The file-level findings in `packages/ts/src/conditions/body-analysis-module.ts:44` and `:157` set no
+The file-level findings in `packages/ts/src/conditions/body-analysis-module.ts` line 44 at 8595143 and `:157` set no
 `identity` at all, so their baseline subject is `element::message`, and the message names the file
 without a line.
 
@@ -219,7 +225,7 @@ a match **with** one that a second namer cannot see. Review of PR #151 flagged t
 the three candidates, tick their boxes, and this survives with nothing pointing at it.
 
 - **Teach `getStructuralName`** to name an arrow or function expression held in a `PropertyAssignment`
-  (`packages/ts/src/core/violation.ts:56` names one only when the parent is a `VariableDeclaration`).
+  (`packages/ts/src/core/violation.ts` line 56 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-ts-native/src/match_identity.rs`) names one only when the parent is a `VariableDeclaration`).
   Blast radius: `enclosingScopeName` feeds `getElementName`, so this moves element names for every
   condition, and element names are baseline keys.
 - **Share the derivation instead.** `models/arch-function.ts` already computes the good name —

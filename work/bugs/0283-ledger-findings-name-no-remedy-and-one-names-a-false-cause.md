@@ -29,7 +29,7 @@ message the author follows is what decides which list the token lands in._
 
 ### 1. `ledger/unknown-state` names the vocabulary it wanted, never the option
 
-From `packages/md/src/rules/ledger.ts:249-256`:
+From `packages/md/src/rules/ledger.ts` lines 249-256 at 8595143:
 
 ```
 State: Promoted is not a state this corpus declares — expected one of
@@ -44,7 +44,7 @@ the call, and neither the message nor the rationale says so.
 
 ### 2. `ledger/state-folder-mismatch`, second branch, asserts a move that was made
 
-From `packages/md/src/rules/ledger.ts:270-276`, on a file that **is** in a folder,
+From `packages/md/src/rules/ledger.ts:109-115`, on a file that **is** in a folder,
 just not one the caller declared:
 
 ```
@@ -67,18 +67,24 @@ does not say which side to change.
 
 ## Root cause — corrected twice
 
+At the native cutover the ledger messages are eess-md-native's
+(`crates/eess-md-native/src/ledger.rs` about line 866 for the unknown state and line 893 for 'the
+move-to-done was never made (orphaned close)'), still with no remedy line;
+`packages/md/src/rules/ledger.ts` is calls into the engine, so the fix goes in the crate and its
+recorded ledger cases.
+
 **First version.** Said the local five-parameter helper at
-`packages/md/src/rules/ledger.ts:215-228` is why no finding carries a `Fix:` line.
+`packages/md/src/rules/ledger.ts` lines 215-228 at 8595143 is why no finding carries a `Fix:` line.
 Wrong as a _reason_: the helper is not the only constructor.
 
 **Second version.** "Corrected" that to say a `honestyAtClose` finding _can_ carry
 a `Fix:` line, citing the kernel's zero-examined finding. **That correction was
 itself false, and it broke a true conclusion.** `configFinding`
-(`packages/core/src/vacuity-findings.ts:39-53`) sets `suggestion: message` —
+(`packages/core/src/vacuity-findings.ts` lines 39-53 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-kernel-native/src/vacuity.rs`)) sets `suggestion: message` —
 byte-identical, deliberately, its JSDoc saying "`suggestion` is the message — its
 own remedy, never the author's", citing ts-archunit bug 0021. Every emitter then suppresses the line
-via `remedyRepeatsMessage` (`packages/core/src/violation.ts:189-191`) at
-`packages/core/src/format.ts:54`. Measured: `suggestion === message` is `true`, and
+via `remedyRepeatsMessage` (`packages/core/src/violation.ts` lines 189-191 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-kernel-native/src/violation.rs`)) at
+`packages/core/src/format.ts` line 54 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-kernel-native/src/format.rs`). Measured: `suggestion === message` is `true`, and
 the rendered output contains no `Fix:`.
 
 Worse, the first version **carried the sentence that proves this** — "the emitters
@@ -100,7 +106,7 @@ line, for **two independent reasons**:
 
 **And the helper is not the blocker.** The kernel already stamps a rule-level
 suggestion onto any violation lacking one
-(`packages/core/src/execute-rule.ts:127-128`). A `.rule({ suggestion })` would
+(`packages/core/src/execute-rule.ts` lines 127-128 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-kernel-native/src/terminal.rs`)). A `.rule({ suggestion })` would
 reach `ledger/unknown-state` today.
 
 **The reason that cheap fix is wrong is the finding.** `headerRule` is one chain
@@ -115,17 +121,17 @@ rule-level suggestion on a multi-branch rule. This fix would be the first, so
 ## Three ways to reach per-finding, not one
 
 The second version asserted the local helper is "the sole exception in the
-dialect". **False.** `packages/md/src/builders/vocabulary.ts:133-150` is a second
+dialect". **False.** `packages/md/src/builders/vocabulary.ts` lines 133-150 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-md-native/src/terms_rule.rs`) is a second
 hand-built violation, and unlike the ledger helper it threads `ctx.suggestion`,
 `ctx.because`, `ctx.docs` and `ctx.ruleId` off the condition context.
 
 So there are three options, not the one the record previously named:
 
-| option                                              | cost                                               |
-| --------------------------------------------------- | -------------------------------------------------- |
-| sixth optional parameter on the local helper        | smallest; keeps a second adapter in the dialect    |
-| read the remedy off `ConditionContext`              | the shape `vocabulary.ts:147` already demonstrates |
-| converge on `mdViolation` (`model/violation.ts:13`) | also returns `ruleId`, `docs`, `codeFrame`         |
+| option                                                                                                                                                         | cost                                                               |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| sixth optional parameter on the local helper                                                                                                                   | smallest; keeps a second adapter in the dialect                    |
+| read the remedy off `ConditionContext`                                                                                                                         | the shape `vocabulary.ts` line 147 at 8595143 already demonstrates |
+| converge on `mdViolation` (`model/violation.ts` line 13 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-md-native/src/findings.rs`)) | also returns `ruleId`, `docs`, `codeFrame`                         |
 
 The third is the only one that closes the adjacent gap: ledger findings carry no
 `ruleId` either, so a consumer filtering them keys on `rule`, which holds an id for
@@ -227,7 +233,7 @@ print is required.
       right.
 - [x] Confirmed the kernel's rule-level stamp exists and would reach the finding.
 - [x] Confirmed `headerRule` emits two rule ids from one chain — 0124's trap.
-- [x] Confirmed `vocabulary.ts:133-150` is a second hand-built violation that does
+- [x] Confirmed `vocabulary.ts` lines 133-150 at 8595143 is a second hand-built violation that does
       thread the context, falsifying "sole exception".
 - [x] Confirmed branch ②'s message and `because` are both false on a file in a
       declared folder.

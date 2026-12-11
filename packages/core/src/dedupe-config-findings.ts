@@ -1,3 +1,7 @@
+import type { ArchViolation } from './violation.js'
+import { isRecord } from './type-guards.js'
+import { kernelCall } from './native-seam.js'
+
 /**
  * One option, one finding — ts-archunit's plan 0074, deciding 0069's appendix item 4. Built for a
  * preset's fan-out, it collapses every configuration finding a run repeats (bug 0461), so the note
@@ -48,113 +52,29 @@
  * single authored mistake, and `bypassFilters` is exactly the flag that marks
  * one.
  */
-import type { ArchViolation } from './violation.js'
-// The ids that are never collapsed — see `keyFor`. Imported rather than
-// re-listed: `emitter-findings.ts` declares them and owns the set, so the next
-// id is added in one place. A second local list here is how this guard would
-// silently stop covering a fifth id.
-import { EMITTER_IDS } from './emitter-findings.js'
 
 /**
- * How the surviving finding states the fan-out it stands for.
+ * Collapse each configuration finding a run repeats under one key (file, rule id or description,
+ * element; never an emitter's own finding), a preset's fan-out among them: the first kept, on a copy
+ * whose message and remedy say how many times it was reported. Order-preserving.
  *
- * Only what the collapse knows: how many times the key `(file, id, element)` was reported in this
- * run. Not how many rules (one rule can report a key twice), not that the reports were one finding,
- * and not that one edit clears them: where a producer's `element` is a location rather than a cause,
- * two causes on one line share a key (bug 0621). Whether the rules can enforce anything is the
- * finding's own message to say. Bug 0461: this used to read "this one option generated N rules that
- * cannot enforce anything", true of a preset's dead glob or empty selector (whose messages say so
- * themselves) and false of every other finding the key merges: an unread box mark, an undecided
- * subject, an instrument that ran out, each reported by hand-written rules that enforce.
- */
-function affectedNote(count: number): string {
-  return ` Reported ${String(count)} times in this run under this rule id and subject; listed once.`
-}
-
-/**
- * Collapse each configuration finding a run repeats under one key, a preset's fan-out among them.
- *
- * Order-preserving, keeping the **first** occurrence, so the report reads in
- * the order the rules were declared rather than in hash order.
+ * The native kernel's (finding 5209): it answers the place of each finding it keeps in what it was
+ * handed, and the message and remedy of one it folded others into.
  */
 export function dedupeConfigFindings(violations: readonly ArchViolation[]): ArchViolation[] {
-  // Count first, then emit. A single pass that appends the note on first sight
-  // cannot know the total yet, and appending it on the last sight would reorder
-  // the report.
-  const counts = new Map<string, number>()
-  for (const violation of violations) {
-    const key = keyFor(violation)
-    if (key === undefined) continue
-    counts.set(key, (counts.get(key) ?? 0) + 1)
-  }
-
-  const emitted = new Set<string>()
-  const result: ArchViolation[] = []
-  for (const violation of violations) {
-    const key = keyFor(violation)
-    if (key === undefined) {
-      result.push(violation)
-      continue
-    }
-    if (emitted.has(key)) continue
-    emitted.add(key)
-    const total = counts.get(key) ?? 1
-    if (total === 1) {
-      result.push(violation)
-      continue
-    }
-    // The note goes on `message` AND `suggestion`. They are separate fields with
-    // separate consumers — the terminal prints `Fix:` from `suggestion`, and
-    // `--format json` carries both — and a reader who sees only one of them
-    // otherwise learns a different number of affected rules from each.
-    result.push({
-      ...violation,
-      message: violation.message + affectedNote(total),
-      suggestion:
-        violation.suggestion === undefined ? undefined : violation.suggestion + affectedNote(total),
-    })
-  }
-  return result
-}
-
-/**
- * The dedupe key, or `undefined` for a finding that must never be collapsed.
- *
- * `undefined` for anything that is not a configuration finding, and for a
- * configuration finding with no `element` to key on — a missing key must mean
- * "keep it", never "merge everything that lacks one".
- */
-function keyFor(violation: ArchViolation): string | undefined {
-  if (violation.bypassFilters !== true) return undefined
-  const identity = violation.ruleId ?? violation.rule
-  // `'unnamed'` is `TerminalBuilder.describeRule()`'s SENTINEL, not an identity.
-  // A family that never overrides it gives every one of its rules the same key,
-  // so distinct rules merged and the survivor claimed they were "one edit" —
-  // measured on three different `duplicateBodies` detectors in plan 0099. A
-  // missing key must mean "keep it", never "merge everything that lacks one",
-  // which is the rule the empty-string guard beside this already follows.
-  if (identity === '' || identity === 'unnamed') return undefined
-  if (violation.element === '' || violation.element === 'unnamed') return undefined
-  // An emitter finding is about a VERDICT, not about a rule's narrowing, so the
-  // collapse's premise — one authored option fanned out by a preset — never
-  // holds for it. Each one stands for a different builder that hands back no
-  // evidence, and each is its own edit in its own place.
-  //
-  // It cannot be told apart by shape: `emitter-findings.ts` sets
-  // `element: ruleId` (the fault is the verdict, so there is no place in anyone's
-  // code to point at) and `file: ''`, so the key degenerates to `('' , id, id)`
-  // and every occurrence in a run merges. Measured before this guard: three
-  // hand-rolled builders in one rule file reported as ONE finding whose note said
-  // they were "one edit". They are three edits — the case 0069's appendix decides
-  // the other way ("two different `shared` entries that both match nothing are
-  // two findings, because they are two edits").
-  //
-  // **Keyed on the id set, not on the `element === identity` shape.** A first cut
-  // refused a key whenever the element repeated the identity, and that is too
-  // broad: a real rule with a real narrowing and no glob to name does the same,
-  // and two instances of it genuinely ARE one edit — `the-floor.test.ts`'s
-  // "CONTROL: genuinely identical findings still collapse" reds on it, over
-  // `smells.duplicateBodies(p).minLines(500)`.
-  if (EMITTER_IDS.has(identity)) return undefined
-  return `${violation.file} ${identity} ${violation.element}`
+  const kept = kernelCall('dedupeConfigFindings', [violations])
+  return (Array.isArray(kept) ? kept : []).flatMap((k): ArchViolation[] => {
+    const at = isRecord(k) ? k['at'] : undefined
+    const v = typeof at === 'number' ? violations[at] : undefined
+    if (v === undefined || !isRecord(k)) return []
+    if (typeof k['message'] !== 'string') return [v]
+    const suggestion = k['suggestion']
+    return [
+      {
+        ...v,
+        message: k['message'],
+        suggestion: typeof suggestion === 'string' ? suggestion : undefined,
+      },
+    ]
+  })
 }

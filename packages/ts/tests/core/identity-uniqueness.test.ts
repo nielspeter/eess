@@ -25,121 +25,11 @@ import { describe, it, expect } from 'vitest'
 import { Project, ts } from 'ts-morph'
 import type { ArchProject } from '../../src/core/project.js'
 import type { ArchViolation } from '@nielspeter/eess'
-import { disambiguateIdentities } from '@nielspeter/eess/internal'
 import { modules } from '../../src/builders/module-rule-builder.js'
 import { hashViolation } from '../../src/helpers/baseline.js'
 
 const real = (vs: ArchViolation[]): ArchViolation[] => vs.filter((v) => v.bypassFilters !== true)
 const hashes = (vs: ArchViolation[]): number => new Set(vs.map((v) => hashViolation(v))).size
-
-/** A violation with only the fields identity is built from. */
-function violation(element: string, message: string, identity?: string): ArchViolation {
-  return {
-    rule: 'r',
-    element,
-    file: `/src/${element}`,
-    line: 1,
-    message,
-    ...(identity !== undefined ? { identity } : {}),
-  }
-}
-
-describe('the mechanism: only a collision is touched', () => {
-  it('a unique subject is returned byte-identical — the theorem the empty migration rests on', () => {
-    const input = [
-      violation('a.ts', 'first'),
-      violation('b.ts', 'second'),
-      violation('c.ts', 'third', 'explicit'),
-    ]
-    const out = disambiguateIdentities(input)
-    // Not merely equal — the SAME objects, so nothing downstream can observe a rewrite.
-    expect(out).toBe(input)
-    expect(out.map((v) => v.identity)).toEqual([undefined, undefined, 'explicit'])
-  })
-
-  it('the FIRST of a colliding pair keeps its subject; only the second moves', () => {
-    // This is the whole migration story. An adopter's baseline holds one entry for the pair,
-    // recorded under the bare subject — that entry must still match, or a fix for a fail-open
-    // becomes a mass false-red.
-    const out = disambiguateIdentities([violation('x.ts', 'same'), violation('x.ts', 'same')])
-    expect(out[0]?.identity).toBeUndefined()
-    expect(out[1]?.identity).toBe('x.ts::same#1')
-    expect(hashes(out)).toBe(2)
-  })
-
-  it('a third and fourth sibling keep counting', () => {
-    const out = disambiguateIdentities([
-      violation('x.ts', 'same'),
-      violation('x.ts', 'same'),
-      violation('x.ts', 'same'),
-    ])
-    expect(out.map((v) => v.identity)).toEqual([undefined, 'x.ts::same#1', 'x.ts::same#2'])
-    expect(hashes(out)).toBe(3)
-  })
-
-  it('a generated suffix never lands on a subject a producer already emits', () => {
-    // THREE members of the colliding group, not two, and that is the whole point of the row.
-    //
-    // With two, the reservation is never exercised: only ONE candidate is generated, so
-    // deleting `taken.add(...)` changes nothing and the mutation survives the entire suite.
-    // Measured on `[X, X, X, X#1]` — with the reservation `X, X#2, X#3, X#1` (4 distinct);
-    // without it `X, X#2, X#2, X#1`, which reintroduces the collision this function exists to
-    // remove. The guard for a defect has to reach the second iteration of the loop that
-    // causes it.
-    const out = disambiguateIdentities([
-      violation('a.ts', 'm', 'X'),
-      violation('b.ts', 'm', 'X'),
-      violation('c.ts', 'm', 'X'),
-      violation('d.ts', 'm', 'X#1'),
-    ])
-    expect(out.map((v) => v.identity)).toEqual(['X', 'X#2', 'X#3', 'X#1'])
-    expect(hashes(out)).toBe(4)
-  })
-
-  it('two findings under DIFFERENT rules are not a collision, and neither moves', () => {
-    // `hashViolation` is `rule::subject`, so these already hash apart and were never ambiguous.
-    // The first draft grouped on the subject alone and suffixed the second anyway — moving a
-    // baseline entry that had no collision, which is precisely the failure this mechanism
-    // exists to prevent, committed by the mechanism.
-    //
-    // Reachable by construction: several builders mix `metadata?.id ?? description` with a
-    // bare `description` inside one batch. Asserted with two rule strings because a fixture
-    // sharing `rule` agrees under either grouping and proves nothing.
-    const a: ArchViolation = { ...violation('x.ts', 'same'), rule: 'rule one' }
-    const b: ArchViolation = { ...violation('x.ts', 'same'), rule: 'rule two' }
-    expect(hashViolation(a)).not.toBe(hashViolation(b)) // distinct BEFORE the mechanism runs
-
-    const out = disambiguateIdentities([a, b])
-    expect(out.map((v) => v.identity)).toEqual([undefined, undefined])
-  })
-
-  it('and a collision WITHIN one rule still separates when another rule shares the subject', () => {
-    // The pair under `rule one` collides and must separate; the lone `rule two` finding shares
-    // their subject but not their rule, so it must be left alone. This is the row that fails if
-    // the group key drops `rule` in either direction.
-    const out = disambiguateIdentities([
-      { ...violation('x.ts', 'same'), rule: 'rule one' },
-      { ...violation('x.ts', 'same'), rule: 'rule one' },
-      { ...violation('x.ts', 'same'), rule: 'rule two' },
-    ])
-    expect(out.map((v) => v.identity)).toEqual([undefined, 'x.ts::same#1', undefined])
-    expect(hashes(out)).toBe(3)
-  })
-
-  it('the mechanism and the hash read the same subject — one definition, not two', () => {
-    // `hashViolation` now CALLS `subjectOf` rather than spelling the formula out again. The
-    // first draft kept a private copy in `core/` on the reasoning that `core/` must not depend
-    // on `helpers/` — true, but the dependency runs the other way, and `helpers/baseline.ts`
-    // already imported from `core/`. A copy plus a test that the copies agree was strictly
-    // worse: the test could only compare them over a fixture it built, and that fixture shared
-    // every field, so it agreed under any formula at all.
-    const a = violation('same.ts', 'msg')
-    const b = violation('same.ts', 'msg')
-    expect(hashViolation(a)).toBe(hashViolation(b))
-    const out = disambiguateIdentities([a, b])
-    expect(hashViolation(out[0]!)).not.toBe(hashViolation(out[1]!))
-  })
-})
 
 describe('bug 0064: two spellings that resolve to one module', () => {
   /** `@app/*` and a relative path both reach `/src/legacy/index.ts`. */
@@ -168,7 +58,7 @@ describe('bug 0064: two spellings that resolve to one module', () => {
         .that()
         .resideInFolder('**/src/feature/**')
         .should()
-        .notImportFromCondition('**/src/legacy/**')
+        .notImportFrom('**/src/legacy/**')
         .violations(),
     )
 

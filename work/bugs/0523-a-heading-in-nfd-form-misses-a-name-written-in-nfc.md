@@ -11,6 +11,11 @@
 
 ## Symptom
 
+At the native cutover the exact match and near-miss test are in eess-md-native
+(`crates/eess-md-native/src/corpus_rule.rs` `is_near_miss` about line 1102, `rules2.rs` about line
+119, `model.rs` about line 316); name-match.ts and label.ts are removed. NFC normalisation goes
+there.
+
 eess-md matches a section name exactly (`matchName`, `packages/md/src/model/name-match.ts`), and its
 near-miss test (`isNearMiss`, `packages/md/src/model/label.ts`) folds only ASCII case and whitespace.
 A heading typed as `Résumé` in decomposed form (NFD: `e` + U+0301) is a different string from the name

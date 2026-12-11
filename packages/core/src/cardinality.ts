@@ -1,4 +1,4 @@
-/**
+import { called as nativeCalled, passed as nativePassed } from './native-seam.js' /**
  * The cardinality exemption, keyed so that only this library can set it.
  *
  * Plan 0074 (R3b), and specifically constraint 2 of 0069's appendix:
@@ -80,5 +80,7 @@ export function marksAssertsCardinality<T extends object>(condition: T): T {
 
 /** Is this condition satisfied by an empty selection? */
 export function assertsCardinality(condition: object): boolean {
-  return CARDINALITY_ASSERTERS.has(condition)
+  return nativeCalled('assertsCardinality', '@nielspeter/eess', nativePassed([condition]), () => {
+    return CARDINALITY_ASSERTERS.has(condition)
+  })
 }

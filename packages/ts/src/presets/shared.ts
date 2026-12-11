@@ -1,4 +1,4 @@
-import type { ArchViolation, ReportMode, OutputFormat } from '@nielspeter/eess'
+import type { ReportMode, OutputFormat } from '@nielspeter/eess'
 import type { CollectResult } from '@nielspeter/eess'
 
 /**
@@ -15,14 +15,14 @@ import {
   ArchRuleError,
   validateOverrides,
   mergeCollectResults,
-  collectResult,
 } from '@nielspeter/eess'
 import { callerAggregates } from '../core/execute-rule.js'
-import { UNSUPPRESSABLE, readReportMode } from '@nielspeter/eess/internal'
+import { nativeDecline, nativePresetFinding, readReportMode } from '@nielspeter/eess/internal'
 import type { Predicate } from '@nielspeter/eess'
 import type { Located } from '../predicates/identity.js'
 import { resideInFile, resideInFolder } from '../predicates/identity.js'
 import { or } from '../core/combinators.js'
+import { recordedAs } from '../core/recorded.js'
 import type { RuleMetadata } from '@nielspeter/eess'
 import type { RuleBuilderLike } from '@nielspeter/eess'
 
@@ -107,35 +107,41 @@ export function presetDeclarationSpelling(id: string): string {
 }
 
 /**
+ * A configuration finding this preset made: the receipt of the violations whose `ruleId`s are
+ * `ruleIds`, in order. Whether it exists is decided here, by the preset's own conditions; its text
+ * is the engine's (finding 6013): the receipt of the same kind in the engine's expansion of this
+ * call, read when the finding is first read. The kernel's preset hook compares the kinds this call
+ * made with the expansion's at that first read, and a difference declines the call by name, before
+ * anything is emitted; so does a call that is not data, which has no expansion.
+ *
+ * `examined: 0` and honest: these are CONFIGURATION findings, not rules that examined units. The
+ * receipt carries a violation, so the emitter's evidence gate passes it through untouched (ADR-014
+ * §4 — a value already carrying a finding is red, and the emitter adds nothing to it).
+ */
+export function configurationFinding(ruleIds: readonly string[]): RuleBuilderLike[] {
+  return [
+    nativePresetFinding(ruleIds.join('\n')) ?? {
+      violations: () =>
+        nativeDecline(
+          'eess-ts',
+          ruleIds[0] ?? 'preset',
+          'rule-kind-not-ported',
+          "a preset's configuration finding made outside a call of the preset the engine expands, " +
+            'so no expansion holds its text',
+        ),
+    },
+  ]
+}
+
+/**
  * Guard a preset's *discovery* step (ADR-008 / plan 0067): if a glob discovered
  * no subjects, return a failing rule carrying a config-level meta-finding rather
  * than silently generating no rules — the false green a boundaries/layers preset
  * must never produce. The finding bypasses diff/baseline so it survives the
- * standard CI mode.
+ * standard CI mode; its glob, remedy and text are the engine's.
  */
-export function assertDiscovered(
-  discovered: readonly unknown[],
-  finding: { id: string; glob: string; remedy: string },
-): RuleBuilderLike[] {
-  if (discovered.length > 0) return []
-  const violation: ArchViolation = {
-    rule: finding.id,
-    ruleId: finding.id,
-    element: finding.id,
-    file: '',
-    line: 0,
-    message: `Discovery matched 0 subjects for glob '${finding.glob}'. ${finding.remedy}`,
-    because:
-      'a preset that discovers nothing generates no rules, so the whole preset silently certifies nothing',
-    suggestion: finding.remedy,
-    severity: 'error',
-    bypassFilters: true,
-  }
-  // `examined: 0` and honest: these are CONFIGURATION findings, not rules that
-  // examined units. The receipt carries a violation, so the emitter's evidence
-  // gate passes it through untouched (ADR-014 §4 — a value already carrying a
-  // finding is red, and the emitter adds nothing to it).
-  return [{ violations: () => collectResult([violation], { examined: 0 }) }]
+export function assertDiscovered(discovered: readonly unknown[], id: string): RuleBuilderLike[] {
+  return discovered.length > 0 ? [] : configurationFinding([id])
 }
 
 /**
@@ -164,20 +170,11 @@ export function assertDiscovered(
  * `validateOverrides` writes a line to stderr and returns `void`. That is not a
  * signal: measured, `'…/no-silent-cach': 'error'` left the rule at `warn`, the
  * build passed, and the printed warning never reached the exit code. A rule the
- * author asked to escalate silently did not.
- *
- * ## Why a sibling rather than changing `validateOverrides`
- *
- * That function is re-exported from `src/presets/index.ts` and documented with a
- * `void` signature. Changing it to return rules is a **published API break** for
- * a fault this bug concedes is low-frequency, and the user-visible outcome is
- * identical either way — so it stays as it is and this sits beside it. ADR-008
- * rule 6 says guard the guard, not break the API.
- *
- * `PresetBaseOptions` now types the key as a literal union, so most typos never
- * reach here at all. This covers what a type cannot: JavaScript consumers, a
- * dynamically-built overrides object, and `agent-guardrails`' template-literal
- * ids, where the API segment is open by construction.
+ * author asked to escalate silently did not. `PresetBaseOptions` types the key as
+ * a literal union, so most typos never reach here; this covers what a type
+ * cannot: JavaScript consumers, a dynamically-built overrides object, and
+ * `agent-guardrails`' template-literal ids. One violation per unknown key, in
+ * `Object.keys` order.
  */
 export function overrideFindings(
   overrides: Partial<Record<string, RuleSeverity>> | undefined,
@@ -187,47 +184,18 @@ export function overrideFindings(
   const known = new Set(knownIds)
   const unknown = Object.keys(overrides).filter((key) => !known.has(key))
   if (unknown.length === 0) return []
-
-  const violations: ArchViolation[] = unknown.map((key) => ({
-    rule: `preset override '${key}'`,
-    ruleId: `preset/override/${key}`,
-    element: key,
-    file: '',
-    line: 0,
-    message:
-      `Override key '${key}' matches no rule in this preset, so it does nothing — ` +
-      `the severity you set was never applied.`,
-    because:
-      'an override that names no rule silently leaves that rule at its default, ' +
-      'which is a configured escalation that did not happen',
-    // Its own remedy, never the author's, and it names the alternatives because
-    // the commonest cause is a near-miss the reader cannot spot by staring.
-    suggestion:
-      `Correct the key, or remove it. This preset's rules are: ${knownIds.join(', ')}. ` +
-      UNSUPPRESSABLE,
-    bypassFilters: true,
-  }))
-  // `examined: 0` and honest: these are CONFIGURATION findings, not rules that
-  // examined units. The receipt carries a violation, so the emitter's evidence
-  // gate passes it through untouched (ADR-014 §4 — a value already carrying a
-  // finding is red, and the emitter adds nothing to it).
-  return [{ violations: () => collectResult(violations, { examined: 0 }) }]
+  return configurationFinding(unknown.map((key) => `preset/override/${key}`))
 }
 
 /**
  * Findings for `expectEmpty` ids that bind to no constructed rule — plan 0089.
  *
- * The sibling of {@link overrideFindings}, and it fails for a sharper reason.
- * An unknown override key leaves a rule at its default: an escalation that did
- * not happen. An unknown `expectEmpty` id turns an **expiring assertion into
- * nothing** — the author declared a state, the declaration bound to no rule, and
- * once plan 0099's floor lands they are told to declare what they already
- * declared, misspelled. That is bug 0017's shape, and ADR-009 rule 1 forbids
- * answering it with a warning nobody reads.
- *
+ * The sibling of {@link overrideFindings}, and it fails for a sharper reason:
+ * an unknown `expectEmpty` id turns an **expiring assertion into nothing**.
  * The unbound id is reported against the **constructed** set, not the declared
  * one, so a rule switched `'off'` and still named here reports too — which is
- * correct: `'off'` deleted the rule, so the declaration about it is dead.
+ * correct: `'off'` deleted the rule, so the declaration about it is dead. One
+ * violation per unbound id, de-duplicated.
  */
 export function declaredEmptyFindings(
   expectEmpty: readonly string[] | undefined,
@@ -237,111 +205,31 @@ export function declaredEmptyFindings(
   const built = new Set(constructedIds)
   const unbound = [...new Set(expectEmpty)].filter((id) => !built.has(id))
   if (unbound.length === 0) return []
-
-  // De-duplicated, because `boundaries` and `layered` push the same id once per
-  // boundary / layer / pair. Un-deduplicated this degenerates exactly where the
-  // reader needs it most: measured at 5 boundaries + 1 shared glob +
-  // `isolateTests`, the list ran to 31 entries naming 4 unique ids, with
-  // `test-isolation` repeated 20 consecutive times and the answer buried inside
-  // it. `overrideFindings` never had this problem only because it is handed
-  // `RULE_IDS`, which is unique by construction.
-  const uniqueConstructed = [...new Set(constructedIds)]
-
-  // When the preset built NOTHING, "correct the id" is a false remedy — the id
-  // is usually right and the cause is upstream (a discovery glob that matched
-  // no folders, or every rule overridden `off`). An agent that obeys it deletes
-  // a correct declaration, and plan 0099's floor then demands the declaration
-  // back: bug 0017's loop, which ADR-009 rule 2 forbids us to reintroduce.
-  const suggestion =
-    uniqueConstructed.length === 0
-      ? `This preset constructed NO rules, so the cause is upstream of this id — check the ` +
-        `discovery glob that finds this preset's subjects, and whether every rule was set to 'off'. ` +
-        `Fix that first: the declaration is probably correct and will bind once rules exist. ` +
-        UNSUPPRESSABLE
-      : `Correct the id, or remove it. This preset constructed: ${uniqueConstructed.join(', ')}. ` +
-        `Note that a rule set to 'off' is not constructed, so a declaration naming it is dead. ` +
-        UNSUPPRESSABLE
-
-  const violations: ArchViolation[] = unbound.map((id) => ({
-    rule: `preset expectEmpty '${id}'`,
-    ruleId: `preset/expect-empty/${id}`,
-    element: id,
-    file: '',
-    line: 0,
-    message:
-      `expectEmpty names '${id}', which this preset did not construct, so the ` +
-      `declaration applies to nothing.`,
-    because:
-      'a declaration that binds to no rule is not a weaker assertion, it is no assertion — ' +
-      'and it reads in the config as though the empty state has been accounted for',
-    suggestion,
-    bypassFilters: true,
-  }))
-  // `examined: 0` and honest: these are CONFIGURATION findings, not rules that
-  // examined units. The receipt carries a violation, so the emitter's evidence
-  // gate passes it through untouched (ADR-014 §4 — a value already carrying a
-  // finding is red, and the emitter adds nothing to it).
-  return [{ violations: () => collectResult(violations, { examined: 0 }) }]
+  return configurationFinding(unbound.map((id) => `preset/expect-empty/${id}`))
 }
 
 /**
  * Guard a preset's *construction* step (plan 0100): every rule this preset can
  * build sits behind its own optional flag, and the required field is only the
  * selector — so satisfying the type completely can still enable nothing.
- * Measured: `agentGuardrails({ src })` and `dataLayerIsolation({ repositories })`
- * both construct zero rules, on every corpus, and report nothing — the loop a
- * user holds runs zero times and every gate is green.
  *
  * `attempted` is the id list the caller's OPTIONS asked for, computed BEFORE
- * `overrides` is consulted — the same distinction plan 0099's floor draws
- * between zero-subjects and declared-empty:
+ * `overrides` is consulted:
  *
  * - `attempted.length === 0` — no rule was ever enabled. A mistake: fire.
  * - `attempted.length > 0` and nothing was constructed — every enabled rule
- *   was explicitly turned off (`overrides: { id: 'off' }`), which
- *   {@link UNSUPPRESSABLE}'s own text already treats as a permanent, legitimate
- *   decision, not a suppression. Silent.
+ *   was explicitly turned off, a permanent, legitimate decision. Silent.
  *
  * Fires only when `otherFindings` — every other config-finding builder this
- * preset already produced (unknown override keys, unbound `expectEmpty`, a
- * discovery guard) — is also empty, so a preset with a more specific cause
- * reports that cause once, not this one stacked on top of it. Same ordering
- * the zero-examined producer already states: report last, and only when
- * nothing else already explained the emptiness.
- *
- * Returns the same `{ violations }`-only shape as {@link assertDiscovered} and
- * {@link overrideFindings} — sufficient for both real consumers of a preset's
- * `RuleBuilderLike[]` (`checkAll()`, `src/cli/load-rules.ts`), which call only
- * `.violations()` on every array element, never `.check()`/`.warn()` on one
- * item in isolation.
+ * preset already produced — is also empty, so a preset with a more specific
+ * cause reports that cause once, not this one stacked on top of it.
  */
 export function assertEnabled(
   attempted: readonly string[],
   otherFindings: readonly RuleBuilderLike[],
-  finding: { id: string; presetName: string; optionsHint: string },
+  id: string,
 ): RuleBuilderLike[] {
-  if (attempted.length > 0 || otherFindings.length > 0) return []
-  const violation: ArchViolation = {
-    rule: finding.id,
-    ruleId: finding.id,
-    element: finding.id,
-    file: '',
-    line: 0,
-    message:
-      `${finding.presetName}(...) satisfied every required option and constructed 0 rules — every ` +
-      `rule it can build sits behind an optional flag, and none was set, so this call enforces ` +
-      `nothing while every gate reports it as healthy.`,
-    because:
-      'a preset that constructs no rules has nothing for the fail-closed floor to reach — a ' +
-      'function returning [] never calls collectViolations(), so no per-rule guard sees it',
-    suggestion: `Set at least one of: ${finding.optionsHint}. ` + UNSUPPRESSABLE,
-    bypassFilters: true,
-  }
-  // `examined: 0` and honest: these are CONFIGURATION findings, not rules that
-  // examined units. The receipt carries a violation, so the emitter's evidence
-  // gate passes it through untouched (ADR-014 §4 — a value already carrying a
-  // finding is red, and the emitter adds nothing to it).
-  return [{ violations: () => collectResult([violation], { examined: 0 }) }]
+  return attempted.length > 0 || otherFindings.length > 0 ? [] : configurationFinding([id])
 }
 
 export interface PresetBaseOptions<TRuleId extends string = string> {
@@ -430,7 +318,17 @@ export function atPath<T extends Located>(glob: string, option?: string): Predic
   const combined = or(resideInFile<T>(glob), resideInFolder<T>(glob))
   // The option name, when the caller knows it, so a configuration finding names
   // `shared: "…"` rather than the two calls `or()` expanded into (plan 0074).
-  return option === undefined ? combined : { ...combined, originLabel: `${option}: "${glob}"` }
+  if (option === undefined) return combined
+  // The copy is the `or()` token with its label: recorded as the call that made it, `atPath(glob,
+  // option)`, as the engine's own expansion of a preset names it, so the engine judges it and reads
+  // the label off it (finding 5510). Unrecorded, the copy was a hand-written predicate, called back
+  // on every element of the rule.
+  return recordedAs(
+    { ...combined, originLabel: `${option}: "${glob}"` },
+    'atPath',
+    '@nielspeter/eess-ts/presets',
+    [glob, option],
+  )
 }
 
 /**

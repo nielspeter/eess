@@ -1,4 +1,4 @@
-import { isDescribable } from '@nielspeter/eess/internal'
+import { isDescribable, nativeCommandEnded } from '@nielspeter/eess/internal'
 import { loadRuleFiles } from '../load-rules.js'
 
 export interface ExplainArgs {
@@ -32,17 +32,11 @@ export async function runExplain(args: ExplainArgs): Promise<void> {
     if (isRuleDescription(desc)) rules.push(desc)
   }
 
-  if (args.markdown === true) {
-    process.stdout.write(formatMarkdown(rules))
-  } else {
-    process.stdout.write(JSON.stringify({ rules }, null, 2) + '\n')
+  // The table and the JSON document are the kernel's (finding 5988).
+  const request = {
+    run: 'eess-mermaid-explain',
+    descriptions: rules,
+    markdown: args.markdown === true,
   }
-}
-
-function formatMarkdown(rules: RuleDescriptionLike[]): string {
-  const header = '| ID | Rule | Because | Suggestion |\n|---|---|---|---|\n'
-  const rows = rules
-    .map((r) => `| ${r.id ?? ''} | ${r.rule ?? ''} | ${r.because ?? ''} | ${r.suggestion ?? ''} |`)
-    .join('\n')
-  return header + rows + '\n'
+  nativeCommandEnded('eess-mermaid explain', request)
 }

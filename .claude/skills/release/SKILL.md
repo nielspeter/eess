@@ -55,7 +55,8 @@ Run these in order. Each line matters — the comments are the gotchas RELEASING
 
 ```bash
 # 1. Apply the changeset: bumps package.json versions, writes CHANGELOGs,
-#    bumps internal dependency ranges.
+#    bumps internal dependency ranges, raises eess-crossvalidate's peer
+#    floors and writes the README Packages table's Status cells.
 npm run version-packages
 
 # 2. GOTCHA — sync the lockfile. `changeset version` does NOT touch
@@ -64,8 +65,8 @@ npm run version-packages
 npm install
 
 # 3. Sanity gate locally BEFORE tagging — build order, typecheck, lint,
-#    format, every check:* gate, full test suite. EXPECT check:spec to fail
-#    here on a major/minor bump (see the note under this block) — fix and
+#    format, every check:* gate, full test suite. check:spec gates the README
+#    Status cells step 1 wrote (see the note under this block) — fix and
 #    re-run until this exits 0.
 npm run validate
 
@@ -83,11 +84,11 @@ git push origin main
 
 After step 5, **stop.** The next command is the irreversible one.
 
-### Expect `check:spec` to fail on a major/minor bump
+### `version-packages` writes the README Status cells
 
-The README **Packages table has a Status column gated against the real package versions** (`spec.rules.ts`), so the moment a package's `major.minor` changes, the old `0.1.x` cell becomes a lie and `check:spec` fails with a `Fix:` naming the package and the expected `0.2.x`. This is the spec-code binding working, not a bug.
+The README **Packages table has a Status column gated against the real package versions** (`spec.rules.ts`), so the moment a package's `major.minor` changes, the old `0.1.x` cell becomes a lie and `check:spec` fails with a `Fix:` naming the package and the expected `0.2.x`. `npm run version-packages` writes each cell whose `major.minor` moved (`scripts/write-readme-status.mjs`; packages taking only a patch keep their cell) and prints each one, so read its output with the version table.
 
-Fix it by editing the Status cell for each package whose `major.minor` moved (packages taking only a patch keep their cell), then re-run `npm run validate`. Do this **before** the commit so the release lands in one clean commit.
+If `check:spec` still fails on a Status cell, the version moved outside `version-packages` or the cell was edited by hand: fix the cause, not only the cell, then re-run `npm run validate`. A cell the script cannot read as `<major>.<minor>.x` stops `version-packages` by name.
 
 Also note: `.claude/` is tracked, so `format:check` covers skill files too — if you edit this skill, run prettier on it.
 

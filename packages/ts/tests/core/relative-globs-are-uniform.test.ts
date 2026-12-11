@@ -4,12 +4,10 @@ import { Project } from 'ts-morph'
 import { modules, slices, crossLayer, haveMatchingCounterpart } from '../../src/index.js'
 import { resideInFile, resideInFolder, havePathMatching } from '../../src/predicates/identity.js'
 import { atPath } from '../../src/presets/shared.js'
-import { resolveByDefinition } from '../../src/models/slice.js'
 import { diagnose } from '../../src/core/diagnose.js'
 import { onlyImportFrom } from '../../src/conditions/dependency.js'
 import { onlyBeImportedVia } from '../../src/conditions/reverse-dependency.js'
 import { importFrom } from '../../src/predicates/module.js'
-import { candidatesFor } from '../../src/core/import-candidates.js'
 import type { ArchProject } from '../../src/core/project.js'
 
 const tsconfigPath = path.resolve(import.meta.dirname, '../fixtures/modules/tsconfig.json')
@@ -57,10 +55,6 @@ describe('a project-relative path glob means the same thing everywhere (bug 0033
     {
       name: 'atPath (preset options)',
       count: (g) => modules(p).that().satisfy(atPath(g)).subjects().length,
-    },
-    {
-      name: 'slices().assignedFrom',
-      count: (g) => resolveByDefinition(p, { s: g })[0]?.files.length ?? 0,
     },
   ]
 
@@ -110,33 +104,6 @@ describe('a project-relative path glob means the same thing everywhere (bug 0033
       .satisfy(onlyImportFrom('**/src/**'))
       .violations().length
     expect(relative).toBe(anchored)
-  })
-
-  it('CONTROL: a BARE specifier glob still matches, with no resolved path at all', () => {
-    // Bug 0014's case, and the one the fix must not break: `'fastify'` names a
-    // package, resolves to nothing inside the project, and has no root to be
-    // relative to. The early return for `resolvedPath === undefined` is what
-    // preserves it — assert through the real condition, not the helper.
-    const candidates = candidatesFor('fastify', undefined, '/some/root')
-    expect(candidates).toEqual(['fastify'])
-  })
-
-  it('CONTROL: the PRIMARY candidate is unchanged, so baselined findings do not move', () => {
-    // The relative form is appended, never prepended. `[0]` is interpolated
-    // into violation messages and hashed into baseline identities, so putting
-    // it first would silently invalidate every existing dependency entry.
-    const withRoot = candidatesFor('@scope/pkg', '/root/src/lib/a.ts', '/root')
-    expect(withRoot[0]).toBe('/root/src/lib/a.ts')
-    expect(withRoot).toContain('src/lib/a.ts')
-    const withoutRoot = candidatesFor('@scope/pkg', '/root/src/lib/a.ts', undefined)
-    expect(withoutRoot[0]).toBe(withRoot[0])
-  })
-
-  it('CONTROL: a target outside the root gets no relative candidate', () => {
-    expect(candidatesFor('@scope/pkg', '/elsewhere/a.ts', '/root')).toEqual([
-      '/elsewhere/a.ts',
-      '@scope/pkg',
-    ])
   })
 
   it('runtime and diagnosis agree for every surface', () => {
@@ -200,11 +167,5 @@ describe('a project-relative path glob means the same thing everywhere (bug 0033
         .satisfy(onlyBeImportedVia(g))
         .violations().length
     expect(count('src/**')).toBe(count('**/src/**'))
-  })
-
-  it('CONTROL: an anchored glob keeps meaning "anywhere" on every surface', () => {
-    for (const { name, count } of surfaces) {
-      expect(count('**/domain/**'), name).toBeGreaterThan(0)
-    }
   })
 })

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { parseErDiagram, collectEntities, collectErRelationships } from '../src/index.js'
-import { MermaidUnitParseError } from '../src/parser/parse-class-diagram.js'
+import { MermaidParseError } from '../src/parser/parse-with-grammar.js'
 
 const SAMPLE = `erDiagram
     JobSchedule ||--o{ JobExecutionLog : "triggers"
@@ -46,8 +46,8 @@ describe('parseErDiagram()', () => {
     expect(collectErRelationships(ast)[0]?.cardinality).toBe('}o..o|')
   })
 
-  it('throws MermaidUnitParseError on malformed input', () => {
-    expect(() => parseErDiagram('erDiagram\n  X {{ nope')).toThrow(MermaidUnitParseError)
+  it('throws MermaidParseError on malformed input', () => {
+    expect(() => parseErDiagram('erDiagram\n  X {{ nope')).toThrow(MermaidParseError)
   })
 })
 

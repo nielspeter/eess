@@ -283,7 +283,7 @@ are clean.
       absolute file (`embeddedDiagramsMatchCode`) honours a waiver in a text corpus's document,
       against its control, with `examined > 0`. Not `adrCitationsResolve`, which reports a relative
       path ([bug 0633](../../bugs/0633-a-correspondence-reports-a-document-by-its-relative-path.md)).
-- [x] The eess-ts copy's in-memory-file gap is recorded as its own bug: [bug 0634](../../bugs/0634-eess-ts-reads-no-waiver-in-an-in-memory-file.md), filed with
+- [x] The eess-ts copy's in-memory-file gap is recorded as its own bug: [bug 0634](../../bugs/fixed/0634-eess-ts-reads-no-waiver-in-an-in-memory-file.md), filed with
       [ADR-024](../../../adr/024-a-claimed-files-waivers-are-read-from-its-registered-text.md)'s decision review so its clause 8 names a record that exists.
 - [x] `apply-fixes`' dry run over a text corpus is recorded as its own bug: [bug 0635](../../bugs/0635-apply-fixes-cannot-preview-a-fix-in-a-text-corpus.md), likewise. A
       relative violating path, found by the same review, is [bug 0633](../../bugs/0633-a-correspondence-reports-a-document-by-its-relative-path.md).
@@ -530,4 +530,4 @@ unset, a parity test that failed under any temp directory but `/tmp`, an `/inter
 released every root against the ADR's lifetime, and this plan's Release section claiming the md
 changeset named eess-crossvalidate before it did. Each is fixed above.
 
-Deferred: none. Found along the way and recorded, not built: [bug 0633](../../bugs/0633-a-correspondence-reports-a-document-by-its-relative-path.md), [bug 0634](../../bugs/0634-eess-ts-reads-no-waiver-in-an-in-memory-file.md), [bug 0635](../../bugs/0635-apply-fixes-cannot-preview-a-fix-in-a-text-corpus.md).
+Deferred: none. Found along the way and recorded, not built: [bug 0633](../../bugs/0633-a-correspondence-reports-a-document-by-its-relative-path.md), [bug 0634](../../bugs/fixed/0634-eess-ts-reads-no-waiver-in-an-in-memory-file.md), [bug 0635](../../bugs/0635-apply-fixes-cannot-preview-a-fix-in-a-text-corpus.md).

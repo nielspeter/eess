@@ -62,7 +62,7 @@ throws an `ArchConfigError` when `beLinked()` is called. The empty-match half is
 `validateMentionPattern` uses for `pattern` (`packages/md/src/model/mentions.ts:57-64`), with its own
 check and message, since that function's message speaks of mentions. The missing and non-`RegExp`
 halves are stricter than `pattern`, which throws a `TypeError` there
-([bug 0551](../../bugs/0551-an-untyped-mention-pattern-throws-a-typeerror.md)). `foreign` is read
+([bug 0551](../../bugs/fixed/0551-an-untyped-mention-pattern-throws-a-typeerror.md)). `foreign` is read
 through a private copy with the caller's `g` and `y` dropped, as `validateMentionPattern` makes one
 (`packages/md/src/model/mentions.ts:58`), so no `lastIndex` is shared.
 
@@ -409,7 +409,7 @@ Important; enforcement: Changes needed, Critical 1). Kept, not edited away:
   time, not only in the type, by a thrown `ArchConfigError`; Phase 0 counts what `foreign` refuses.
 - **Architect re-check:** only the empty-match refusal shares `pattern`'s door; `pattern`'s own
   missing and non-`RegExp` cases throw a `TypeError`, recorded as
-  [bug 0551](../../bugs/0551-an-untyped-mention-pattern-throws-a-typeerror.md), not fixed here.
+  [bug 0551](../../bugs/fixed/0551-an-untyped-mention-pattern-throws-a-typeerror.md), not fixed here.
 - **Minors:** an `undefined` key, the configuration findings' kind and precedence, the planted
   anachronism, one amendment before the plan goes back, the exclusion mechanism left to [plan 0542](./0542-this-repositorys-record-mentions-are-migrated.md),
   `|` in a table cell, and which headings are read.

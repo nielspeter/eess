@@ -55,12 +55,8 @@ const p = workspace([
   'packages/crossvalidate/tsconfig.build.json',
 ])
 
-// A-priori exclusions (work/dogfood-coverage.md):
-// Generated Langium code — "fix the code" is meaningless. Scoped to only the
-// rules generated code actually violates (public fields, unused exports); on
-// every other rule the generated code is already clean, so excluding it there
-// would be a vacuous exclusion (the nonvacuity gate flags those).
-const GENERATED = /\/parser\/generated\//
+// A-priori exclusions (work/dogfood-coverage.md). The generated Langium parser's went with the
+// parser: eess-mermaid-native parses (ADR-025), so no generated code is left to exclude.
 const ENV_ADAPTERS = /\/core\/src\/(ansi|environment)\.ts$/ // these modules ARE the env boundary
 
 // ADR-010 §2: the kernel's unforgeable suppression registries are a CLOSED SET.
@@ -112,6 +108,7 @@ const rules = [
     .and()
     .satisfy(not(inFolder('**/src/cli/**')))
     .excluding(ENV_ADAPTERS)
+    .expectAllExcluded()
     .should()
     .satisfy(moduleNoProcessEnv())
     .rule({
@@ -145,7 +142,6 @@ const rules = [
       because: 'entry points are import-graph roots (exports map)',
     }),
   src()
-    .excluding(GENERATED)
     .excluding(...ENTRY_POINTS)
     .should()
     .satisfy(noUnusedExports())
@@ -162,6 +158,7 @@ const rules = [
     .that()
     .resideInFolder('**/packages/core/src/**')
     .excluding(...REGISTRY_HOMES)
+    .expectAllExcluded()
     .should()
     .notContain(newExpr('WeakSet'))
     .rule({
@@ -255,10 +252,8 @@ const rules = [
   // so the limit is demonstrated rather than theoretical, and the rule's `because`
   // is scoped to claim only what the mechanism checks.
   //
-  // No class carve-out survives. `GENERATED` stays: `MermaidUnitAstReflection` is
-  // langium output, already excluded from `eess/no-unused-exports` for the same
-  // reason, and no threshold usefully describes a generated table.
-  srcClasses().excluding(GENERATED).should().satisfy(maxClassLines(150)).rule({
+  // No class carve-out survives (the generated Langium parser's went with the parser).
+  srcClasses().should().satisfy(maxClassLines(150)).rule({
     id: 'eess/max-class-lines',
     because:
       'a class past 150 code lines carries more than one job — measured per declared class, so extracting a base class counts as a split',
@@ -272,7 +267,7 @@ const rules = [
   // whole carve-out list went with it.
   //
   // That also retires the live instance of
-  // [bug 0167](./work/bugs/0167-method-size-rules-can-only-be-excluded-by-class.md):
+  // [bug 0167](./work/bugs/fixed/0167-method-size-rules-can-only-be-excluded-by-class.md):
   // a method-size exclusion can still only be spelled per CLASS, but this rule no
   // longer has one, so no class is unwatched on its account today.
   srcClasses().should().satisfy(maxMethodLines(30)).rule({
@@ -290,6 +285,7 @@ const rules = [
     .excluding(
       /^(ClassRuleBuilder|FunctionRuleBuilder|ModuleRuleBuilder|SliceRuleBuilder|TypeRuleBuilder|SchemaRuleBuilder|CorrespondenceBuilder|RuleBuilder|TerminalBuilder)$/,
     )
+    .expectAllExcluded()
     .should()
     .satisfy(maxMethods(20))
     .rule({

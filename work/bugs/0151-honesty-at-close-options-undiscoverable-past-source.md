@@ -24,7 +24,7 @@ Two independent gaps, both traced to the same root:
    `next-number.mjs`, which it does ship as a template).
 2. The violation an adopter actually sees when they hit this — the kernel's
    generic `zeroExaminedViolation()` message
-   (`packages/core/src/terminal-builder.ts:275-289`) — says "declare it
+   (`packages/core/src/terminal-builder.ts` lines 275-289 at 8595143) — says "declare it
    explicitly with `.expectEmpty()`." But `honestyAtClose(corpus, options)` is
    a plain function; a caller holding its `ArchViolation[]` return value has
    no `.expectEmpty()` to call. The real remedy, `{ expectEmptyHeaders: true }`
@@ -42,6 +42,12 @@ Build a corpus matching `kit/templates/work/plans/`'s real seed state (only
 the emitted message never names `expectEmptyHeaders`.
 
 ## Root cause
+
+At the native cutover the zero-examined message is the kernel's
+(`crates/eess-kernel-native/src/vacuity.rs`, about line 45, naming `.expectEmpty()`), with
+honestyAtClose's lanes in eess-md-native (`src/ledger.rs` about line 1214, `src/ledger_preset.rs`);
+stock's `terminal-builder.ts` lines 275-289 are gone. The preset's message fix goes there; keep
+'examined zero units', which eess's nonvacuity rows match.
 
 `expectEmptyHeaders` ([bug 0131](./fixed/0131-honesty-at-close-bypasses-the-builder-dsl.md)) was added to close a false-positive, but its
 existence was recorded only in `ledger.ts`'s own JSDoc, the changeset, and the

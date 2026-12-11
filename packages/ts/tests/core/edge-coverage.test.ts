@@ -27,12 +27,7 @@ import { describe, it, expect, beforeEach } from 'vitest'
 import { Project } from 'ts-morph'
 import { modules } from '../../src/index.js'
 import { onlyImportFrom } from '../../src/conditions/dependency.js'
-import {
-  recordEdgeCoverage,
-  untestedRules,
-  edgeCoverageNotice,
-  resetEdgeCoverage,
-} from '@nielspeter/eess/internal'
+import { untestedRules, edgeCoverageNotice, resetEdgeCoverage } from '@nielspeter/eess/internal'
 import { formatViolationsJson } from '@nielspeter/eess'
 import type { ArchProject } from '../../src/core/project.js'
 
@@ -118,17 +113,6 @@ describe('the vacuous pass is reported', () => {
 
     expect(rule.subjects()).toEqual([])
     expect(untestedRules()).toEqual([])
-  })
-
-  it('excludes a zero-subject record if one is ever made', () => {
-    // The `subjects > 0` filter, tested where it is reachable. The builder
-    // cannot produce this today (above), so the filter is a guard against a
-    // future builder that stops short-circuiting — and an untested guard is the
-    // thing this repository does not ship.
-    recordEdgeCoverage('a rule with no subjects', 0, 0)
-    recordEdgeCoverage('a rule with subjects and no edges', 3, 0)
-
-    expect(untestedRules().map((u) => u.rule)).toEqual(['a rule with subjects and no edges'])
   })
 
   it('stays silent about onlyBeImportedVia when the subject HAS importers', () => {
@@ -258,28 +242,6 @@ describe('the notice states the right cause, which is three different sentences'
     expect(notice).toContain('none matched the allowlist glob')
     expect(notice).toContain('the glob is wrong')
     expect(notice).not.toContain('no imports at all')
-  })
-})
-
-describe('two runs of one rule description', () => {
-  it('keeps the vacuous run rather than letting the exercised one erase it', () => {
-    // Measured by review: with `Math.max`, the same rule text evaluated over an
-    // edge-bearing project and then an edgeless one reported NOTHING — the
-    // exercised run masked the vacuous one. For a disclosure of vacuity the
-    // conservative direction is the smaller evidence.
-    recordEdgeCoverage('one description, two projects', 5, 9, 'no-edges')
-    recordEdgeCoverage('one description, two projects', 3, 0, 'no-edges')
-
-    expect(untestedRules().map((u) => u.rule)).toEqual(['one description, two projects'])
-  })
-
-  it('still reports nothing when both runs tested edges', () => {
-    // The discriminator: taking the minimum must not turn an exercised rule
-    // into a reported one.
-    recordEdgeCoverage('exercised twice', 5, 9, 'no-edges')
-    recordEdgeCoverage('exercised twice', 3, 2, 'no-edges')
-
-    expect(untestedRules()).toEqual([])
   })
 })
 

@@ -49,8 +49,8 @@
  * file forever, unread. That is what `doctor` is for, and it is why this reads
  * the whole project rather than one rule's violating files.
  */
-import { parseExclusionComments } from './exclusion-comments.js'
-import type { ArchProject } from './project.js'
+import { nativeGlue } from './native-hooks.js'
+import { nativeCalled, nativePassed } from '@nielspeter/eess/internal' // prettier-ignore: one line, so eess's line numbers stay
 import type { DiagnosableRule } from './diagnose.js'
 
 /**
@@ -77,20 +77,6 @@ interface OrphanExclusionOptions {
   readonly onFileScanned?: (parsed: boolean) => void
 }
 
-/** The caveat, or `''` when the caller vouched for full coverage. */
-function scopeNote(options?: OrphanExclusionOptions): string {
-  const checked = options?.ruleFilesChecked
-  if (checked === undefined) return ''
-  const total = options?.ruleFilesTotal
-  if (total !== undefined && checked >= total) return ''
-  const files = checked === 1 ? 'file' : 'files'
-  return (
-    `Checked against ${String(checked)} rule ${files} only — if this id is declared in a rule ` +
-    `file that was not inspected, this report is a false positive and the comment is working. ` +
-    `Pass every rule file to be sure. `
-  )
-}
-
 /** One exclusion comment naming a rule id nothing declares. */
 export interface OrphanExclusion {
   /** The rule id the comment names. */
@@ -104,40 +90,6 @@ export interface OrphanExclusion {
 }
 
 /**
- * Could this text hold a directive at all?
- *
- * One predicate, two callers — and the deduplication is the point. This test
- * existed as two identical inline `includes` checks, and that duplication caused
- * a real measurement error: an attempt to time the cost of removing it patched
- * the wrong occurrence, so both arms ran the same path and the saving looked
- * imaginary. Two identical lines where only one is guarded is a trap for
- * whoever sabotages next, so there is now one line to remove.
- *
- * Sound because `parseExclusionComments` only ever *removes* directives when
- * blanking literals (bug 0043) — it cannot invent one in a file that does not
- * contain the text.
- */
-function mayHoldDirective(text: string): boolean {
-  return text.includes('eess-exclude')
-}
-
-/** The first directive found anywhere, so the aggregate finding has a location. */
-function firstDirective(
-  projects: readonly ArchProject[],
-): { file: string; line: number } | undefined {
-  for (const project of projects) {
-    for (const sourceFile of project.getSourceFiles()) {
-      const text = sourceFile.getFullText()
-      if (!mayHoldDirective(text)) continue
-      const path = sourceFile.getFilePath()
-      const [first] = parseExclusionComments(text, path).exclusions
-      if (first !== undefined) return { file: path, line: first.line }
-    }
-  }
-  return undefined
-}
-
-/**
  * Every exclusion comment in the project naming a rule id no rule declares.
  *
  * @param rules - **All** rules, across every rule file. A subset yields false
@@ -147,123 +99,13 @@ export function orphanExclusions(
   rules: readonly DiagnosableRule[],
   options?: OrphanExclusionOptions,
 ): OrphanExclusion[] {
-  const declared = new Set<string>()
-  const projects: ArchProject[] = []
-  for (const rule of rules) {
-    const id = rule.describeRule?.().id
-    if (id !== undefined && id !== '') declared.add(id)
-    const project = rule.getProject?.()
-    // By object, not by `tsConfigPath` — that path is not an identity, per
-    // `diagnose()`'s own reasoning (bug 0011's class).
-    //
-    // Note what this does NOT guard against, because the first comment here got
-    // it wrong: `workspace([a, b])` builds a **single** ts-morph project and
-    // returns one `ArchProject`, so it contributes one entry either way.
-    // Measured. The case that needs deduping is two separate `project()` calls
-    // whose globs overlap — and that is what `seen` below is for.
-    if (project !== undefined && !projects.includes(project)) projects.push(project)
-  }
-
-  // Nothing declares an id — so every inline exclusion in this project really IS
-  // inert (`isExcludedByComment` returns false without a `ruleId`, and the scan
-  // is gated on `ctx.metadata?.id`). Reporting nothing was the first behaviour
-  // and it was wrong in the ADR-009 rule 1 direction: those are all real
-  // orphans, and the diagnostic was silent about every one of them.
-  //
-  // Reporting each of them is the other failure — a wall of findings for one
-  // authored cause, which is what rule 4 calls a total standing in for an
-  // identity. So: **one** aggregate finding naming the cause, which is neither
-  // noise nor silence.
-  if (declared.size === 0) {
-    const anyDirective = firstDirective(projects)
-    if (anyDirective === undefined) return []
-    return [
-      {
-        ruleId: '(none declared)',
-        file: anyDirective.file,
-        line: anyDirective.line,
-        advice:
-          `No rule declares an id, so **every** inline \`// eess-exclude\` comment in ` +
-          `this project is inert — a comment can only match a rule that carries ` +
-          `\`.rule({ id })\`. Add ids to the rules these comments name, or delete the ` +
-          `comments. Reported once rather than per comment: one cause, one finding.`,
-      },
-    ]
-  }
-
-  const found: OrphanExclusion[] = []
-  const seen = new Set<string>()
-  for (const project of projects) {
-    for (const sourceFile of project.getSourceFiles()) {
-      const path = sourceFile.getFilePath()
-      // `getFullText()`, not `fs.readFileSync`. The text is already in memory, so
-      // the read was a second I/O that also **silently lost findings**: review
-      // measured an in-memory project's stale directive vanishing (ENOENT into
-      // the catch) and a `chmod 000` file doing the same with nothing on stderr.
-      // A diagnostic whose entire subject is "this silently does nothing" must
-      // not silently do nothing. The catch is gone because its cause is gone.
-      const text = sourceFile.getFullText()
-
-      // Cheap reject before the parse, load-bearing on soundness AND on cost.
-      //
-      // Sound because `parseExclusionComments` only ever *removes* directives
-      // when blanking literals (bug 0043), so a file with no occurrence of the
-      // literal text cannot hold one.
-      //
-      // The cost shape is the better argument: it scales with **directive-bearing
-      // files, not project size** — ~5.7ms per parsed file, against ~2.6ms times
-      // *every* file without it. This repository has 18 of 566 files mentioning
-      // the literal (mostly its own source discussing the feature), so the pass
-      // costs ~105ms instead of ~1.5s and `doctor` ~670ms instead of ~2.0s. A
-      // 5000-file consumer monorepo with **no** directives would have paid ~13s
-      // per run to report nothing.
-      //
-      // I measured this as ~1.0x and concluded the saving was imaginary. Wrong
-      // twice: the first attempt was vacuous (`findings=0`, equally consistent
-      // with scanning nothing), and the second patched the **other** occurrence
-      // of this line — `firstDirective` above carries the same reject — so both
-      // arms ran the same path. Removing a `continue` changes cost and not
-      // behaviour, so no output distinguished them, and 18 parses cost the same
-      // ~105ms either way. `onFileScanned` exists because counting is the only
-      // way to assert this reject still applies.
-      if (!mayHoldDirective(text)) {
-        options?.onFileScanned?.(false)
-        continue
-      }
-      options?.onFileScanned?.(true)
-
-      for (const comment of parseExclusionComments(text, path).exclusions) {
-        if (declared.has(comment.ruleId)) continue
-        // One report per (id, file, line): a block directive naming two rules
-        // yields two comments, and the same file can be reached through two
-        // projects in a workspace.
-        const key = `${comment.ruleId} ${path} ${String(comment.line)}`
-        if (seen.has(key)) continue
-        seen.add(key)
-        found.push({
-          ruleId: comment.ruleId,
-          file: path,
-          line: comment.line,
-          // The scope caveat is FIRST, and it is not decoration.
-          //
-          // Review measured the false positive this module's docstring claims to
-          // prevent, reachable through the documented CLI form: `doctor
-          // a.rules.ts` on a project whose comment names a rule declared in
-          // `b.rules.ts` reported that working comment as an orphan — and then
-          // told the reader to **delete it**, which un-waives a real violation.
-          // A remedy that is wrong on the path that produced it is worse than
-          // none (ADR-009 rule 2), so the caller states its scope and the reader
-          // is told what it means.
-          advice:
-            `${scopeNote(options)}This exclusion names '${comment.ruleId}', which no rule ` +
-            `declares — so it suppresses nothing and the rule it was meant to waive is being ` +
-            `enforced here. Either correct the id to a rule that exists, or delete the ` +
-            `comment. The commonest cause is a rule that was renamed: nothing reports this at ` +
-            `check time, because a comment is only read in a file that already produced a ` +
-            `finding for that rule.`,
-        })
-      }
-    }
-  }
-  return found
+  return nativeCalled(
+    'orphanExclusions',
+    '@nielspeter/eess-ts',
+    nativePassed([rules, options]),
+    () => {
+      // Finding 4675: the engine reads the projects' comments (`native-diagnose.ts`).
+      return nativeGlue('orphanExclusions()').orphanExclusions(rules, options)
+    },
+  )
 }

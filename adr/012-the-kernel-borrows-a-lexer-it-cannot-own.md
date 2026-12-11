@@ -33,7 +33,7 @@ So the family shipped two implementations:
 | `packages/ts/src/core/exclusion-comments.ts` | a real `ts-morph` project, masking `StringLiteral` and `NoSubstitutionTemplateLiteral` |
 
 They then diverged, which is the whole reason this decision is being made rather
-than left implicit. [Bug 0227](../work/bugs/0227-eess-ts-is-silent-on-a-malformed-exclusion-start.md):
+than left implicit. [Bug 0227](../work/bugs/fixed/0227-eess-ts-is-silent-on-a-malformed-exclusion-start.md):
 PR #88 fixed [bug 0158](../work/bugs/fixed/0158-an-undocumented-exclusion-directive-suppresses-and-only-warns.md)
 in the kernel copy — a reason-free `eess-exclude-start` is reported against the
 `-start` — and the eess-ts copy never received it. Measured, on the same input:
@@ -89,7 +89,7 @@ hazard.**
 TypeScript parser inside `eess-md`'s dependency tree, and it is gated.
 
 **Leave both copies and gate that they agree.** A gate comparing two
-implementations still has two implementations to fix, and [bug 0227](../work/bugs/0227-eess-ts-is-silent-on-a-malformed-exclusion-start.md) shows the fix
+implementations still has two implementations to fix, and [bug 0227](../work/bugs/fixed/0227-eess-ts-is-silent-on-a-malformed-exclusion-start.md) shows the fix
 lands on one of them. The copies are the defect, not the drift.
 
 ## Amended during implementation — what a reason-free waiver does
@@ -114,7 +114,7 @@ tool. A general tool needs one answer.
 
 ## Consequences
 
-- One implementation. [Bug 0227](../work/bugs/0227-eess-ts-is-silent-on-a-malformed-exclusion-start.md)'s class cannot recur for this module.
+- One implementation. [Bug 0227](../work/bugs/fixed/0227-eess-ts-is-silent-on-a-malformed-exclusion-start.md)'s class cannot recur for this module.
 - `MaskNonComment` and `ParseExclusionOptions` are on the kernel **root**, not
   `/internal`. This ADR first said the opposite — "family plumbing, a consumer
   never supplies one" — and that was wrong, caught by
@@ -252,8 +252,8 @@ The Consequences sentence is false in both halves. A dialect can inject an unsaf
 masker, and "the worst outcome is over-masking, which hides a directive loudly" is
 also false: over-masking a region's delimiter widens a waiver silently, as the
 property 2 correction shows with no masker at all. Two code comments repeat the
-claim, at `packages/core/src/exclusion-comments.ts:361` and
-`packages/core/src/mask-non-comment.ts:201`; [bug 0291](../work/bugs/0291-the-markdown-masker-honours-a-directive-inside-code.md) owns correcting them.
+claim, at `packages/core/src/exclusion-comments.ts:137` and
+`packages/core/src/mask-non-comment.ts` line 201 at 8595143 (deleted at the native cutover; now `proto/eess-native/crates/eess-kernel-native/src/mask.rs`); [bug 0291](../work/bugs/0291-the-markdown-masker-honours-a-directive-inside-code.md) owns correcting them.
 
 Files that are neither code-like nor markdown (for example `.mmd`, `.feature`,
 `.yml`) route to the code-like masker too, and sit in no row. They were not

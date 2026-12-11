@@ -12,11 +12,16 @@
 
 ## Symptom
 
+At the native cutover the merge is in eess-kernel-native
+(`crates/eess-kernel-native/src/collect_result.rs` `merge_collect_results`, about lines 134-137),
+which drops a member's expired declaredEmpty; `packages/core/src/collect-result.ts` only calls it.
+The fix goes there.
+
 A receipt that declares itself legitimately empty (`declaredEmpty`) but examined something has
 outlived its declaration; on its own, the gate reports `emitter/expired-declaration`. Merged beside
 another member, `mergeCollectResults([{ examined: 3, declaredEmpty: true }, { examined: 5 }])` passes
 the gate with no finding (measured by the enforcement lens): the merge keeps `declaredEmpty` only
-when the whole examined nothing (`packages/core/src/collect-result.ts:225-238`), and nothing else
+when the whole examined nothing (`packages/core/src/collect-result.ts` lines 225-238 at 8595143), and nothing else
 carries the member's expiry.
 
 Not yet measured: which merged receipts in the family can carry such a member today.

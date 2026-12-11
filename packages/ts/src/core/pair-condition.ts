@@ -28,7 +28,7 @@ import type { LayerPair, Layer } from '../models/cross-layer.js'
  * satisfies `PairCondition`. Verified — `haveConsistentExports` and
  * `satisfyPairCondition` compile unchanged.
  */
-export interface PairConditionContext extends ConditionContext {
+interface PairConditionContext extends ConditionContext {
   /** The layers the builder resolved, in declaration order. */
   readonly layers: readonly Layer[]
 }

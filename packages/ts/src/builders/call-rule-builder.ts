@@ -1,15 +1,12 @@
+import { refusedAsJavaScriptRefuses } from '../string-pattern.js'
+import { notJudgedByTheEngine } from '../core/native-hooks.js'
+import { nativeCalled, nativePassed } from '@nielspeter/eess/internal'
+import { nativeSteps } from '@nielspeter/eess/internal'
 import type { ArchProject } from '../core/project.js'
 import { RuleBuilder } from '../core/rule-builder.js'
 import type { ConditionContext } from '@nielspeter/eess'
 import type { ExpressionMatcher } from '../helpers/matchers.js'
 import type { ArchCall } from '../models/arch-call.js'
-import { collectCalls } from '../models/arch-call.js'
-import { createElementCache, SOLE_POPULATION } from '../core/element-cache.js'
-import { matchingElements } from '@nielspeter/eess/internal'
-import { TS_RULE } from '../core/undecided-door.js'
-
-/** One collection per project, shared by every rule built from it (plan 0075). */
-const cache = createElementCache<ArchCall>()
 import {
   haveNameMatching as identityHaveNameMatching,
   haveNameStartingWith as identityHaveNameStartingWith,
@@ -79,16 +76,11 @@ export class CallRuleBuilder extends RuleBuilder<ArchCall> {
   protected _identifyByArgument?: number
 
   protected getElements(): ArchCall[] {
-    return cache.get(this.project, SOLE_POPULATION, () =>
-      this.project.getSourceFiles().flatMap(collectCalls),
-    )
+    return notJudgedByTheEngine('CallRuleBuilder.getElements()')
   }
 
   protected override buildConditionContext(): ConditionContext {
-    return {
-      ...super.buildConditionContext(),
-      identifyByArgument: this._identifyByArgument,
-    }
+    return notJudgedByTheEngine('CallRuleBuilder.buildConditionContext()')
   }
 
   // --- Identity predicates (subset: no areExported/areNotExported) ---
@@ -102,6 +94,7 @@ export class CallRuleBuilder extends RuleBuilder<ArchCall> {
    * rule pass having asserted nothing.
    */
   haveNameMatching(pattern: RegExp | string): this {
+    refusedAsJavaScriptRefuses(pattern)
     return this.addPredicate(identityHaveNameMatching<ArchCall>(pattern))
   }
 
@@ -191,6 +184,7 @@ export class CallRuleBuilder extends RuleBuilder<ArchCall> {
    * rule pass having asserted nothing.
    */
   withArgMatching(index: number, pattern: string | RegExp): this {
+    refusedAsJavaScriptRefuses(pattern)
     return this.addPredicate(callWithArgMatching(index, pattern))
   }
 
@@ -253,6 +247,7 @@ export class CallRuleBuilder extends RuleBuilder<ArchCall> {
    * generic-pattern table, and the edge-case behavior matrix.
    *
    * @param index — zero-based argument index to fold into the identity.
+     
    */
   identifiedByArg(index: number): this {
     const next = this.copy()
@@ -324,9 +319,10 @@ export class CallRuleBuilder extends RuleBuilder<ArchCall> {
    * Used by within() to extract callbacks from matched calls.
    */
   getMatchedCalls(): ArchCall[] {
-    return matchingElements(this.getElements(), this._predicates, TS_RULE)
+    return [...this.subjects()]
   }
 }
+nativeSteps(CallRuleBuilder)
 
 /**
  * Entry point for call-expression architecture rules.
@@ -347,5 +343,7 @@ export class CallRuleBuilder extends RuleBuilder<ArchCall> {
  * ```
  */
 export function calls(p: ArchProject): CallRuleBuilder {
-  return new CallRuleBuilder(p)
+  return nativeCalled('calls', '@nielspeter/eess-ts', nativePassed([p]), () => {
+    return new CallRuleBuilder(p)
+  })
 }

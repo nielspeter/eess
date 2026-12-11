@@ -13,9 +13,14 @@
 
 ## Symptom
 
+At the native cutover adrCitationsResolve is eess-crossvalidate-native's
+(crates/eess-crossvalidate-native/src/md_ts.rs `adr_citations_resolve`, about lines 109-137), which
+keys cited and defined tests by title alone, as stock's md-ts.ts keyBy did;
+packages/crossvalidate/src/md-ts.ts no longer builds the correspondence. The fix goes there.
+
 `eess-md`'s removed resolver searched only the test files cited on the same row, so a title
 cited beside the wrong file was reported. `adrCitationsResolve` keys on the title across the
-whole project (`packages/crossvalidate/src/md-ts.ts:193`, `keyBy: (e) => e.title`), with no
+whole project (`packages/crossvalidate/src/md-ts.ts` line 193 at 8595143, `keyBy: (e) => e.title`), with no
 file in the key. Measured on the crossvalidate fixture: a row citing `` `tests/quoted.cases.ts` ``
 · `it('exists')`, where `exists` lives only in `tests/example.test.ts`, was reported before
 0111 and passes after it. A row citing a title with no test path at all passes the same way.

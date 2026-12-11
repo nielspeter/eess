@@ -104,7 +104,7 @@ and found nothing.
 This is bug [0119](./fixed/0119-placement-check-never-ran.md)'s shape, one level
 up: there, a check that had never examined a document printed `0 findings`; here,
 a step that never executed prints nothing, and the run above it prints ✓.
-[0120](./0120-no-state-and-cannot-find-it-are-the-same-answer.md) named the same
+[0120](./fixed/0120-no-state-and-cannot-find-it-are-the-same-answer.md) named the same
 collision inside a single rule — "found nothing" and "could not look" must not
 produce the same output. `validate` collides them at the chain level.
 

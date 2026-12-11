@@ -262,7 +262,7 @@ round-1 `check:ledger` fix left a discoverability gap
 ([0151](../../bugs/0151-honesty-at-close-options-undiscoverable-past-source.md) —
 `expectEmptyHeaders` and `honestyAtClose`'s calling convention are
 undocumented past source) and a recurrence gap
-([0152](../../bugs/0152-no-guardrail-against-hand-rolled-presets-recurring.md) —
+([0152](../../bugs/fixed/0152-no-guardrail-against-hand-rolled-presets-recurring.md) —
 nothing stops a future dialect preset from repeating [bug 0131](../../bugs/fixed/0131-honesty-at-close-bypasses-the-builder-dsl.md)'s exact
 pattern). Neither is a corpus finding this phase's charter asks for, but both
 are genuine, separately-closable defects the honesty-at-close work itself

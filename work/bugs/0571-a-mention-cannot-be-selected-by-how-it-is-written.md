@@ -19,7 +19,7 @@ backticks do not hide a record's mention). Two facts a rule needs for a bracket 
 therefore out of reach:
 
 1. **In inline code.** A mention carries `inCode`, but eess-md exports no predicate that selects
-   by it, and an example may compose only public blocks (`eess/examples-md-no-hand-built-rules`, `arch.rules.ts:202`, [plan 0458](../plans/completed/0458-the-examples-gate-a-document-shape-from-public-blocks-only.md)), so
+   by it, and an example may compose only public blocks (`eess/examples-md-no-hand-built-rules`, `arch.rules.ts:201`, [plan 0458](../plans/completed/0458-the-examples-gate-a-document-shape-from-public-blocks-only.md)), so
    `matrix[i][j]` in a code span cannot be left out of a rule built from the documented API.
 2. **Escaped.** Nothing records that a match was written with a backslash escape, so
    `\[text\]\[label\]`, written so the brackets show, cannot be left out at all.

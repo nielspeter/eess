@@ -129,7 +129,7 @@ becomes slow enough to switch off is a fail-open by another route.
 
 The architecture review measured the same cost one level down: **83,764 `getSymbol()` calls against
 17,142 distinct nodes** over five rules, which a memo would serve. That is filed as
-[0335](../0335-the-binding-resolver-asks-the-checker-once-per-identifier.md) rather than added here,
+[0335](./0335-the-binding-resolver-asks-the-checker-once-per-identifier.md) rather than added here,
 because a stale symbol is a wrong verdict and a cache's invalidation is its own decision.
 
 ## Verification
@@ -162,7 +162,7 @@ because a stale symbol is a wrong verdict and a cache's invalidation is its own 
       `it('reads a global through a variable that holds it, and not through an object that wraps it')`.
 - [x] `npm run validate` green.
 - [x] the cost this fix adds is `deferred→`
-      [0335](../0335-the-binding-resolver-asks-the-checker-once-per-identifier.md), where the
+      [0335](./0335-the-binding-resolver-asks-the-checker-once-per-identifier.md), where the
       architecture review's call counts live: a memo is a cache, and a stale symbol is a wrong
       verdict, so its invalidation is a decision this PR did not make.
 

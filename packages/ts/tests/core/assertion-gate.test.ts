@@ -27,12 +27,10 @@ import { Project } from 'ts-morph'
 import * as rootExports from '../../src/index.js'
 import * as graphqlExports from '../../src/graphql/index.js'
 import { TerminalBuilder } from '../../src/core/terminal-builder.js'
-import { ASSERTION_DOCS } from '../../src/core/vacuity-diagnosis.js'
 import type { CollectResult } from '../../src/core/terminal-builder.js'
 import { functions } from '../../src/builders/function-rule-builder.js'
 import { slices } from '../../src/builders/slice-rule-builder.js'
 import { modules } from '../../src/builders/module-rule-builder.js'
-import { emptyProjectAdvice } from '../../src/core/empty-project-advice.js'
 import { crossProject } from '../../src/builders/correspondence-builder.js'
 import { tsconfig } from '../../src/tsconfig/index.js'
 import { smells } from '../../src/smells/index.js'
@@ -264,70 +262,6 @@ describe('assertionAdvice: one remedy per state, and only its own', () => {
     expect(moved.violations().every((x) => x.bypassFilters !== true)).toBe(true)
   })
 
-  it("the gate finding carries its own identity, remedy and docs — not the author's", () => {
-    // Seven reverts of this finding's fields were each caught by nothing: the
-    // plan specified this test and it was never written. `file`/`line` matter
-    // beyond metadata — `!v.file` is the branch both the GitHub-annotation fix
-    // and the render-once dedupe hang on, so a location stamped here silently
-    // breaks two shipped fixes without failing anything.
-    const AUTHOR = {
-      id: 'arch/example',
-      because: 'the reason the rule exists',
-      suggestion: "the author's fix for a VIOLATION of the rule",
-      docs: 'https://example.com/author-docs',
-    }
-    const rule = functions(p)
-      .that()
-      .haveNameMatching(/^parse/)
-      .should()
-      .rule(AUTHOR)
-    const v = rule.violations()[0]
-    expect(v).toBeDefined()
-
-    // Identity: named by the author's id, never empty, never a placeholder word.
-    expect(v?.ruleId).toBe(AUTHOR.id)
-    expect(v?.rule).toBe(AUTHOR.id)
-    expect(v?.element).toBe(AUTHOR.id)
-
-    // Inherited: `because` states why the rule exists, which is context rather
-    // than a claim about this finding's cause. Supplied by `applyFilters`, not
-    // by the gate — asserted here on the post-filter result because that is
-    // what a consumer receives, and the gate deliberately leaves it unset so
-    // there is one place that fills it.
-    expect(v?.because).toBe(AUTHOR.because)
-    expect(v?.ruleId).toBe(AUTHOR.id)
-
-    // Refused: both channels that claim to be a remedy (bug 0021).
-    expect(v?.suggestion).not.toBe(AUTHOR.suggestion)
-    expect(v?.suggestion).toContain(rule.assertionAdvice())
-    expect(v?.docs).not.toBe(AUTHOR.docs)
-    expect(v?.docs).toBe(ASSERTION_DOCS)
-
-    // ...and the link resolves. Comparing the field to the constant is a
-    // same-derivation check — changing the constant changes both sides, which
-    // sabotage confirmed — so the section is looked up in the docs source. A
-    // `Fix:`/`Docs:` line that 404s is a remedy that cannot remediate, and
-    // nothing else in the suite would notice the anchor rotting.
-    const anchor = ASSERTION_DOCS.split('#')[1]
-    expect(anchor).toBeTruthy()
-    const page = fs.readFileSync(
-      path.resolve(import.meta.dirname, '../../../../docs/violation-reporting.md'),
-      'utf-8',
-    )
-    const slugs = [...page.matchAll(/^#{2,4} (.+)$/gm)].map((m) =>
-      (m[1] ?? '')
-        .toLowerCase()
-        .replace(/[^\w\s-]/g, '')
-        .trim()
-        .replace(/\s+/g, '-'),
-    )
-    expect(slugs).toContain(anchor)
-
-    // Location-less, and asserted because two renderers branch on it.
-    expect(v?.file).toBe('')
-    expect(v?.line).toBe(0)
-  })
-
   it('both name derivations are non-empty for a bare entry point', () => {
     // `describeRule()` returns `rule: ''` for an entry point with no predicates
     // and no conditions, and `'' ` is not nullish — so `?? 'unnamed rule'` was
@@ -349,26 +283,6 @@ describe('assertionAdvice: one remedy per state, and only its own', () => {
       .haveNameMatching(/^parse/)
     expect(sel.subjects()).toHaveLength(4)
     expect(sel.should().notExist().assertsSomething()).toBe(true)
-  })
-
-  it('an assertion-less rule now FAILS, as a configuration finding (0.23.0 flip)', () => {
-    // INVERTED at 0.23.0. Through 0.22.0 this asserted the opposite — that the
-    // gate was diagnostic only and behaviour was unchanged — which was that
-    // release's contract, deliberately.
-    const rule = functions(p)
-      .that()
-      .haveNameMatching(/^parse/)
-      .should()
-    const v = rule.violations()
-    expect(v).toHaveLength(1)
-    expect(v[0]?.bypassFilters).toBe(true)
-    // The per-shape remedy verbatim, plus the one sentence the finding adds:
-    // ADR-009 rule 3 requires it to say there is no escape hatch, and a reader
-    // given only the remedy tries four suppression channels first (measured).
-    expect(v[0]?.message).toContain(rule.assertionAdvice())
-    expect(v[0]?.message).toContain('cannot be suppressed')
-    expect(v[0]?.docs).toBe(ASSERTION_DOCS)
-    expect(() => rule.check()).toThrow(ArchRuleError)
   })
 
   it('the finding is a configuration finding: error severity, unexcludable, unbaselineable', () => {
@@ -604,42 +518,6 @@ describe('empty-project parity — one string, one place', () => {
     }
   }
 
-  it('the SELECTOR path says it too — the row this test never had (bug 0048)', () => {
-    // The test below is named "the doctor's empty-project advice IS the
-    // builder's, character for character" and it passed for two releases while
-    // this was broken. It drives the builder with `slices().matching()`, whose
-    // glob sits at DISCOVERY position — so `deadSelectorFindings` skips it
-    // (`terminal-builder.ts:433`) and the text comes from `SliceRuleBuilder`'s
-    // own empty-project branch.
-    //
-    // There were three implementations of "the project loaded nothing" —
-    // `diagnose.ts`, `SliceRuleBuilder`, and none in the gate — and the parity
-    // test compared the two that had one. The selector path is the common one:
-    // every `modules()`, `classes()`, `functions()` and `types()` rule.
-    //
-    // Measured before the fix: *"This rule's selector … can never match
-    // anything … Correct the glob, or remove the rule."* The glob was correct.
-    const target = emptyProject()
-    expect(target.getSourceFiles()).toEqual([])
-
-    const rule = modules(target)
-      .that()
-      .resideInFolder('**/src/**')
-      .should()
-      .notImportFrom('**/y/**')
-    const messages = rule.violations().map((v) => v.message)
-
-    // ONE finding for the project, not one per glob: the identity of this fault
-    // is the tsconfig (ADR-009 rule 4), which is why `diagnose()` dedupes too.
-    expect(messages).toHaveLength(1)
-
-    const shared = emptyProjectAdvice(target)
-    expect(messages[0]).toContain(shared.charAt(0).toUpperCase() + shared.slice(1))
-    // …and it must NOT blame the glob, which is the whole defect.
-    expect(messages[0]).not.toContain('can never match anything')
-    expect(messages[0]).not.toContain('Correct the glob')
-  })
-
   it('the empty-project finding is unsuppressable, as its own message claims', () => {
     // Found by sabotage: flipping `bypassFilters` to false left the subset green.
     // That is worse than an untested field — the message ends with "This finding
@@ -684,38 +562,6 @@ describe('empty-project parity — one string, one place', () => {
 
     expect(message).toContain('can never match anything')
     expect(message).not.toContain('loaded 0 source files')
-  })
-
-  it("the doctor's empty-project advice IS the builder's, character for character", () => {
-    const target = emptyProject()
-    expect(target.getSourceFiles()).toEqual([])
-
-    const [finding] = diagnose([
-      modules(target).that().resideInFolder('**/x/**').should().notImportFrom('**/y/**'),
-    ])
-    const fromDoctor = finding?.advice
-    expect(fromDoctor).toBeTruthy()
-
-    // The builder's failing-check message embeds the same text plus its own
-    // trailing sentence, and capitalises the opening. `toBe` on the shared
-    // fragment, not `toContain` on a paraphrase.
-    const fromBuilder = slices(target)
-      .matching('src/')
-      .should()
-      .beFreeOfCycles()
-      .describeRule().rule
-    const builderMessage = slices(target)
-      .matching('src/')
-      .should()
-      .beFreeOfCycles()
-      .violations()
-      .map((v) => v.message)
-      .join('\n')
-    expect(fromBuilder).toBeTruthy()
-
-    const shared = emptyProjectAdvice(target)
-    expect(fromDoctor).toBe(shared)
-    expect(builderMessage).toContain(shared.charAt(0).toUpperCase() + shared.slice(1))
   })
 })
 

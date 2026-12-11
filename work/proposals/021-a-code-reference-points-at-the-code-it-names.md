@@ -86,7 +86,7 @@ The kernel does not move. `pointers().resolve()` does not change either; its exi
 
 - **The opt-in.** `mentions(corpus, { pattern, keepBackticks: true })` runs the caller's pattern
   over the run's text with inline code's backticks kept, as `MdMentionLink.text` already keeps them
-  (`packages/md/src/model/mentions.ts:58-62`). The default reading does not change.
+  (`packages/md/src/model/mentions.ts:51-55`). The default reading does not change.
 - **Each mention says which groups are code.** Under the opt-in, a mention carries
   `codeGroups: readonly string[]`, the names of the pattern's groups that lie wholly inside one
   inline-code span. The reading computes it from the joined text's segments and the `d` flag's group
@@ -106,11 +106,11 @@ The kernel does not move. `pointers().resolve()` does not change either; its exi
     configuration. So the stock pattern used without the opt-in names its cause instead of
     examining nothing.
 - **Per-group source offsets move to ask C**, their only consumer. The walk's inline code carries
-  none (`packages/md/src/model/phrasing.ts:171-172`).
+  none (`packages/md/src/model/phrasing.ts` lines 171-172 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-md-native/src/handoff/mentions.rs`)).
 - **What the reading finds.** Through eess-md's own walk the stock pattern finds about 455 of the
   485 before-form pairs (234 of 246 live). The third review counted 455 and the fourth 454.
   - The 14 it misses have the name and the pointer in adjacent table cells, and a match does not
-    cross a cell (`packages/md/src/model/phrasing.ts:279`). Those pointers stay checked by
+    cross a cell (`packages/md/src/model/phrasing.ts` line 279 at 8595143). Those pointers stay checked by
     `pointers().resolve()` as today, and the stock pattern's documentation says so.
   - The rest are mostly member and chained calls the pattern does not read (`.expectEmpty()`,
     `.select({…})`).
@@ -155,16 +155,16 @@ mentions(c, { pattern: NAMED, keepBackticks: true })
 ### Critical 1: two conditions, each its own rule
 
 Severity belongs to the rule, not the finding. `.check()` throws on any finding
-(`packages/core/src/execute-rule.ts:403`), and `.warn()` escalates only a configuration finding
-(`packages/core/src/execute-rule.ts:440-442`). So the split is two conditions, and the caller gives
+(`packages/core/src/execute-rule.ts:73`), and `.warn()` escalates only a configuration finding
+(`packages/core/src/execute-rule.ts` lines 440-442 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-kernel-native/src/terminal.rs`)). So the split is two conditions, and the caller gives
 each rule its own id and severity. A kernel per-finding severity, or content findings marked
 `bypassFilters`, would each be a binding decision taken for one dialect; neither is taken.
 
 - **`appearInTheirFile()`**, the file condition. A reference holds when its cited file's text
   holds the name as a whole token. It reads the file as the pointer check already reads it for its
-  line count (`readCorpusFile`, `packages/md/src/model/code-path.ts:66` since
+  line count (`readCorpusFile`, `packages/md/src/model/code-path.ts` line 66 at 8595143 (deleted at the native cutover; now `proto/eess-native/crates/eess-md-native/src/pointers.rs`) since
   [plan 0648](../plans/completed/0648-md-a-code-reference-still-appears-in-its-file.md) moved it
-  there; it was `pointer-resolve.ts:102`, and the built rule's first catch here was that stale
+  there; it was `pointer-resolve.ts` line 102 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-md-native/src/pointers_rule.rs`), and the built rule's first catch here was that stale
   citation), and it takes
   no code facts.
   - **Red** when the token is absent: a rename, a removal, or a move to another file. A formatter
@@ -208,7 +208,7 @@ each rule its own id and severity. A kernel per-finding severity, or content fin
   claim. The README says so.
   - The not-judged causes belong to the line condition alone, since the file condition needs no
     facts. So the third review's "none reports twice" holds.
-  - Each finding's rule id is left to the terminal's stamp (`packages/core/src/execute-rule.ts:126`).
+  - Each finding's rule id is left to the terminal's stamp (`packages/core/src/execute-rule.ts` line 126 at 8595143).
   - A rule that chains both conditions reports a rename twice under one id. The README advises one
     condition per rule.
 
@@ -222,16 +222,16 @@ code described had moved into another function in the same file.
 
 ### Critical 2: the empty facts are the builder's finding
 
-A condition never runs over an empty selection (`packages/core/src/condition.ts:117`), and with
+A condition never runs over an empty selection (`packages/core/src/condition.ts` line 117 at 8595143, deleted on the stripped tree, where nothing called it), and with
 anything selected `.expectEmpty()` is already red. So the line condition's facts are read by the
 builder, in [spike 0640](../spikes/0640-an-input-side-loaded-nothing.md)'s shape:
 
 - **The builder reads the facts from its conditions.** `resolveAtTheirLines` registers its facts on
   itself, as `declaresSections` registers a section declaration
-  (`packages/md/src/model/section-declarations.ts:24`). `MentionRuleBuilder` reads them in its own
-  `collectViolations` override (`packages/md/src/builders/mentions.ts:141`).
+  (`packages/md/src/model/section-declarations.ts` line 24 at 8595143 (deleted at the native cutover; now `proto/eess-native/crates/eess-md-native/src/sections_rule.rs`)). `MentionRuleBuilder` reads them in its own
+  `collectViolations` override (`packages/md/src/builders/mentions.ts` line 141 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-md-native/src/mentions_rule.rs`)).
 - **Facts that loaded nothing** (an empty `coverage`) are reported once, in the two-branch shape at
-  `packages/core/src/correspondence.ts:165-170`:
+  `packages/core/src/correspondence.ts` lines 165-170 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-kernel-native/src/host_rule.rs`):
   - over nothing examined, the receipt itself carries `sourceEmpty` and the terminal reports it
     under the rule;
   - beside a non-zero `examined`, it is a `{ examined: 0, sourceEmpty: true }` member, merged by
@@ -255,13 +255,13 @@ builder, in [spike 0640](../spikes/0640-an-input-side-loaded-nothing.md)'s shape
 
 A1 closes on eess-md's package tests plus tests under `examples/md/` with hand-built facts. Its
 `check:nonvacuity` rows run against `check:examples`, which already carries an eess-md row of this
-kind (`examples/md-mention-fix-exactly-one`, `scripts/check-nonvacuity.mjs:6317-6320`).
+kind (`examples/md-mention-fix-exactly-one`, `scripts/check-nonvacuity.mjs:6340-6343`).
 
 Each row sabotages one mechanism and asserts that the test naming the finding's **cause** goes red.
 A test passes only on the exact cause, by a message fragment, as the test at
-`scripts/check-nonvacuity.mjs:1313-1363` tells causes apart. Rule id and severity alone do not
+`scripts/check-nonvacuity.mjs` lines 1313-1363 at 8595143 (the file has changed since) tells causes apart. Rule id and severity alone do not
 separate a text-only finding from a drifted one, or an uncovered file from a rename (the trap at
-`scripts/check-nonvacuity.mjs:1583-1589`).
+`scripts/check-nonvacuity.mjs:1616-1622`).
 
 1. A renamed reference: `appearInTheirFile`, "no longer appears".
 2. A drifted reference: `resolveAtTheirLines`, "declared at line N".
@@ -309,7 +309,7 @@ decided when ask C is. That gate's 138 warnings are argued there against
 ### Critical 4: the contract
 
 The contract lives in eess-md, defined on the consumer side as `MentionFix` is
-(`packages/md/src/conditions/be-linked.ts:30`). Only the line condition takes it.
+(`packages/md/src/conditions/be-linked.ts:15`). Only the line condition takes it.
 
 ```ts
 export interface CodeFacts {
@@ -372,7 +372,7 @@ export type CodeName =
   [ADR-021](../../adr/021-a-predicate-that-cannot-judge-a-subject-says-so.md) clause 5 counts, which
   states its departure from [ADR-016](../../adr/016-a-bounded-instrument-limits-knowledge-never-the-verdict.md)'s
   per-instrument count. It is marked `bypassFilters`, so `.excluding()` cannot drop it
-  (`packages/core/src/execute-rule.ts:60-68`).
+  (`packages/core/src/execute-rule.ts` lines 60-68 at 8595143).
 - **No eess-ts import.** eess-ts cannot import eess-md (the `eess/ts-isolated` rule in
   `arch.rules.ts`), so A2's producer satisfies the shape structurally.
   - A typecheck binds the two: `examples/cross-dialect.md-ts.test.ts` assigns the producer's output
@@ -396,7 +396,7 @@ export type CodeName =
     judges it only if the facts cover it, and otherwise reports it as not judged.
   - The external-root fixture is built with `corpus()` over a fixture tree under
     `examples/fixtures/`, since `corpusFromText` refuses `externalRoots`
-    (`packages/md/src/conditions/pointer-resolve.ts:82-89`).
+    (`packages/md/src/conditions/pointer-resolve.ts` lines 82-89 at 8595143).
   - A pointer that is broken, ambiguous or stale (past the end; the family's existing word) is
     reported by each condition under its own id, so a condition used alone never passes it. Beside
     `pointers().resolve()` that is a second report under a second id. The changeset says so, and
@@ -439,11 +439,11 @@ export type CodeName =
   - Under the rule as stated, 9 ranges newly red (the fourth review). The section's earlier "15"
     counted tokens, not the rule.
   - One of the 9 was judged correct: Appendix B's h05 (`FAULT_ADVICE`, cited at
-    `packages/ts/src/core/diagnose.ts:614-623`). It is a known false red. Its judge read the
+    `packages/ts/src/core/diagnose.ts` lines 614-623 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-ts-native/src/eval/diagnose.rs`)). It is a known false red. Its judge read the
     sentence as meaning the use inside the range, which the two-way remedy names.
 - **Leaving a file out is a selection, by name.** A caller leaves out references into a file the
   facts do not cover with `.that().satisfy(not(predicateHaveTextMatching(…)))` over the match's
-  text. `predicateHaveTextMatching` (`packages/md/src/predicates/text.ts:13`) already composes with
+  text. `predicateHaveTextMatching` (`packages/md/src/predicates/text.ts` line 13 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-md-native/src/judge.rs`)) already composes with
   the kernel's `not()`. The rule's `examined` then shrinks honestly.
   - No new predicate, condition option or receipt field is added.
   - The stock example lists each left-out file explicitly, and never derives the list from
@@ -711,17 +711,17 @@ things. So ask A is split into A1 and A2, both `Held` behind one spike.
 
 ### Existing code survey, corrected
 
-- `mentions()` (`packages/md/src/builders/mentions.ts:233`) and `beLinked({ fix })`'s `Selection`
+- `mentions()` (`packages/md/src/builders/mentions.ts` line 233 at 8595143) and `beLinked({ fix })`'s `Selection`
   (`packages/md/src/conditions/be-linked.ts`) are as the survey said. crossvalidate's reads through
-  eess-ts are at `md-ts.ts:116` and `gherkin-ts.ts:92`.
+  eess-ts are at `md-ts.ts` line 116 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-crossvalidate-native/src/md_ts.rs`) and `gherkin-ts.ts` line 92 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-crossvalidate-native/src/gherkin_ts.rs`).
 - **`mentions()` cannot read the reference the instrument measured, as built.** It joins inline code
-  without its backticks (`packages/md/src/model/phrasing.ts:171-172`), so the rewrite's `NAMED`
+  without its backticks (`packages/md/src/model/phrasing.ts` lines 171-172 at 8595143), so the rewrite's `NAMED`
   pattern, anchored on backticks, examines 0 references: measured by two lenses independently, on a
   `corpusFromText` corpus and on this repository's (where it failed red, by the zero-examined
   finding, so the evidence floor did its job). Without backticks a pattern pairs prose words (2,108
   matches here, names like `type`, `that`, `in`). `inCode` says only that some part of the match is
   code, so a caller cannot require the name to be. A match that crosses an inline-code edge has no
-  source span (`packages/md/src/model/mentions.ts:193-207`), so ask C could not write a fix from it.
+  source span (`packages/md/src/model/mentions.ts` lines 193-207 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-md-native/src/mention.rs`)), so ask C could not write a fix from it.
 - **Nothing in eess-ts gives the code facts.** It selects classes, functions (arrow functions
   assigned to `const`s among them) and types, not plain variables, members, identifier occurrences
   or doc-comment spans. Genuinely new.
@@ -753,7 +753,7 @@ things. So ask A is split into A1 and A2, both `Held` behind one spike.
    latter, which is the sample's count, not the corpus's. None of the 94 was in a judged pool (the
    misses pool excluded them by construction). The enforcement lens hand-checked 16 of the 41 and
    found 3 or 4 drifted inside the container they name, which the rule passes. One is a live ADR:
-   [ADR-024](../../adr/024-a-claimed-files-waivers-are-read-from-its-registered-text.md) line 15 cites `fs.readFileSync` in `applyFilters` at `packages/core/src/execute-rule.ts:150`, now line 184. A class or a
+   [ADR-024](../../adr/024-a-claimed-files-waivers-are-read-from-its-registered-text.md) line 15 cites `fs.readFileSync` in `applyFilters` at `packages/core/src/execute-rule.ts` line 150 at 8595143, now line 184. A class or a
    300-line function is green on every line of its body: `RuleBuilder` spans 49–524. Needed: a
    seeded, judged sample of the span-greens; a rule for containers (the innermost enclosing
    declaration, a member name for a class or interface, or a bound); and the guarantee stated as it
@@ -766,7 +766,7 @@ things. So ask A is split into A1 and A2, both `Held` behind one spike.
    that outranks `.expectEmpty()`, the [spike 0640](../spikes/0640-an-input-side-loaded-nothing.md) shape.
 4. **Non-vacuity under `.warn()`.** A condition that examines every reference and returns nothing
    stays green in `check:corpus` (a warning never reds) and in `check:nonvacuity` (its one named row
-   is zero-examined). `scripts/check-nonvacuity.mjs:1583-1589` already records this trap. Needed:
+   is zero-examined). `scripts/check-nonvacuity.mjs:1616-1622` already records this trap. Needed:
    rows that plant a drifted, a text-only and a renamed reference and assert each finding by rule id,
    message and severity, the drifted one its "declared at line N", and a row whose facts load
    nothing.
@@ -822,7 +822,7 @@ things. So ask A is split into A1 and A2, both `Held` behind one spike.
 - A pattern without a `name` or `path` group fails when the rule is configured. Findings on one line
   collide on `relPath:line` (52 lines carry more than one pair): put the name and pointer in
   `element`. The stock pattern ships under `examples/md/` with hand-built facts
-  (`arch.rules.ts:192-199` lets it import only eess-md); the TypeScript wiring in
+  (`arch.rules.ts:191-198` lets it import only eess-md); the TypeScript wiring in
   `examples/cross-dialect.md-ts.test.ts`.
 - One sentence on [ADR-018](../../adr/018-a-string-that-names-code-is-resolved-or-the-rule-says-why-not.md)'s
   scope: accepting an import or a use differs from its "an exact name resolves to a declaration".
@@ -881,16 +881,16 @@ the plan would build from that text. So the ruling is a rewrite of ask A1's sect
 ### Existing code survey, corrected
 
 - **Severity belongs to the rule, not the finding.** `.check()` throws on any finding
-  (`packages/core/src/execute-rule.ts:403`). `.warn()` escalates only a `bypassFilters` finding
-  (`packages/core/src/execute-rule.ts:440-442`, through `severityFor` at
-  `packages/core/src/violation.ts:166-171`).
+  (`packages/core/src/execute-rule.ts:73`). `.warn()` escalates only a `bypassFilters` finding
+  (`packages/core/src/execute-rule.ts` lines 440-442 at 8595143, through `severityFor` at
+  `packages/core/src/violation.ts` lines 166-171 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-kernel-native/src/violation.rs`)).
 - **A condition never runs over an empty selection.** `evaluateConditions` returns at
-  `packages/core/src/condition.ts:117`. eess-md's way for a builder to read a condition's own
+  `packages/core/src/condition.ts` line 117 at 8595143 (deleted on the stripped tree, where nothing called it). eess-md's way for a builder to read a condition's own
   declaration is its condition registry (`declaresSections`), read in its corpus rule builder,
   merged with `mergeCollectResults`.
 - **A match cannot cross a table cell.** Each cell is its own run
-  (`packages/md/src/model/phrasing.ts:279`). Inline-code segments carry no source offsets
-  (`packages/md/src/model/phrasing.ts:171-172`).
+  (`packages/md/src/model/phrasing.ts` line 279 at 8595143). Inline-code segments carry no source offsets
+  (`packages/md/src/model/phrasing.ts` lines 171-172 at 8595143).
 - **The pointer resolver is inline in `pointerResolves`, not a function to reuse.** It lives in
   `packages/md/src/conditions/pointer-resolve.ts`, with its `externalRoots` skip.
 - **`.excluding()` refuses to drop a `bypassFilters` finding.** So "declare an exclusion" has no
@@ -1089,7 +1089,7 @@ stays `Held`: accepted in substance, unheld when its Draft plan is filed, as
 
 1. **Rows 3 and 5 could not go red.** A text-only and a drifted finding share a rule id and a
    severity, and so do an uncovered file and a rename. Each row now asserts its cause by a message
-   fragment, as the test at `scripts/check-nonvacuity.mjs:1313-1363` tells causes apart.
+   fragment, as the test at `scripts/check-nonvacuity.mjs` lines 1313-1363 at 8595143 tells causes apart.
 2. **The file condition's reds were half unmeasured, and the acceptance criteria contradicted the
    rules.**
    - "No fact in the file" gives 53 (25 live), not the 27 (9 live) the text counted. The 26 extra
@@ -1113,7 +1113,7 @@ stays `Held`: accepted in substance, unheld when its Draft plan is filed, as
 ### Important, decided in the amended text
 
 - **Reported twice over zero references.** The empty-facts finding uses [spike 0640](../spikes/0640-an-input-side-loaded-nothing.md)'s two-branch
-  shape (`packages/core/src/correspondence.ts:165-170`), with a row that reds a build that always
+  shape (`packages/core/src/correspondence.ts` lines 165-170 at 8595143), with a row that reds a build that always
   merges (architect).
 - **Precedence.** Empty facts report alone; "none covered" replaces the per-file findings
   (architect).
@@ -1165,7 +1165,7 @@ stays `Held`: accepted in substance, unheld when its Draft plan is filed, as
 - Its "15 newly red ranges, none judged" counted tokens, and h05 was judged.
 - Its acceptance criteria held h30 and h05 green against its own rules.
 - Its citation for `collectViolations` named the inherited method; `MentionRuleBuilder` overrides
-  it (`packages/md/src/builders/mentions.ts:131`).
+  it (`packages/md/src/builders/mentions.ts` line 131 at 8595143).
 - Its "check the facts' roots" named something `CodeFacts` does not have.
 - Its amendment claimed "a correct citation cannot fail" the file rule before its 27 reds were
   judged; 20 of them were wrong.
@@ -1202,7 +1202,7 @@ the link needs to be real and work; this way we can catch wrong or old code refs
 
 ### Problem
 
-A document cites code two ways: a pointer in backticks, `` `packages/md/src/model/mentions.ts:91` ``,
+A document cites code two ways: a pointer in backticks, `` `packages/md/src/model/mentions.ts:84` ``,
 or a link, `[resolve-link.ts](../packages/md/src/model/resolve-link.ts)`. Today `check:corpus`
 checks a live pointer's file exists and its line is in range (`pointers().resolve()`,
 `packages/md/src/conditions/pointer-resolve.ts`), and a link's file exists
@@ -1261,7 +1261,7 @@ the sample's rows are recorded by value in the Appendix:
 - **[ADR-018](../../adr/018-a-string-that-names-code-is-resolved-or-the-rule-says-why-not.md)**:
   a string that names code is resolved against what the checker can see, and resolving to nothing
   is a finding. A pointer beside the name it cites is such a string.
-- **`adrCitationsResolve`** (`packages/crossvalidate/src/md-ts.ts:159`) resolves an ADR's cited
+- **`adrCitationsResolve`** (`packages/crossvalidate/src/md-ts.ts` line 159 at 8595143) resolves an ADR's cited
   `it('…')` title against the real test AST: the one place the family already checks Markdown's
   claim about code by reading the code. eess-ts reads declarations; eess-md reads text.
 - **Text is not enough for the fix.** In the sample's s03, `FOREIGN_HEADER` occurs twice in its

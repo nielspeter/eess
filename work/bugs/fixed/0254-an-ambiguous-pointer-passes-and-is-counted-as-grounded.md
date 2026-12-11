@@ -144,7 +144,7 @@ claimed, and could not have failed while ambiguous:
 | `work/bugs/0130-…md` | a bare `check.ts` at 153                 | `packages/ts/src/cli/commands/check.ts:260`, and the record's "verified live, unchanged" was not true                                                                                                                                              |
 
 A fourth finding is substantive rather than positional:
-**`resetStderrGuardForTests`, which [0168](../0168-no-unused-exports-misses-barrel-re-exports-and-inline-type-imports.md)
+**`resetStderrGuardForTests`, which [0168](./0168-no-unused-exports-misses-barrel-re-exports-and-inline-type-imports.md)
 cites as an example of a barrel-only export, no longer exists anywhere under
 `packages/ts/src`.** That record now says so; its example set needs re-deriving
 by whoever fixes it.

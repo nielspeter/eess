@@ -17,7 +17,7 @@ the strikethrough, so a rule cannot leave crossed-out references out, or select 
 Measured 2026-12-02 on `main` with `corpusFromText`, on
 `See ~~ADR-0003~~ and ~~ADR~~-0004.`: `mentions()` matches `ADR-0003` and `ADR-0004`, the second joined
 across the strikethrough, as phrasing runs are joined across emphasis. `MdMention` carries `inCode`
-(`packages/md/src/model/mentions.ts:28`) and nothing for a `delete` node.
+(`packages/md/src/model/mentions.ts:21`) and nothing for a `delete` node.
 
 ## Proposed API
 
@@ -41,7 +41,7 @@ boolean; that is a design choice for 0571's fix, which this proposal follows rat
   in the fail-open direction, so the default must not quietly drop a partly live reference; the review
   holds the meaning to be the caller's, not the markup's.
 - A mention eess-md could not read is seen by predicates through `asSeen`, where `link` and `inCode` are
-  already unknowable (`packages/md/src/builders/mentions.ts:222`); there the mark is unknown too, not
+  already unknowable (`packages/md/src/builders/mentions.ts` line 222 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-md-native/src/mentions_rule.rs`)); there the mark is unknown too, not
   `false` ([ADR-021](../../adr/021-a-predicate-that-cannot-judge-a-subject-says-so.md)).
 - Non-vacuity: a fixture-tier row with a sabotage that drops the `delete` reading; tier 1 for the fact.
   What a strikethrough means (answered, withdrawn) is tier 4 and the caller's.

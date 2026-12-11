@@ -65,13 +65,13 @@ with this repository's are a finite, closed set of history, not a namespace that
 
 ## Existing code survey
 
-- **`links()` reads `link` nodes only** (`packages/md/src/model/links.ts:172-173`) and resolves
+- **`links()` reads `link` nodes only** (`packages/md/src/model/links.ts` lines 172-173 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-md-native/src/links.rs`)) and resolves
   them (`resolve()`, `beLinkedBack()`, `areLabelled()`). A reference written as text is never an
   element.
-- **`terms()` reads one labelled value per line** (`packages/md/src/builders/vocabulary.ts:130`),
+- **`terms()` reads one labelled value per line** (`packages/md/src/builders/vocabulary.ts` line 130 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-md-native/src/terms_rule.rs`)),
   after a label pattern, on prose text with closed fences removed. It has no notion of where in the
   line's Markdown the value sits, so it cannot say whether the value is inside a link.
-- **`pointers()` reads `path.ext:line` in prose and inline code** (`packages/md/src/model/pointers.ts:27`),
+- **`pointers()` reads `path.ext:line` in prose and inline code** (`packages/md/src/model/pointers.ts` line 27 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-md-native/src/pointers.rs`)),
   code extensions only; a `.md` path is not a pointer.
 - **[Proposal 015](../015-md-wikilinks-are-read-or-reported.md)** asks to scan text nodes for
   `[[…]]` outside code. Ask A here needs the same walk; whichever is built first owns it.
@@ -183,7 +183,7 @@ alone, with the decisions below made in its text.
 **Answer 2 (no per-line marker) is false, in three ways.**
 
 - The kernel waiver already reads Markdown: `<!-- eess-exclude <rule-id>: <reason> -->`
-  (`packages/core/src/exclusion-comments.ts:117-122`), so any `mentions()` rule has a per-line
+  (`packages/core/src/exclusion-comments.ts` lines 117-122 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-kernel-native/src/exclusion_comments.rs`)), so any `mentions()` rule has a per-line
   marker on day one. It requires a reason, which may be a defensible answer; the record denied the
   marker existed instead of giving one. (Coordinator-verified.)
 - Skipping inline code leaves a one-character stamp: wrap the number in backticks. 248 inline-code
@@ -201,7 +201,7 @@ alone, with the decisions below made in its text.
 - D links a plain mention wherever the resolver finds one file. On the 17 colliding numbers that is
   the wrong record, and B then passes it: a manufactured green, the judgement D2 could not automate
   made by a fix. The `ArchFix` contract is "emitted ONLY when the fix is provably unambiguous"
-  (`packages/core/src/violation.ts:9-12`); one file found is not that.
+  (`packages/core/src/violation.ts:8-11`); one file found is not that.
 
 **B also contradicts a settled decision.** 017's second review ruled that a reference is
 composition, joined through `correspondence()` (whose `leftAmbiguous` is "names two documents"), not
@@ -224,7 +224,7 @@ returning one file cannot say "names two". (Coordinator-verified at 017's Decisi
    holds, and never for a B mismatch; a fixture proves the fix does not fire on a collision. It
    names the existing mechanism ([plan 0066](../../plans/completed/0066-eess-deterministic-autofix.md), `movedLinkFix`), and the record says an adopter applies
    it with `eess-ts check --fix --apply`: eess-md has no `bin` and `applyFixes` is exported from
-   `@nielspeter/eess/internal` only (`packages/core/src/internal.ts:24`).
+   `@nielspeter/eess/internal` only (`packages/core/src/internal.ts:19`).
 7. One inline walk in `packages/md/src/model/` shared with `links()` and [proposal 015](../015-md-wikilinks-are-read-or-reported.md), with the
    edge cases stated: reference-style links (reported as not read, [plan 0405](../../plans/completed/0405-md-select-the-links-a-block-declares.md)'s precedent), HTML
    (disclosed, not skipped), a mention split by emphasis, and lines taken from source offsets.

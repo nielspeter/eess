@@ -37,7 +37,13 @@ the glob is project-relative and names a sibling package above the tsconfig root
 
 ## Root cause
 
-`packages/ts/src/core/disk-set.ts:238` builds `prefixes = [repoRoot, tsconfigRoot]`
+At the native cutover the dead-selector cause is eess-ts-native's
+(crates/eess-ts-native/src/vacuity.rs `classify`, about lines 577-600, which offers both the repo
+and tsconfig prefixes whenever the glob reads root-relative); packages/ts/src/core/disk-set.ts and
+glob-diagnosis.ts no longer decide it. The fix (gate the repo prefix as the matcher does) goes
+there.
+
+`packages/ts/src/core/disk-set.ts` line 238 at 8595143 builds `prefixes = [repoRoot, tsconfigRoot]`
 and gates **both** on `readsRootRelativePath(glob)`. 0348 established that the
 repo-root naming belongs to `readsRepoRelativePath` — a strictly narrower set — and
 did not propagate that to `disk-set`. So the filesystem producer still offers the
@@ -51,7 +57,7 @@ one of the two derivations does not implement it.
 
 ## A second half, in the same diagnosis
 
-`packages/ts/src/core/glob-diagnosis.ts:103,106` decides the `file-not-folder` cause
+`packages/ts/src/core/glob-diagnosis.ts` lines 103 and 106 at 8595143 decides the `file-not-folder` cause
 against `universe.filePaths` / `universe.parentDirs` — the **absolute view alone**.
 So the two halves of one diagnosis read different universes: 0348 widened the
 _deadness_ union (`viewsFor`) and left _cause_ detection on one view. Under a

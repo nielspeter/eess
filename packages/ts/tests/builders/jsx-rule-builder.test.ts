@@ -104,6 +104,7 @@ describe('JsxRuleBuilder', () => {
           .should()
           .notExist()
           .excluding('<button>', '<input>')
+          .expectAllExcluded()
           .check(),
       ).not.toThrow()
     })

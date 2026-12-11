@@ -175,7 +175,7 @@ functions(p)
   .should()
   .notContain(newExpr('URLSearchParams'))
   .excluding('Asset.getImageUrl', 'Environment.sync')
-  .check() // enforced — excluded elements silently skipped
+  .check() // enforced — the two excluded findings are suppressed, any other fails the rule
 ```
 
 ```typescript
@@ -205,6 +205,37 @@ Patterns are tested against three fields — the first match wins:
 - `violation.message` — full violation description
 
 If an exclusion pattern matches zero violations, a warning is emitted to help detect stale exclusions after renames.
+
+**Exclusions that suppress every finding fail the rule** unless it declares
+`.expectAllExcluded()` ([bug 0233](../work/bugs/fixed/0233-an-exclusion-that-suppresses-every-violation-is-silent.md)).
+A rule whose exclusions leave none of its findings reports nothing it found, and a catch-all
+(`.excluding(/.+/)`) would keep it passing whatever the code does, so the rule fails with an
+unsuppressable configuration finding:
+
+```text
+this rule found 2 violation(s) and its .excluding() suppressed every one of them, so its pass
+reports nothing it found; an exclusion that matches everything would keep it passing whatever the
+code does. If each excluded finding is an exception you accept, declare it with
+.expectAllExcluded(); otherwise narrow the exclusions to the findings you mean to accept. Do not
+suppress this finding.
+```
+
+An allow-list rule, whose every current finding is an accepted exception, declares it after its
+exclusions; a finding no exclusion matches still fails the rule, and `silent()` does not stand in
+for the declaration:
+
+```typescript
+modules(p)
+  .that()
+  .resideInFolder('src/**')
+  .should()
+  .notImportFrom('**/legacy/**')
+  .excluding('src/legacy-bridge.ts')
+  .expectAllExcluded()
+  .check()
+```
+
+A rule that finds nothing, or whose exclusions leave a finding, is not affected.
 
 ### Inline exclusion comments
 

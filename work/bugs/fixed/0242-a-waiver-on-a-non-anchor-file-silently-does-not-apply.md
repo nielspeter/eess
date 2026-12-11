@@ -131,7 +131,7 @@ it through a real ts-morph project and reads the reported subject back out.
       and the assertion names WHICH file's directive did the suppressing rather
       than only that nothing threw — `not.toThrow()` cannot tell "silenced the
       one intended finding" from "silenced everything", which is
-      [0233](../0233-an-exclusion-that-suppresses-every-violation-is-silent.md)'s
+      [0233](0233-an-exclusion-that-suppresses-every-violation-is-silent.md)'s
       open class. Two controls: no waiver reds both ways, and a waiver on the
       non-anchor file suppresses neither way.
 - [x] `file`, `line`, `element` and the message's leading body are each
@@ -340,6 +340,6 @@ the code.
 - [0239](./0239-a-cluster-finding-carries-one-file-so-diff-aware-drops-the-rest.md)
   — the same finding's other coordinate. That record made `--changed` see every
   file a duplicate concerns; this one makes the reported location stop moving.
-- [0233](../0233-an-exclusion-that-suppresses-every-violation-is-silent.md) — owns
+- [0233](0233-an-exclusion-that-suppresses-every-violation-is-silent.md) — owns
   the "a suppression that suppressed nothing should say so" clause, which is the
   near-miss half costed above.

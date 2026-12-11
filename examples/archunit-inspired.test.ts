@@ -171,7 +171,7 @@ describe('3. Inheritance Rules', () => {
       .and()
       .resideInFolder('**/repositories/**')
       .should()
-      .shouldExtend('BaseRepository')
+      .extend('BaseRepository')
       .rule({
         id: 'inherit/repos-extend-base',
         because: 'BaseRepository provides transaction support and shared query helpers',

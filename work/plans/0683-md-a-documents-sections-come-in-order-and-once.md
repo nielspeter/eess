@@ -14,7 +14,7 @@
   [proposal 017](../proposals/017-md-blocks-to-check-a-documents-shape.md)'s block 15 here.
 - **Decided on the review, each overrulable:**
   - `sections().should().beUniqueBy(key, what)`, wired exactly as `docs()` wires the kernel's
-    `uniqueByCondition` (`packages/md/src/builders/docs.ts:129`), with no extra option. The grouping is
+    `uniqueByCondition` (`packages/md/src/builders/docs.ts` line 129 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-md-native/src/docs_rule.rs`)), with no extra option. The grouping is
     carried in the key; the docs show the sibling key,
     `(s) => [s.doc.relPath, ...s.sectionPath, s.name].join('\0')`.
   - `sections().should().beInOrder(names)`: compared within each sibling group (same document, same
@@ -72,7 +72,7 @@ Non-vacuity: one row per mechanism (the comparison, the dead name, judged-none, 
 ## Out of scope
 
 Presence (`haveSection`); a closed set (an absence rule already says it); how a heading written with
-markup is named ([bug 0681](../bugs/0681-a-heading-written-with-markup-is-named-with-its-markup.md)).
+markup is named ([bug 0681](../bugs/fixed/0681-a-heading-written-with-markup-is-named-with-its-markup.md)).
 
 ## Progress
 

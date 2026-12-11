@@ -28,6 +28,13 @@ edit ([bug 0173](./fixed/0173-the-line-index-cache-serves-a-stale-measurement.md
 
 ## Root cause
 
+The four caches it names (`element-cache.ts`, `descendant-cache.ts`, `module-edges.ts`,
+`line-index.ts`) went with the TypeScript engine. Module caches keyed on a project remain in the
+host glue at the cutover (`packages/ts/src/core/path-universe.ts` and `disk-set.ts`,
+`packages/mermaid/src/native.ts` `classesByProject`, beside the registered ones in core
+`selection-memo.ts`, md `model/prose.ts` and ts `native-collect.ts`), and nothing derives that set;
+the census would scan these.
+
 The convention is carried in prose and by imitation. Ask the reviewer's question
 of the existing per-cache tests — _what would they do if a new unregistered cache
 appeared?_ — and the answer is "pass". They each test their own cache's

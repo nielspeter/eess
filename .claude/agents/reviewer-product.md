@@ -28,7 +28,7 @@ with a focus on:
   this per-package is critical.
 - **Backwards compatibility** — six packages version independently. Does the change
   break existing rules, and is the release additive (minor) or breaking (major)?
-  Say which packages move. At 0.x a break must be a `breaking`-flagged changelog
+  Say which packages move. From 1.0 a break must be a `breaking`-flagged changelog
   entry with a migration line.
 - **Scope** — is the change one shippable thing, or several that should be split
   and sequenced? Does it respect the honest tier model — a Tier-4 judgment claim

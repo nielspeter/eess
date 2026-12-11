@@ -483,7 +483,6 @@ const SIBLING_NOT_CONSTRUCTORS = {
   '@nielspeter/eess-md/rules/ledger::findState': 'model reader',
   '@nielspeter/eess-md/rules/ledger::ledgerStats': 'statistics, not a verdict',
   '@nielspeter/eess-mermaid::diagram': 'input loader: the empty diagram the probes above use',
-  '@nielspeter/eess-mermaid::fromDiagram': 'bridge, returns selections for correspondence()',
   '@nielspeter/eess-mermaid::collectClasses': 'model reader',
   '@nielspeter/eess-mermaid::collectEntities': 'model reader',
   '@nielspeter/eess-mermaid::collectErRelationships': 'model reader',

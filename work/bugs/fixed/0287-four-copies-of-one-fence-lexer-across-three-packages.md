@@ -95,7 +95,7 @@ in sync. Its stated trigger was "the next dialect that needs the algorithm will 
 the third". There are four here, and a fifth consumer is the script.
 
 [0114](../0114-string-literal-lexis-lives-outside-the-engine.md) and
-[0115](../0115-two-test-definition-readers.md) are the same class again in other
+[0115](./0115-two-test-definition-readers.md) are the same class again in other
 corners of the family.
 
 ## The question this record exists to put
@@ -261,7 +261,7 @@ mechanism in none; `scripts/lib/internal-not-reexported.test.mjs` now checks it 
 every package that ships the subpath. Whether [ADR-011](../../../adr/011-the-kernels-public-api-is-explicit.md)'s clauses — written about the kernel — cover a
 dialect's `/internal` at all is [0327](../0327-adr-011-is-written-about-the-kernel-and-the-family-now-has-two-internals.md);
 the peer floor that makes the import resolvable for an adopter is
-[0328](../0328-a-sibling-peer-floor-is-a-manual-release-step.md). Neither is settled here. `eess-crossvalidate` imports it at runtime from `md-gherkin`, so its peer floor
+[0328](./0328-a-sibling-peer-floor-is-a-manual-release-step.md). Neither is settled here. `eess-crossvalidate` imports it at runtime from `md-gherkin`, so its peer floor
 on eess-md must reach the release that ships it — raised in that release's `changeset version` commit,
 as `RELEASING.md` step 3a says, not before.
 
@@ -354,4 +354,4 @@ Deferred: none.
 - [0257](./0257-path-suffix-resolution-is-implemented-twice.md) — the
   precedent, with its resolution.
 - [0114](../0114-string-literal-lexis-lives-outside-the-engine.md) ·
-  [0115](../0115-two-test-definition-readers.md) — the same class elsewhere.
+  [0115](./0115-two-test-definition-readers.md) — the same class elsewhere.

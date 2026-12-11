@@ -12,7 +12,7 @@
 
 The doc comment on `violationsOf` (`scripts/check-nonvacuity.mjs:458`) says `eess-ts check --format
 json` "emits ONE pretty-printed document per failing rule, concatenated". It emits one document
-however many rules fail: `packages/ts/src/cli/commands/check.ts:256` ("json always emits one
+however many rules fail: the CLI at 8595143 ("json always emits one
 document"), and PR #227's method review measured two failing rules in one document that
 `JSON.parse` accepts. A reader who trusts the comment takes several documents for the family's
 convention, likely how [bug 0441](./0441-check-mermaid-parses-prints-two-json-documents.md)'s first draft came to recommend it (inferred, not traced). The same claim
@@ -21,6 +21,10 @@ line 108; that record is held to its time and is not rewritten, so this record i
 correction lives.
 
 ## Fix
+
+At the native cutover the one-document report is the kernel's run end (`found.finish` in
+`packages/ts/src/cli/commands/check.ts`, about line 117, rendered by eess-kernel-native
+`src/format_json.rs`); the wrong comment is still `scripts/check-nonvacuity.mjs` about line 534.
 
 Correct the comment, and say why the reader still accepts a stream (other gates' outputs, such as
 [bug 0441](./0441-check-mermaid-parses-prints-two-json-documents.md)'s, may print more than one).

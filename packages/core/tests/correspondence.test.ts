@@ -213,6 +213,7 @@ describe('correspondence()', () => {
       .because('diagram must match code')
       .rule({ id: 'crossval/test' })
       .excluding('Extra')
+      .expectAllExcluded() // bug 0233: every finding excluded is declared
       .violations()
     expect(v).toHaveLength(0) // excluded
   })

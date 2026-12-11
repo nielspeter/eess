@@ -220,7 +220,7 @@ this fix, and the hard error is what makes a future regression of it loud instea
 of silently green.
 
 Worth considering alongside, and close to what
-[0092](../0092-integrity-gate-misses-three-packages.md) already edits: assert that
+[0092](./0092-integrity-gate-misses-three-packages.md) already edits: assert that
 every subpath in a package's `exports` resolves to a file the `files` field will
 actually publish. Recorded, not done here — it would not have caught this bug
 (the local `exports` was correct; only the published one lagged), so it is a
@@ -270,7 +270,7 @@ so it is visible rather than buried in a deferral.
       implemented.)
 - [x] The base ref is required and named in the summary line, so "nothing
       changed" and "I could not resolve a base" are not the same output
-      ([0120](../0120-no-state-and-cannot-find-it-are-the-same-answer.md)'s lesson,
+      ([0120](./0120-no-state-and-cannot-find-it-are-the-same-answer.md)'s lesson,
       applied before the bug instead of after it). `ci.yml` gets `fetch-depth: 0`.
 - [x] Four gate rows in `scripts/check-nonvacuity.mjs` — one per rule, one for
       the shell — so `gateCoverage` claims `check:release` and no row can be
@@ -310,7 +310,7 @@ persists.
    the changed-package rule: when `merge-base` equals `HEAD` there is no diff to
    read, which is the shape of **every push to `main`**. It printed
    `0 packages — nothing to declare`, the same sentence a genuinely empty diff
-   prints — [0120](../0120-no-state-and-cannot-find-it-are-the-same-answer.md)'s
+   prints — [0120](./0120-no-state-and-cannot-find-it-are-the-same-answer.md)'s
    exact collision, in the record that cites 0120 for having learned it. The gate
    now says `base is HEAD — the changed-package rule did not run`, and CI runs it
    on `pull_request` only, where it has something to read.

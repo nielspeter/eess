@@ -2,7 +2,6 @@ import { describe, it, expect } from 'vitest'
 import { Project } from 'ts-morph'
 import path from 'node:path'
 import { slices, SliceRuleBuilder } from '../../src/builders/slice-rule-builder.js'
-import { resolveByDefinition } from '../../src/models/slice.js'
 import { ArchRuleError } from '@nielspeter/eess'
 import type { ArchProject } from '../../src/core/project.js'
 
@@ -310,29 +309,6 @@ describe('SliceRuleBuilder empty-discovery remedies (bug 0009)', () => {
     expect(message).toContain('No slice source')
     expect(message).toContain('.matching(')
     expect(message).toContain('.assignedFrom(')
-  })
-
-  it('the anchor remedy is TRUE: adding "**/" turns an empty glob into a matching one', () => {
-    // Independent derivation (ADR-008 R5): don't take the prose's word for it —
-    // check that the transformation the message recommends actually works.
-    // `'*/domain/**'` is the still-unanchored shape; `'src/domain/**'` stopped
-    // being one in bug 0033 and is asserted below instead.
-    expect(resolveByDefinition(p, { x: '*/domain/**' })[0]!.files).toHaveLength(0)
-    expect(resolveByDefinition(p, { x: '**/domain/**' })[0]!.files.length).toBeGreaterThan(0)
-  })
-
-  it('a project-relative glob resolves against the project root (bug 0033)', () => {
-    // The gap this closed: `assignedFrom` was the one surface that rejected the
-    // spelling the path predicates and `matching()` both accepted, so
-    // `layers: { api: 'src/api/**' }` failed beside a `shared: ['src/shared/**']`
-    // that worked, in the same preset call.
-    expect(resolveByDefinition(p, { x: 'src/domain/**' })[0]!.files.length).toBeGreaterThan(0)
-    // And it means the ROOT one specifically — the same set as the absolute form.
-    const rel = resolveByDefinition(p, { x: 'src/domain/**' })[0]!.files.map((f) => f.getFilePath())
-    const abs = resolveByDefinition(p, { x: '**/src/domain/**' })[0]!.files.map((f) =>
-      f.getFilePath(),
-    )
-    expect(rel.sort()).toEqual(abs.sort())
   })
 
   it('a mixed definition names BOTH the unanchored and the anchored-but-missing', () => {

@@ -61,7 +61,7 @@ readable as the record of what each round actually said.
 
 One question the earlier rounds left implicit and v3 decided: a citation from a **skipped**
 test still counts as "cites it" for staleness, matching `scenarioTestsResolve` and
-`scenariosCovered` (`gherkin-ts.ts:70-75`). Consistency across the three gherkin-ts gates is
+`scenariosCovered` (`gherkin-ts.ts` lines 70-75 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-crossvalidate-native/src/gherkin_ts.rs`)). Consistency across the three gherkin-ts gates is
 worth more than a bespoke carve-out, and the escape hatch is the same either way.
 
 ## Review — 2026-08-14
@@ -111,29 +111,29 @@ to a kernel-level primitive (`beDisjoint()`, the unbuilt dual of
   the mechanism disagrees.** `scenariosCovered`/`scenarioTestsResolve`
   deliberately count a skipped test's citation ("the gate binds a citation,
   it does not run the test, so a skipped test's citation is still checked,"
-  `packages/crossvalidate/src/gherkin-ts.ts:70-73`). So the spike's own
+  `packages/crossvalidate/src/gherkin-ts.ts` lines 70-73 at 8595143). So the spike's own
   reproduction is the case the proposed rule would misfire on hardest: a
   staged placeholder test — the canonical legitimate reason a scenario stays
   `@wip` — reads as "already proven, remove the tag." All three reviewers
   found this independently. It also means the drafted violation message
   (_Proposed API_, below: _"already proven by test Y"_) claims Tier 2
   (behavior proven) from a Tier 1 mechanism (a citation exists) — the
-  mechanism's own docstring says so twice (`gherkin-ts.ts:112-113`,
+  mechanism's own docstring says so twice (`gherkin-ts.ts` lines 112-113 at 8595143,
   `:203-204`: _"does NOT claim the test exercises the scenario's steps"_).
   Re-run the spike with a non-skipped test, or decide explicitly that
   `it.skip` citations count and reword the message to "cites," not "proves."
 - **Acceptance Criteria's "file/line of the tag" contradicts Scope's "no
   `eess-gherkin` changes needed."** `GherkinScenario.tags` is
   `readonly string[]` with no position (`packages/gherkin/src/model.ts:26`);
-  the loader discards the tag's line entirely (`packages/gherkin/src/load.ts:71-79`).
+  the loader discards the tag's line entirely (`packages/gherkin/src/load.ts` lines 71-79 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-gherkin-native/src/load.rs`)).
   One of the two sentences has to give — most likely Acceptance Criteria,
   relaxed to the scenario's own line (what the existing `sv()` helper already
-  emits, `gherkin-ts.ts:165-173`), which keeps Scope true as written.
+  emits, `gherkin-ts.ts` lines 165-173 at 8595143), which keeps Scope true as written.
 - **The Proposed API's `ExtractOptions` does not exist.** Verified
   repo-wide: the only occurrence of that name in the codebase is this
   document. The real type is declared inline, independently, twice —
-  `ScenarioTestsResolveOptions` (`gherkin-ts.ts:13`) and
-  `ScenariosCoveredOptions` (`gherkin-ts.ts:18`).
+  `ScenarioTestsResolveOptions` (`gherkin-ts.ts` line 13 at 8595143) and
+  `ScenariosCoveredOptions` (`gherkin-ts.ts` line 18 at 8595143).
 - **Acceptance Criteria's non-vacuity clause cites the advisory precedent,
   not the enforced one.** `scenarioTestStats`/`adrCitationStats` are printed
   by `scripts/check-crossval.mjs` but never asserted non-zero there — the
@@ -155,10 +155,10 @@ to a kernel-level primitive (`beDisjoint()`, the unbuilt dual of
 
 - **Product**: ship as a mode on `scenariosCovered`
   (`{ include, reportStaleExclusions: true }`), citing `honestyAtClose`'s
-  one-preset-multiple-findings precedent (`packages/md/src/rules/ledger.ts:298`).
+  one-preset-multiple-findings precedent (`packages/md/src/rules/ledger.ts` line 298 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-md-native/src/ledger.rs`)).
 - **Architect**: ship as a new export, but argues the kernel-level answer is
   completing `correspondence()` with a `beDisjoint()` — the matched-pair dual
-  of `beComplete()` (`packages/core/src/correspondence.ts:99`) — since
+  of `beComplete()` (`packages/core/src/correspondence.ts` line 99 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-kernel-native/src/host_rule.rs`)) — since
   `matchSelections` already computes the matched pairs and `completeness()`
   just discards them. Argues this generalizes (frozen-doc×live-pointer,
   `@deprecated`×call-site, planned×implemented class) and that `gherkin-ts.ts`
@@ -168,7 +168,7 @@ to a kernel-level primitive (`beDisjoint()`, the unbuilt dual of
 - **Enforcement**: no placement position, but flags that a blocking
   `ArchViolation` here is a severity _escalation_ over the kernel's own
   non-blocking `console.warn` for what may be the same underlying class
-  (`packages/core/src/execute-rule.ts:66-73`) — a decision that needs
+  (`packages/core/src/execute-rule.ts` lines 66-73 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-kernel-native/src/terminal.rs`)) — a decision that needs
   stating, not defaulting into.
 
 Reviewer's own read: the `beDisjoint()` argument is the most structurally
@@ -261,7 +261,7 @@ packages/crossvalidate/src/*.ts` returns 0 for `gherkin-ts.ts`,
 - **`beDisjoint()` over `matchSelections`'s `pairs` emits one violation per
   citing test, not per stale scenario — and the spike's own one-scenario,
   one-test setup could not have surfaced it.** `matchSelections`
-  (`packages/core/src/matching.ts:82-86`) pushes a pair for every matching
+  (`packages/core/src/matching.ts` lines 82-86 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-kernel-native/src/matching.rs`)) pushes a pair for every matching
   `(left, right)`; a `@wip` scenario cited by two tests — which is not
   hypothetical, the _original_ submission's own Evidence recorded "2 citing
   tests, still valid" for exactly this shape — yields two violations at the
@@ -299,7 +299,7 @@ packages/crossvalidate/src/*.ts` returns 0 for `gherkin-ts.ts`,
   satisfied either way. "0 violations" is consistent with "the exemption
   swallowed it" and equally consistent with "the exemption did nothing and
   coverage passed on its own." The claim is still true — provable by reading
-  `citedScenarioKeys()`/`scenariosCovered` (`gherkin-ts.ts:176-226`), which
+  `citedScenarioKeys()`/`scenariosCovered` (`gherkin-ts.ts` lines 176-226 at 8595143), which
   only ever computes `include ∧ ¬covered`, never the intersection `exempt ∧
 covered` — but that is an analytical proof, not what the spike measured.
   Same defect class 0127 itself names: "a reproduction constructed so it
@@ -315,7 +315,7 @@ covered` — but that is an analytical proof, not what the spike measured.
 - **The severity resolution cites its own counter-evidence.** Defaulting to
   `'throw'` "the same choice the kernel's own `.excluding()` staleness makes
   unconditionally" is backwards — `.excluding()`'s stale-exclusion warning
-  (`packages/core/src/execute-rule.ts:66-73`) is an _unconditional,
+  (`packages/core/src/execute-rule.ts` lines 66-73 at 8595143) is an _unconditional,
   non-blocking_ `console.warn`, the nearest in-family precedent for exactly
   this failure class, and its default is the opposite of the one being
   defended.
@@ -413,7 +413,7 @@ evidence discipline are now correct — the first round of the three where the
 core thesis survived intact. Two classes of real defect remained, both
 closable without new measurement, and are closed below. A verification note
 first: the coordinator's own Step 2 survey claimed `ExtractedCitation` does
-not exist in `md-gherkin.ts`; it does (`md-gherkin.ts:18`) — the grep that
+not exist in `md-gherkin.ts`; it does (`md-gherkin.ts` line 18 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-crossvalidate-native/src/md_gherkin.rs`)) — the grep that
 said otherwise was defeated by two raw NUL bytes in that file, which made it
 read as binary. Filed and fixed as [bug 0144](../../bugs/fixed/0144-md-gherkin-nul-bytes-break-grep.md),
 outside this proposal. `ExtractedTestCitation`, the type this proposal
@@ -662,7 +662,7 @@ rows' weaker tier:
 - The `.skip` question, left implicit in v1/v2, is decided: a citation from
   a **skipped** test still counts as "cites it" for staleness, matching
   `scenarioTestsResolve`/`scenariosCovered`'s own existing treatment
-  (`gherkin-ts.ts:70-75`) — consistency across the three gherkin-ts gates is
+  (`gherkin-ts.ts` lines 70-75 at 8595143) — consistency across the three gherkin-ts gates is
   worth more than a bespoke carve-out, and the escape hatch (`isExempt`
   narrowed, or `@wip @tracked`) is the same answer either way. Stated
   explicitly so a plan does not have to re-derive it.
@@ -738,7 +738,7 @@ Step 3 is the correction this pass required: step 2 alone doesn't
 discriminate "the exemption swallowed the stale tag" from "coverage was
 satisfied on its own, exemption or not" — both readings predict 0. The
 analytical proof closes that gap: `citedScenarioKeys()` and `scenariosCovered`
-(`packages/crossvalidate/src/gherkin-ts.ts:176-226`) only ever compute
+(`packages/crossvalidate/src/gherkin-ts.ts` lines 176-226 at 8595143) only ever compute
 `include ∧ ¬covered` — the intersection `exempt ∧ covered` (a scenario that is
 _both_ excluded from the requirement _and_ has a citation) is never formed by
 any code path, and `sv()` can only ever emit "no test cites this scenario."
@@ -765,12 +765,12 @@ reproducible from source:
   returns 0 for all three. This fixes one of three hand-rolled joins, not
   "the" one, and the "moment to fix the pattern" framing doesn't hold.
 - **The primitive itself has a real defect the one-scenario spike couldn't
-  see.** `matchSelections` (`packages/core/src/matching.ts:82-86`) pushes one
+  see.** `matchSelections` (`packages/core/src/matching.ts` lines 82-86 at 8595143) pushes one
   pair per matching `(left, right)` — a `@wip` scenario cited by two tests
   (not hypothetical: the original submission's own Evidence recorded exactly
   this, "2 citing tests, still valid") produces two violations at the same
   `file:line`. A correct `beDisjoint()` needs the `byLeft` grouping
-  `relations()` already carries (`correspondence.ts:200-206`), making it a
+  `relations()` already carries (`correspondence.ts` lines 200-206 at 8595143), making it a
   third copy of that idiom, not the ~20-line primitive claimed.
 
 **The direct implementation is smaller, not larger, and immune to the
@@ -819,7 +819,7 @@ inherited rather than newly claimed. What follows is design, not measurement.
 - **`isExempt`, not an inverted `include` — still resolved against
   inversion**, on firmer ground than the first pass gave: `include` is
   documented as "the opt-in scope. Default: every scenario"
-  (`gherkin-ts.ts:19-24`) — a caller using it to scope a partial rollout
+  (`gherkin-ts.ts:8-13`) — a caller using it to scope a partial rollout
   (e.g. `include: (s) => s.relPath.startsWith('features/checkout/')`) would,
   under inversion, have every scenario _outside_ checkout reported as a
   stale exemption. The contract forbids the merge, not just convention.
@@ -832,7 +832,7 @@ inherited rather than newly claimed. What follows is design, not measurement.
   something.
 - **`PresetReportOptions` included** and **`rule`/`ruleId` both named** —
   every sibling export in the subpath sets a readable `rule` sentence
-  (`RULE`, `COVER_RULE` at `gherkin-ts.ts:44`, `:163`); this one does too,
+  (`RULE`, `COVER_RULE` at `gherkin-ts.ts:33`, `:163`); this one does too,
   so its output doesn't read `correspondence` (the kernel's generic string)
   where its siblings read a full sentence.
 - **Severity: default `'throw'`, and the escape hatch is now the actual
@@ -918,9 +918,9 @@ scripts/check-crossval.mjs` itself — not a private re-invocation of
 - Break class: a scenario matching `isExempt` (default: tagged `@wip`) with a
   real, resolvable citing test produces one violation naming the scenario and
   **the scenario's own `file`/`line`** — not the tag's; the model has no
-  per-tag position (`packages/gherkin/src/model.ts:26`, `load.ts:71-79`), and
+  per-tag position (`packages/gherkin/src/model.ts:26`, `load.ts` lines 71-79 at 8595143), and
   adding one would be a breaking `eess-gherkin` change this proposal doesn't
-  need. Matches `sv()`'s existing attribution (`gherkin-ts.ts:165-173`). (The
+  need. Matches `sv()`'s existing attribution (`gherkin-ts.ts` lines 165-173 at 8595143). (The
   first pass's Proposed API prose named a specific line "where the tag
   lives," measured at the scenario's own line, not the tag's — corrected
   here; there is no tag-line claim anywhere in this revision.)
@@ -1055,7 +1055,7 @@ export function staleScenarioExemptions(
   `M1` from _Review_: extract one shared, exported `ScenarioExtract` type
   from the two inline declarations already duplicated on
   `ScenarioTestsResolveOptions`/`ScenariosCoveredOptions`
-  (`gherkin-ts.ts:13`, `:18`) — this proposal's own signature would have been
+  (`gherkin-ts.ts` line 13 at 8595143, `:18`) — this proposal's own signature would have been
   a third copy otherwise.
 - **`PresetReportOptions` included** — every sibling export in the subpath
   threads it; this one does too, so `report: 'return'`/`'warn'`/`format`
@@ -1113,7 +1113,7 @@ criterion, rewritten:
   and **the scenario's own `file`/`line`** (not the tag's — the model has no
   per-tag position, and adding one would be a breaking `eess-gherkin` change
   this proposal doesn't need; matches the existing `sv()` helper's
-  attribution in `gherkin-ts.ts:165-173`).
+  attribution in `gherkin-ts.ts` lines 165-173 at 8595143).
 - Non-vacuity: a committed fixture per the section above, not a stats
   function alone.
 - Precondition: `haveUniqueTitles()` must hold over the scenario set, stated

@@ -1,4 +1,5 @@
 import type { ArchViolation } from './violation.js'
+import { called as nativeCalled, passed as nativePassed } from './native-seam.js'
 
 /**
  * Thrown by `.check()` when architecture violations are found.
@@ -48,13 +49,15 @@ export class ArchRuleError extends Error {
  * them is matching on the contract rather than on a coincidence.
  */
 export function isArchRuleError(error: unknown): error is ArchRuleError {
-  if (error instanceof ArchRuleError) return true
-  return (
-    error instanceof Error &&
-    error.name === 'ArchRuleError' &&
-    'violations' in error &&
-    Array.isArray(error.violations)
-  )
+  return nativeCalled('isArchRuleError', '@nielspeter/eess', nativePassed([error]), () => {
+    if (error instanceof ArchRuleError) return true
+    return (
+      error instanceof Error &&
+      error.name === 'ArchRuleError' &&
+      'violations' in error &&
+      Array.isArray(error.violations)
+    )
+  })
 }
 
 /**
@@ -114,11 +117,13 @@ export class ArchConfigError extends Error {
  * this class's whole reason to exist.
  */
 export function isArchConfigError(error: unknown): error is ArchConfigError {
-  if (error instanceof ArchConfigError) return true
-  return (
-    error instanceof Error &&
-    error.name === 'ArchConfigError' &&
-    'subject' in error &&
-    typeof error.subject === 'string'
-  )
+  return nativeCalled('isArchConfigError', '@nielspeter/eess', nativePassed([error]), () => {
+    if (error instanceof ArchConfigError) return true
+    return (
+      error instanceof Error &&
+      error.name === 'ArchConfigError' &&
+      'subject' in error &&
+      typeof error.subject === 'string'
+    )
+  })
 }

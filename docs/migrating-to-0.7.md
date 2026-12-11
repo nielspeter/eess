@@ -64,7 +64,8 @@ For those three rules a finding now names the declaration containing the match �
 
 `proseText`, `unclosedFences` and `unterminatedFence` are exported from
 `@nielspeter/eess-md/internal`. They are family plumbing, not public API, and the root barrel does not
-re-export them — the same arrangement the kernel uses. Nothing an adopter imports moved.
+re-export them — the same arrangement the kernel uses. Nothing an adopter imports moved. (The
+native release removed `unterminatedFence` from `/internal` again: nothing imported it.)
 
 ## Builds that can go red on their own
 

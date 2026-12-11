@@ -53,7 +53,7 @@ for a class/method/function"_. Their assertions are `toBeGreaterThan(10)`,
 code-line implementation also satisfies. The titles claim a contract the
 assertions cannot distinguish, so two earlier bugs
 ([0166](./0166-three-engine-methods-exceed-the-size-and-complexity-rules.md),
-[0167](../0167-method-size-rules-can-only-be-excluded-by-class.md)) cited "the
+[0167](./0167-method-size-rules-can-only-be-excluded-by-class.md)) cited "the
 tests pin this deliberately" for a behaviour nothing was holding in place.
 
 ## Fix
@@ -216,5 +216,5 @@ irrelevant, because splitting the class needs none of them.
 ## Out of scope
 
 That a method-size carve-out can only be expressed per class — that is
-[bug 0167](../0167-method-size-rules-can-only-be-excluded-by-class.md), and it
+[bug 0167](./0167-method-size-rules-can-only-be-excluded-by-class.md), and it
 stays true afterwards for the elements that genuinely remain over.

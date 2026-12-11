@@ -31,14 +31,20 @@ Measured on PR #147's build, `call('legacy')`, one call per shape:
 
 ## Root cause
 
-`extractCallbacks` (`packages/ts/src/helpers/callback-extractor.ts:37`) reads an argument through
+At the native cutover the callback definition is eess-ts-native's: `callbacks_of`
+(crates/eess-ts-native/src/eval/judge.rs, about line 737) and `object_literal_functions`
+(crates/eess-ts-native/src/element_at.rs, about line 367, depth 3 by default), which copy stock
+8595143's object-literal-only reading; packages/ts/src/helpers/callback-extractor.ts and
+core/object-literal-functions.ts (7 lines) no longer read. The fix goes there and in docs/calls.md.
+
+`extractCallbacks` (`packages/ts/src/helpers/callback-extractor.ts` line 37 at 8595143) reads an argument through
 the wrappers and then asks two questions: is it a function, or is it an object literal holding one
-(`collectObjectLiteralFunctions`, `packages/ts/src/core/object-literal-functions.ts:50`). An array
+(`collectObjectLiteralFunctions`, `packages/ts/src/core/object-literal-functions.ts` line 50 at 8595143). An array
 literal is neither, so its elements are never looked at; a getter is a `GetAccessorDeclaration`,
 which the object-literal walk does not collect
-(`packages/ts/src/core/object-literal-functions.ts:71`); a name needs the type checker, which that
+(`packages/ts/src/core/object-literal-functions.ts` line 71 at 8595143); a name needs the type checker, which that
 module deliberately does not use; and the walk stops at three object literals
-(`packages/ts/src/core/object-literal-functions.ts:38`).
+(`packages/ts/src/core/object-literal-functions.ts` line 38 at 8595143).
 
 The limits are deliberate and now shared — 0324 made the conditions and `within()` read one
 definition — which is what makes them worth a record: a limit two readers share is a limit an

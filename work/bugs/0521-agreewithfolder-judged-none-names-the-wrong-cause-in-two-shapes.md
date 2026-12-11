@@ -11,6 +11,11 @@
 
 ## Symptom
 
+At the native cutover the 'judged none' message is chosen in eess-md-native
+(`crates/eess-md-native/src/agree_rule.rs`, about lines 450-457, and `rules.rs` about line 1403);
+agree-with-folder.ts is a 31-line call into the engine, so the mutant J8 site (`judgeDocument`) is
+now in agree_rule.rs.
+
 `agreeWithFolder` reports an agreement that selected documents and judged none of them, with one of
 two causes ([plan 0495](../plans/completed/0495-a-value-agrees-with-its-folder.md), its build note "Judged none names its cause"): "the field read no value
 (check its label, forms or region)", or "N selected documents carry values no group names … declare

@@ -81,7 +81,7 @@ import {
   operativeRulingLine,
   proposalNumberFromPath,
 } from './lib/proposal-ruling.mjs'
-import { nonTerminalFreezes, frozenScopeRefusal } from './lib/frozen-scope.mjs'
+import { frozenScopeViolation, nonTerminalFreezes } from './lib/frozen-scope.mjs'
 import { laneDirectories } from './lib/lane-coverage.mjs'
 // Extracted so the labels can be tested — they have been wrong twice in place.
 import { pointerSummary } from './lib/pointer-classes.mjs'
@@ -111,6 +111,46 @@ import { recordKeyOfPath } from './lib/record-key.mjs'
 // For `scripts/check-nonvacuity.mjs`, which loads only this file, synchronously and only when a row
 // first runs the gate: the kernel's `/internal` entry cannot be `require`d (plan 0662).
 export { clearRegisteredCaches, parseMemoStats, resetCommentSuppression }
+
+/**
+ * The rule ids of the gate's two other start-up refusals (bug 0675). Each refusal is a finding
+ * under its id, as the over-broad freeze is under `corpus/frozen-scope`: a root in `ROOTS` that is
+ * classified as neither site nor repo-native, and a site profile that resolves directories.
+ */
+const UNCLASSIFIED_ROOT_RULE = 'corpus/unclassified-root'
+const SITE_RESOLVES_DIRECTORIES_RULE = 'corpus/site-resolves-directories'
+
+/** A start-up refusal as a finding: about the gate's own configuration, so unsuppressable. */
+function startUpFinding(ruleId, element, message) {
+  return {
+    rule: ruleId,
+    ruleId,
+    element,
+    file: 'scripts/check-corpus.mjs',
+    line: 0,
+    message,
+    bypassFilters: true,
+  }
+}
+
+/**
+ * A refusal to start (bug 0675), before any receipt exists: with `--format json` or `github` the
+ * finding is reported as the gate reports its others (`examined`: what the refused check read); on
+ * the terminal its rule id comes before its text, on stderr. Exit 1 either way.
+ */
+function refused(argv, finding, examined) {
+  const fmt = argv[argv.indexOf('--format') + 1]
+  if (argv.includes('--format') && (fmt === 'json' || fmt === 'github')) {
+    try {
+      reportViolations(collectResult([finding], { examined }), { format: fmt })
+    } catch (err) {
+      if (!isArchRuleError(err)) throw err
+    }
+    return 1
+  }
+  console.error(`${finding.ruleId}: ${finding.message}`)
+  return 1
+}
 
 export function runCheckCorpus(argv, { gate: run = gate } = {}) {
   const chunks = []
@@ -173,14 +213,20 @@ function gate(argv) {
   // gap bug 0086's review round found: it silently fell into the loose
   // (resolveDirectories) profile by default, a false green waiting to happen.
   // Refuse to run rather than guess.
+  // A finding under `corpus/unclassified-root` (bug 0675).
   const unclassified = unclassifiedRoots(ROOTS, SITE_ROOTS)
   if (unclassified.length > 0) {
-    console.error(
-      `check:corpus: ${unclassified.join(', ')} in ROOTS but not classified as site or ` +
-        `repo-native — add it to SITE_ROOTS here or REPO_NATIVE_ROOTS in ` +
-        `scripts/lib/corpus-link-routing.mjs before this gate can run.`,
+    return refused(
+      argv,
+      startUpFinding(
+        UNCLASSIFIED_ROOT_RULE,
+        unclassified.join(', '),
+        `check:corpus: ${unclassified.join(', ')} in ROOTS but not classified as site or ` +
+          `repo-native — add it to SITE_ROOTS here or REPO_NATIVE_ROOTS in ` +
+          `scripts/lib/corpus-link-routing.mjs before this gate can run.`,
+      ),
+      ROOTS.length,
     )
-    return 1
   }
 
   const t0 = Date.now()
@@ -258,10 +304,11 @@ function gate(argv) {
   // shape as `unclassifiedRoots` above, and for the same reason: a corpus gate
   // that silently examines 4% of what it claims is worse than one that will not
   // start. See scripts/lib/frozen-scope.mjs.
+  // The refusal carries its rule id (bug 0675): `--format json` and `github` emit it as a
+  // finding, the terminal names the id before the text.
   const overBroadFreezes = nonTerminalFreezes(FROZEN)
   if (overBroadFreezes.length > 0) {
-    console.error(frozenScopeRefusal(overBroadFreezes))
-    return 1
+    return refused(argv, frozenScopeViolation(overBroadFreezes), FROZEN.length)
   }
 
   const c = corpus({
@@ -314,14 +361,20 @@ function gate(argv) {
     anchorRule: vitepressAnchors,
   }
   const REPO_OPTS = { tryExtensions: ['.md'], tryIndex: 'index.md', resolveDirectories: true }
+  // A finding under `corpus/site-resolves-directories` (bug 0675).
   if (!siteOptsAreSafe(SITE_OPTS)) {
-    console.error(
-      'check:corpus: SITE_OPTS.resolveDirectories is true — the VitePress site would resolve a ' +
-        'bare directory with no index as if it were a real page, which is a false green, not a ' +
-        'convenience (bug 0086). Remove it, or move the affected root to REPO_NATIVE_ROOTS in ' +
-        'scripts/lib/corpus-link-routing.mjs if it genuinely is repo-hosted.',
+    return refused(
+      argv,
+      startUpFinding(
+        SITE_RESOLVES_DIRECTORIES_RULE,
+        'SITE_OPTS.resolveDirectories',
+        'check:corpus: SITE_OPTS.resolveDirectories is true — the VitePress site would resolve a ' +
+          'bare directory with no index as if it were a real page, which is a false green, not a ' +
+          'convenience (bug 0086). Remove it, or move the affected root to REPO_NATIVE_ROOTS in ' +
+          'scripts/lib/corpus-link-routing.mjs if it genuinely is repo-hosted.',
+      ),
+      1,
     )
-    return 1
   }
 
   const linkRule = links(c).that().areInternal().should().resolve(SITE_OPTS).rule({

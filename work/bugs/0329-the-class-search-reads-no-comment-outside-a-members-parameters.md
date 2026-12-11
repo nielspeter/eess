@@ -37,14 +37,20 @@ row is the one that is not a disagreement — the function rules do not read it 
 
 ## Root cause
 
+At the native cutover the class comment search is eess-ts-native's
+(crates/eess-ts-native/src/eval_rest.rs `class_matches`, about lines 1258-1308,
+SearchedFrom::ParameterList), which keeps stock 8595143's `(`-to-`)` span;
+packages/ts/src/helpers/body-traversal.ts is an 11-line shim. The fix (widen to the body's `{`, and
+the overload ruling) goes there.
+
 0325's pass reads the comments POSITIONED between a member's `(` and `)`
-(`packages/ts/src/helpers/body-traversal.ts:331`). A comment in the return type or between `)` and
+(`packages/ts/src/helpers/body-traversal.ts` line 331 at 8595143). A comment in the return type or between `)` and
 `{` is outside that span; it is in the member's signature but not in its parameter list.
 
 The overload row has a different cause: ts-morph's `getClasses().getMethods()` yields only the
 implementation (measured), so an overload signature reaches neither search — which is why the
 function rules, whose trivia matcher starts at the whole declaration
-(`packages/ts/src/helpers/body-traversal.ts:523`), miss it as well.
+(`packages/ts/src/helpers/body-traversal.ts` line 523 at 8595143), miss it as well.
 
 The function search has no signature gap otherwise, because that walk starts at the declaration —
 which is exactly what a class search must not do: it reaches the member's own docstring, which

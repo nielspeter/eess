@@ -249,35 +249,35 @@ describe('WHERE a stub marker may be, and what is merely prose (bugs 0052, 0053)
 
   it.each([
     // --- bug 0052: placements a real marker occupies ---
-    ['inside the body', 'export function a(): number {\n  // TODO: x\n  return 1\n}', ['a@1:c2']],
+    ['inside the body', 'export function a(): number {\n  // TODO: x\n  return 1\n}', ['a@2:c2']],
     [
       'trailing the function',
       'export function b(): number {\n  return 1\n} // TODO: x',
-      ['b@1:c3'],
+      ['b@3:c3'],
     ],
     [
       'a leading line comment',
       '// TODO: x\nexport function c(): number {\n  return 1\n}',
-      ['c@2:c1'],
+      ['c@1:c1'],
     ],
-    ['a leading JSDoc', '/** TODO: x */\nexport function d(): number {\n  return 1\n}', ['d@2:c1']],
+    ['a leading JSDoc', '/** TODO: x */\nexport function d(): number {\n  return 1\n}', ['d@1:c1']],
     // The two rows that separate the full fix from the half fix: for an arrow
     // assigned to a const, the docstring attaches to the VariableStatement, two
     // levels above the node `getNode()` returns.
     [
       'a leading JSDoc on an arrow const',
       '/** TODO: x */\nexport const e = (): number => 1',
-      ['e@2:c1'],
+      ['e@1:c1'],
     ],
     [
       'a leading line comment on an arrow const',
       '// TODO: x\nexport const f = (): number => 1',
-      ['f@2:c1'],
+      ['f@1:c1'],
     ],
     [
       'a JSDoc line inside a block',
       '/**\n * TODO: x\n */\nexport function g(): number {\n  return 1\n}',
-      ['g@4:c1'],
+      ['g@1:c1'],
     ],
 
     // --- bug 0053: prose that mentions a marker is not a marker ---
@@ -339,14 +339,14 @@ describe('WHERE a stub marker may be, and what is merely prose (bugs 0052, 0053)
     [
       'CONTROL two distinct markers on one function',
       '// TODO: x\nexport function n(): number {\n  // TODO: y\n  return 1\n}',
-      ['n@2:c1', 'n@2:c3'],
+      ['n@1:c1', 'n@3:c3'],
     ],
     // The over-reach a naive `triviaRoot` produces: an inner arrow inheriting the
     // outer function's docstring would make this 2.
     [
       'CONTROL a nested arrow does not inherit the outer docstring',
       '/** TODO: x */\nexport function o(): unknown {\n  const inner = (): number => 1\n  return inner\n}',
-      ['o@2:c1'],
+      ['o@1:c1'],
     ],
   ])('%s', (_label, code, expected) => {
     expect(found(code)).toEqual(expected)
@@ -356,7 +356,7 @@ describe('WHERE a stub marker may be, and what is merely prose (bugs 0052, 0053)
     // The MARKERS are case-sensitive and the phrase arm is anchored. Both halves of that
     // asymmetry asserted, or a later simplification collapses them.
     expect(found('// not implemented yet\nexport function p(): number {\n  return 1\n}')).toEqual([
-      'p@2:c1',
+      'p@1:c1',
     ])
 
     // **The phrase arm IS case-insensitive again, since v0.55.0** — and this row is the
@@ -368,14 +368,14 @@ describe('WHERE a stub marker may be, and what is merely prose (bugs 0052, 0053)
     // a time — which is how it arrived: `[Nn]ot\s+[Ii]mplemented` alternates the first
     // letter of each word and nothing else.
     expect(found('// NOT IMPLEMENTED\nexport function q(): number {\n  return 1\n}')).toEqual([
-      'q@2:c1',
+      'q@1:c1',
     ])
     expect(found('// COMING SOON\nexport function r2(): number {\n  return 1\n}')).toEqual([
-      'r2@2:c1',
+      'r2@1:c1',
     ])
     // Any casing, not just the two someone happened to notice.
     expect(found('// nOt ImPlEmEnTeD\nexport function r3(): number {\n  return 1\n}')).toEqual([
-      'r3@2:c1',
+      'r3@1:c1',
     ])
     // ...and a lowercase marker is NOT reported, which is the stated price of not
     // matching "the todo list below". Pinned so it is a decision, not a surprise.

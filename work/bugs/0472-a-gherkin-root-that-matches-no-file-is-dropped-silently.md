@@ -9,7 +9,12 @@
 
 ## Symptom
 
-eess-gherkin's loader (`packages/gherkin/src/load.ts:121-130`) matches all roots at once with
+At the native cutover the loader is eess-gherkin-native (`crates/eess-gherkin-native/src/load.rs`
+`features`, about lines 206-216), which matches all roots over one walk as stock 8595143's load.ts
+(lines 121-130) did; eess-md-native's dead-root refusal (`crates/eess-md-native/src/corpus_load.rs`)
+is the one to share, not a TS helper in `@nielspeter/eess/internal`.
+
+eess-gherkin's loader (`packages/gherkin/src/load.ts` lines 121-130 at 8595143) matches all roots at once with
 `picomatch([...options.roots])` over one walk, as eess-md's `corpus()` did before [bug 0465](./fixed/0465-a-corpus-root-that-matches-no-file-is-dropped-silently.md). A mistyped
 root beside a live one contributes nothing, and nothing says so.
 

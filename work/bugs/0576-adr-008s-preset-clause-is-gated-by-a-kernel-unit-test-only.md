@@ -29,7 +29,7 @@ validated through `.claude/workflows/adr-enforce.mjs`, with the row citing it. "
 needs a definition the rule can select on (the modules listed in each package's `exports`, less
 builders and helpers), which is the design question, so the work starts as a spike. The rule needs
 no new scanner: eess-ts's condition `functions(p).should().haveReturnTypeMatching(…)`
-(`packages/ts/src/builders/function-rule-builder.ts:483`, `docs/functions.md`) can state it in
+(`packages/ts/src/builders/function-rule-builder.ts` line 483 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-ts-native/src/fn_eval.rs`), `docs/functions.md`) can state it in
 `arch.rules.ts`. It would also back a second claim: the `eess-crossvalidate` README and guide say
 "Every preset here reports the same way" (added by [bug 0097](./fixed/0097-crossval-presets-bypass-caller-owns-reporting.md)).
 

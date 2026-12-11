@@ -1,13 +1,7 @@
+import { recordedCondition } from '../recorded.js'
 import type { Condition } from '@nielspeter/eess'
 import type { MdDocument } from '../model/document.js'
-import { mdViolation } from '../model/violation.js'
-import { matchTableRows, type MdRow, type ColumnSpec } from '../model/rows.js'
-
-/**
- * Context passed to a row validator — the `rows()` element type ([[MdRow]]).
- * Kept as a named export for back-compat; new code can use `MdRow` directly.
- */
-export type TableRowContext = MdRow
+import { type MdRow, type ColumnSpec } from '../model/rows.js'
 
 export interface HaveTableRowsOptions {
   /** Restrict to a table under this heading. */
@@ -16,7 +10,7 @@ export interface HaveTableRowsOptions {
    * validator reads cells via `ctx.get(role)`. */
   readonly columns: ColumnSpec
   /** Return violation messages for a data row (empty = row is fine). */
-  readonly row: (ctx: TableRowContext) => string[]
+  readonly row: (ctx: MdRow) => string[]
 }
 
 /**
@@ -28,24 +22,6 @@ export interface HaveTableRowsOptions {
  * `matchTableRows` (here in `first` mode, preserving the historical
  * single-table behavior); the reported line stays the table's start line.
  */
-export function haveTableRowsSatisfying(opts: HaveTableRowsOptions): Condition<MdDocument> {
-  return {
-    description: `have table rows satisfying the row validator`,
-    evaluate: (documents, ctx) =>
-      documents.flatMap((doc) =>
-        matchTableRows(doc, { section: opts.section, columns: opts.columns }, 'first').flatMap(
-          (row) =>
-            opts.row(row).map((message) =>
-              mdViolation({
-                element: `${doc.relPath} (${opts.section ? `${String(opts.section)} ` : ''}row ${row.rowIndex + 1})`,
-                file: doc.file,
-                line: row.table.line,
-                message,
-                sourceText: doc.text,
-                context: ctx,
-              }),
-            ),
-        ),
-      ),
-  }
+export function haveTableRowsSatisfying(_opts: HaveTableRowsOptions): Condition<MdDocument> {
+  return recordedCondition('haveTableRowsSatisfying')
 }

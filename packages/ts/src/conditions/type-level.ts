@@ -1,6 +1,6 @@
-import type { Condition, ConditionContext } from '@nielspeter/eess'
-import type { ArchViolation } from '@nielspeter/eess'
-import { createViolation } from '../core/violation.js'
+import { recordedCondition } from '../core/recorded.js'
+import { nativePassed } from '@nielspeter/eess/internal'
+import type { Condition } from '@nielspeter/eess'
 import type { InterfaceDeclaration, TypeAliasDeclaration } from 'ts-morph'
 import type { TypeMatcher } from '../helpers/type-matchers.js'
 
@@ -30,39 +30,12 @@ type TypeDeclaration = InterfaceDeclaration | TypeAliasDeclaration
  *   .check()
  */
 export function havePropertyType(
-  propertyName: string,
-  matcher: TypeMatcher,
+  _propertyName: string,
+  _matcher: TypeMatcher,
 ): Condition<TypeDeclaration> {
-  return {
-    description: `have property "${propertyName}" with matching type`,
-    evaluate(elements: TypeDeclaration[], context: ConditionContext): ArchViolation[] {
-      const violations: ArchViolation[] = []
-
-      for (const element of elements) {
-        const type = element.getType()
-        const prop = type.getProperty(propertyName)
-
-        // Skip elements without the property — not a violation.
-        // The predicate haveProperty() should be used to filter these out.
-        if (prop === undefined) continue
-
-        // Resolve property type in context (critical for Partial<>, Pick<>)
-        const propType = prop.getTypeAtLocation(element)
-        const stripped = propType.getNonNullableType()
-        const typeText = stripped.getText()
-
-        if (!matcher(propType)) {
-          violations.push(
-            createViolation(
-              element,
-              `property "${propertyName}" has type '${typeText}' which does not match the expected type constraint`,
-              context,
-            ),
-          )
-        }
-      }
-
-      return violations
-    },
-  }
+  return recordedCondition(
+    'havePropertyType',
+    '@nielspeter/eess-ts',
+    nativePassed([_propertyName, _matcher]),
+  )
 }

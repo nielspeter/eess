@@ -24,7 +24,7 @@ publish` (OIDC trusted publishing + provenance). Does a change break a package's
   Node >= 24, exports maps per subpath (`./rules/*`, `./graphql`, `./presets`),
   `files: ["dist", ...]`. Does a new export land in both `package.json` exports
   and the `dist` build? Does anything ship unbuilt or leak into the published tarball?
-- **Version / breaking discipline** — at 0.x a contract break ships as a
+- **Version / breaking discipline** — from 1.0 a contract break ships as a
   `breaking`-flagged changelog entry with a migration line; a published-surface
   break that lands silently is the worst outcome. Which packages move, and is the
   release additive (minor) or breaking (major)?

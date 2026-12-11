@@ -1,23 +1,7 @@
-/**
- * A configuration finding cannot be silenced (plan 0069 R3a).
- *
- * A `bypassFilters` finding reports that the rule enforces **nothing**. That
- * is not a violation the author gets to grade, and there were four ways to
- * quiet it: three already refused (`.excluding()` explicitly, baseline and
- * diff by honouring the flag), one did not.
- *
- * Five producers set no severity at all, so on the `.warn()` path every one of
- * them resolved to `warn` — a finding saying "this rule can never fire",
- * reported as advice, on the surface the docs recommend for gradual adoption.
- */
-import fs from 'node:fs'
-import os from 'node:os'
 import path from 'node:path'
 import { describe, it, expect, vi, onTestFinished } from 'vitest'
 import { Project } from 'ts-morph'
 import { modules } from '../../src/index.js'
-import { applyFilters } from '../../src/core/execute-rule.js'
-import type { ArchViolation } from '@nielspeter/eess'
 import { ArchRuleError } from '@nielspeter/eess'
 import type { ArchProject } from '../../src/core/project.js'
 
@@ -165,46 +149,5 @@ describe('the aliases inherit it', () => {
     const found = violating().asSeverity('warn').violations()
     expect(found.length).toBeGreaterThan(0)
     expect(found.every((v) => v.severity === 'warn')).toBe(true)
-  })
-})
-
-describe('the fifth suppression surface', () => {
-  it('an inline exclusion comment cannot suppress a configuration finding', () => {
-    // Tested at `applyFilters`, which is where the guard lives, rather than
-    // through a builder: `evaluate()` returns early on an empty subject set,
-    // so a pipeline cannot currently deliver a config finding that carries a
-    // real file path — which is exactly why these were immune by accident and
-    // not by design. They carry `file: ''`, the comment scan cannot read `''`,
-    // and nothing about that is a decision anyone made.
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'archunit-ignore-'))
-    onTestFinished(() => {
-      fs.rmSync(dir, { recursive: true, force: true })
-    })
-    const file = path.join(dir, 'thing.ts')
-    fs.writeFileSync(file, '// eess-exclude test/rule: deliberate\nexport const x = 1\n')
-
-    const configFinding: ArchViolation = {
-      rule: 'test',
-      ruleId: 'test/rule',
-      element: 'test/rule',
-      file,
-      line: 2,
-      message: 'Selector matched 0 subjects',
-      bypassFilters: true,
-    }
-    const ordinary: ArchViolation = {
-      rule: 'test',
-      ruleId: 'test/rule',
-      element: 'x',
-      file,
-      line: 2,
-      message: 'an ordinary violation',
-    }
-
-    const kept = applyFilters([configFinding, ordinary], { metadata: { id: 'test/rule' } })
-
-    // The comment silences the ordinary violation — that is its job — and
-    // cannot touch the finding that says the rule enforces nothing.
-    expect(kept.map((v) => v.message)).toEqual(['Selector matched 0 subjects'])
   })
 })

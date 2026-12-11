@@ -61,12 +61,12 @@ It is on all three barrels, so the import line does not move wherever you took
 the old one from — **but on the `/presets` subpath that is true only from this
 release onward.** The alias was published there and its replacement never was, so
 `finishPreset` is added to that barrel now. If you import from `/presets`, upgrade
-before you migrate or the specifier will not resolve.
+before you migrate or the specifier will not resolve. (The native release removed it
+from `/presets` again: import it from the root, as below.)
 
 ```ts
 import { finishPreset as fromKernel } from '@nielspeter/eess'
 import { finishPreset as fromTsRoot } from '@nielspeter/eess-ts'
-import { finishPreset as fromPresets } from '@nielspeter/eess-ts/presets'
 ```
 
 Taking the mode explicitly is the point: `report` also accepts `'return'` and

@@ -87,7 +87,7 @@ reads through — see "Fixed".)_
 **Genuinely unterminated fences are a separate, real shape** — 0286's second route, where an opener with no closer makes the rest of the document code by CommonMark while the regex reads on.
 That needs its own handling and this record no longer claims to cover it. Reporting
 it remains right _there_, per
-[0120](../0120-no-state-and-cannot-find-it-are-the-same-answer.md)'s precedent that an
+[0120](./0120-no-state-and-cannot-find-it-are-the-same-answer.md)'s precedent that an
 unreadable input is reported rather than guessed at.
 
 ## Non-vacuity
@@ -158,5 +158,5 @@ Deferred: none.
 - [0143](../0143-proposal-ruling-parser-duplicates-terms-vocabulary.md) — files this
   very script as hand-rolling a stripper the dialect ships. It is right that the
   duplication is wrong and wrong that there is a good copy to adopt.
-- [0120](../0120-no-state-and-cannot-find-it-are-the-same-answer.md) — the precedent
+- [0120](./0120-no-state-and-cannot-find-it-are-the-same-answer.md) — the precedent
   for reporting an unreadable input rather than guessing.

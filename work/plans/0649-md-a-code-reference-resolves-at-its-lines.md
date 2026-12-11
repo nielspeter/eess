@@ -59,8 +59,8 @@ The type's doc states the producer's obligations:
 ## Phase 2 — the facts' emptiness and coverage, read by the builder
 
 - **The registry.** `resolveAtTheCitedLines(code)` registers `code` on itself, in a registry shaped
-  like `declaresSections` (`packages/md/src/model/section-declarations.ts:24`).
-- **The read.** `MentionRuleBuilder.collectViolations` (`packages/md/src/builders/mentions.ts:141`)
+  like `declaresSections` (`packages/md/src/model/section-declarations.ts` line 24 at 8595143 (deleted at the native cutover; now `proto/eess-native/crates/eess-md-native/src/sections_rule.rs`)).
+- **The read.** `MentionRuleBuilder.collectViolations` (`packages/md/src/builders/mentions.ts` line 141 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-md-native/src/mentions_rule.rs`))
   reads the registered facts.
 - **An empty `coverage`** is reported once, by the kernel's `withSourceEmpty` (`@nielspeter/eess/internal`,
   [plan 0652](./completed/0652-the-empty-source-helper-moves-into-the-kernel.md)), never a third copy

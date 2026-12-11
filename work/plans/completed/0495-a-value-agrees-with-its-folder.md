@@ -539,7 +539,7 @@ optional field on an internal verdict.
 - **`honestyAtClose`'s placement half rebuilt on this block** and its `model/label.ts` edge:
   [plan 0498](../0498-honestyatclose-places-a-record-with-block-5.md). Its other two edges:
   [plan 0504](../0504-honestyatclose-boxes-and-deferrals-from-public-blocks.md).
-- **`corpus()`'s default frozen folders:** [bug 0497](../../bugs/0497-corpus-freezes-two-folder-names-by-default.md).
+- **`corpus()`'s default frozen folders:** [bug 0497](../../bugs/fixed/0497-corpus-freezes-two-folder-names-by-default.md).
 - **Replacing `corpus/closed-records-sit-in-done-folders`:** see "Why … stays" above.
 - **A selector form** ("documents whose value agrees with their folder"): `haveField` and
   `resideInFolder` select that today; no consumer asked for it.

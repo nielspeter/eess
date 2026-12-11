@@ -1,6 +1,4 @@
-import { walkFiles } from '@nielspeter/eess/internal'
-import { join } from 'node:path'
-import picomatch from 'picomatch'
+import { nativeFiles } from './native/glue.js' // one line: eess's line numbers stay
 import type { Selection, ElementInfo } from '@nielspeter/eess'
 
 // Kernel re-exports (plan 0089 — standalone sufficiency): see mermaid-ts.ts.
@@ -33,15 +31,6 @@ export interface FilesOptions {
 }
 
 // Directories never walked — deps, build output, VCS. Mirrors the corpus walk.
-const BUILTIN_IGNORE_DIRS = new Set([
-  'node_modules',
-  '.git',
-  'dist',
-  'coverage',
-  '.output',
-  '.nuxt',
-  '.vercel',
-])
 
 /**
  * Turn a set of files into a `Selection` — the recurring "the code side is a
@@ -61,23 +50,11 @@ const BUILTIN_IGNORE_DIRS = new Set([
  * ```
  */
 export function files(opts: FilesOptions): Selection<FileEntry> {
-  const root = opts.cwd ?? process.cwd()
-  const all: string[] = []
-  all.push(...walkFiles(root, root, BUILTIN_IGNORE_DIRS))
-
-  const globs = typeof opts.glob === 'string' ? [opts.glob] : [...opts.glob]
-  const matchesGlob = picomatch(globs)
-  const matchesIgnore =
-    opts.ignore && opts.ignore.length > 0 ? picomatch([...opts.ignore]) : () => false
-
-  const elements: FileEntry[] = all
-    .filter((rel) => matchesGlob(rel) && !matchesIgnore(rel))
-    .sort()
-    .map((rel) => ({ path: rel, absPath: join(root, rel) }))
-
-  // Bug 0642: a tree that held no file at all (an empty or missing `cwd`) is an empty source, carried
-  // with the side. Whether a glob that matches nothing in a loaded tree is one too (a loader's glob)
-  // or an empty selection (a selector's) is undecided: bug 0644.
-  const evidence: { readonly sourceEmpty?: true } = all.length === 0 ? { sourceEmpty: true } : {}
-  return { elements, label: opts.label, identify: opts.identify, ...evidence }
+  const said = nativeFiles([{ glob: opts.glob, cwd: opts.cwd, ignore: opts.ignore }])
+  return {
+    elements: said.elements,
+    label: opts.label,
+    identify: opts.identify,
+    ...(said.sourceEmpty ? { sourceEmpty: true as const } : {}),
+  }
 }

@@ -10,7 +10,13 @@
 
 ## Symptom
 
-`deadGlobViolation` (`packages/core/src/vacuity-findings.ts:57`) cannot be
+At the native cutover the producer is eess-kernel-native's `dead_glob_violation`
+(`crates/eess-kernel-native/src/vacuity.rs`, about line 49), reached only when a builder overrides
+`deadGlob` (`src/host_rule.rs` `nothing_selected`, about line 445); stock's `vacuity-findings.ts`
+producer is gone, and no dialect overrides `deadGlobDiagnosis()`
+(`packages/core/src/rule-builder.ts`, about line 283), so the wire-or-delete decision stands.
+
+`deadGlobViolation` (`packages/core/src/vacuity-findings.ts` line 57 at 8595143) cannot be
 produced by any dialect this repo ships.
 
 Its dispatch is in `packages/core/src/terminal-builder.ts`:
@@ -19,13 +25,13 @@ Its dispatch is in `packages/core/src/terminal-builder.ts`:
 if (deadGlob !== undefined) return [...violations, deadGlobViolation(this.facts(), deadGlob)]
 ```
 
-`deadGlob` comes from `packages/core/src/rule-builder.ts:368`:
+`deadGlob` comes from `packages/core/src/rule-builder.ts:361`:
 
 ```ts
 const deadGlob = sourceEmpty ? undefined : this.deadGlobDiagnosis()
 ```
 
-and `deadGlobDiagnosis()` is declared once, at `packages/core/src/rule-builder.ts:280`, returning
+and `deadGlobDiagnosis()` is declared once, at `packages/core/src/rule-builder.ts:273`, returning
 `undefined`:
 
 ```
@@ -39,7 +45,7 @@ dispatch leaves `packages/core`, `-md`, `-mermaid` and `-gherkin` fully green.
 
 ## The claim it makes while unreachable
 
-`vacuity-findings.ts:44-56` documents it as:
+`vacuity-findings.ts` lines 44-56 at 8595143 documents it as:
 
 > Strictly more actionable than `zeroExaminedViolation()`'s generic message,
 > which this replaces when a diagnosis is available.

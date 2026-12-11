@@ -1,5 +1,6 @@
-import { Node, SyntaxKind, type CommentRange, type KindToNodeMappings } from 'ts-morph'
-import { writeStderr } from '@nielspeter/eess/internal'
+import { describedAs, matchedBy, triviaOf, recordedAs } from '../core/recorded.js'
+import { nativeCalled, nativePassed } from '@nielspeter/eess/internal'
+import type { Node, SyntaxKind } from 'ts-morph'
 
 /**
  * A matcher that tests whether a ts-morph AST node matches a specific pattern.
@@ -51,54 +52,36 @@ export interface ExpressionMatcher {
   matchedTriviaPositions?(node: Node): readonly number[]
 }
 
-/**
- * Normalize expression text for matching.
- * Replaces optional chaining `?.` with `.` so users don't need to
- * account for both forms.
- *
- * PoC finding: `this?.normalizeCount` getText() includes the `?`.
- */
-function normalizeText(text: string): string {
-  return text.replace(/\?\./g, '.')
+/** An expression matcher the engine applies: `name` is the function that made it. */
+function recordedMatcher(
+  name: string,
+  from?: string,
+  args?: ArrayLike<unknown>,
+): ExpressionMatcher {
+  const token: ExpressionMatcher = {
+    get description(): string {
+      return describedAs(name, token, 'matches').description
+    },
+    get syntaxKinds(): SyntaxKind[] | undefined {
+      return describedAs(name, token, 'matches').syntaxKinds
+    },
+    matches: (node): boolean => matchedBy(name, token, node),
+  }
+  return recordedAs(token, name, from, args)
 }
 
 /**
- * One matcher over a node's text, string-exact or regex.
- *
- * `call`, `access` and `newExpr` were the same fourteen lines three times over
- * — string branch, regex branch, both re-testing the node kind — which
- * `no-copy-paste` reported as two clusters at 95% and 92%. What differs is the
- * kind, the two label halves, and HOW the text is read, so `textOf` is a
- * callback returning `undefined` for a node of the wrong kind: the guard and
- * the extraction are one decision, and splitting them is how a matcher ends up
- * testing one kind and reading another.
- *
- * `newExpr` passing raw `getText()` while the other two normalize optional
- * chaining is a real difference, and it is now visible as one line at each
- * call site rather than buried in the middle of a copy.
+ * A comment matcher: its `matchedTriviaPositions` marks it as one (eess-ts's traversal reads its
+ * presence), and answers where the node's comments that hold start (finding 5211).
  */
-function textMatcher<K extends SyntaxKind>(
-  pattern: string | RegExp,
-  spec: {
-    kind: K
-    exact: string
-    fuzzy: string
-    textOf: (node: KindToNodeMappings[K]) => string
-  },
+function recordedTriviaMatcher(
+  name: string,
+  from?: string,
+  args?: ArrayLike<unknown>,
 ): ExpressionMatcher {
-  return {
-    description:
-      typeof pattern === 'string'
-        ? `${spec.exact} '${pattern}'`
-        : `${spec.fuzzy} ${String(pattern)}`,
-    syntaxKinds: [spec.kind],
-    matches(node: Node): boolean {
-      const typed = node.asKind(spec.kind)
-      if (typed === undefined) return false
-      const text = spec.textOf(typed)
-      return typeof pattern === 'string' ? text === pattern : pattern.test(text)
-    },
-  }
+  const token = recordedMatcher(name, from, args)
+  token.matchedTriviaPositions = (node): readonly number[] => triviaOf(name, token, node)
+  return token
 }
 
 /**
@@ -107,20 +90,19 @@ function textMatcher<K extends SyntaxKind>(
  * Matches against `CallExpression.getExpression().getText()` after
  * normalizing optional chaining.
  *
- * @param nameOrRegex - Exact name (e.g. 'parseInt', 'this.normalizeCount')
+ * @param _nameOrRegex - Exact name (e.g. 'parseInt', 'this.normalizeCount')
  *                      or regex for flexible matching.
+ *
+ *
  *
  * @example
  * call('parseInt')                    // matches parseInt(x)
  * call('this.normalizeCount')         // matches this.normalizeCount(x) AND this?.normalizeCount(x)
  * call(/^console\./)                  // matches console.log, console.warn, etc.
  */
-export function call(nameOrRegex: string | RegExp): ExpressionMatcher {
-  return textMatcher(nameOrRegex, {
-    kind: SyntaxKind.CallExpression,
-    exact: 'call to',
-    fuzzy: 'call matching',
-    textOf: (node) => normalizeText(node.getExpression().getText()),
+export function call(_nameOrRegex: string | RegExp): ExpressionMatcher {
+  return nativeCalled('call', '@nielspeter/eess-ts', nativePassed([_nameOrRegex]), () => {
+    return recordedMatcher('call', '@nielspeter/eess-ts', nativePassed([_nameOrRegex]))
   })
 }
 
@@ -131,18 +113,17 @@ export function call(nameOrRegex: string | RegExp): ExpressionMatcher {
  * optional chaining. Useful for detecting direct property access patterns
  * like `process.env`, `this.db`, `window.location`.
  *
- * @param chain - Exact dotted chain (e.g. 'process.env') or regex.
+ * @param _chain - Exact dotted chain (e.g. 'process.env') or regex.
+ *
+ *
  *
  * @example
  * access('process.env')               // matches process.env.FOO (the inner access)
  * access(/^this\.db/)                 // matches this.db, this.db.query, etc.
  */
-export function access(chain: string | RegExp): ExpressionMatcher {
-  return textMatcher(chain, {
-    kind: SyntaxKind.PropertyAccessExpression,
-    exact: 'access to',
-    fuzzy: 'access matching',
-    textOf: (node) => normalizeText(node.getText()),
+export function access(_chain: string | RegExp): ExpressionMatcher {
+  return nativeCalled('access', '@nielspeter/eess-ts', nativePassed([_chain]), () => {
+    return recordedMatcher('access', '@nielspeter/eess-ts', nativePassed([_chain]))
   })
 }
 
@@ -152,21 +133,18 @@ export function access(chain: string | RegExp): ExpressionMatcher {
  * Matches against `NewExpression.getExpression().getText()`.
  * The PoC confirmed this correctly distinguishes 'Error' from 'DomainError'.
  *
- * @param nameOrRegex - Exact constructor name or regex.
+ * @param _nameOrRegex - Exact constructor name or regex.
+ *
+ *
  *
  * @example
  * newExpr('Error')                    // matches new Error(...) but NOT new DomainError(...)
  * newExpr('DomainError')              // matches new DomainError(...)
  * newExpr(/Error$/)                   // matches new Error, new DomainError, new TypeError, etc.
  */
-export function newExpr(nameOrRegex: string | RegExp): ExpressionMatcher {
-  return textMatcher(nameOrRegex, {
-    kind: SyntaxKind.NewExpression,
-    exact: 'new',
-    fuzzy: 'new matching',
-    // Deliberately NOT normalized: `new a?.B()` is not valid syntax, so there
-    // is no optional chaining to strip, and stripping would only mask a typo.
-    textOf: (node) => node.getExpression().getText(),
+export function newExpr(_nameOrRegex: string | RegExp): ExpressionMatcher {
+  return nativeCalled('newExpr', '@nielspeter/eess-ts', nativePassed([_nameOrRegex]), () => {
+    return recordedMatcher('newExpr', '@nielspeter/eess-ts', nativePassed([_nameOrRegex]))
   })
 }
 
@@ -178,117 +156,27 @@ export function newExpr(nameOrRegex: string | RegExp): ExpressionMatcher {
  * console.warn is emitted the first time expression() is used, encouraging
  * users to prefer call/access/newExpr where possible.
  *
- * @param textOrRegex - Substring to search for (string) or regex pattern.
+ * @param _textOrRegex - Substring to search for (string) or regex pattern.
+ *
+ *
  *
  * @example
  * expression('eval')                  // matches any node containing 'eval'
  * expression(/document\.write/)       // matches document.write calls
  */
-export function expression(textOrRegex: string | RegExp): ExpressionMatcher {
-  let warned = false
-  if (typeof textOrRegex === 'string') {
-    return {
-      description: `expression containing '${textOrRegex}'`,
-      // No syntaxKinds — walks all descendants
-      matches(node: Node): boolean {
-        if (!warned) {
-          writeStderr(
-            `[eess] expression('${textOrRegex}') is a broad matcher. ` +
-              `Prefer call(), access(), or newExpr() for precise matching.`,
-          )
-          warned = true
-        }
-        return node.getText().includes(textOrRegex)
-      },
-    }
-  }
-  return {
-    description: `expression matching ${String(textOrRegex)}`,
-    // No syntaxKinds — walks all descendants
-    matches(node: Node): boolean {
-      if (!warned) {
-        writeStderr(
-          `[eess] expression(${String(textOrRegex)}) is a broad matcher. ` +
-            `Prefer call(), access(), or newExpr() for precise matching.`,
-        )
-        warned = true
-      }
-      return textOrRegex.test(node.getText())
-    },
-  }
-}
-
-/**
- * Match a PropertyAssignment by name and optional value.
- *
- * Targets `SyntaxKind.PropertyAssignment` for efficient traversal via
- * `getDescendantsOfKind`. Does NOT match ShorthandPropertyAssignment
- * (`{ schema }`) — those have no initializer.
- *
- * Value matching uses semantic comparison for primitives:
- * - `boolean` — matches TrueKeyword / FalseKeyword
- * - `number` — matches NumericLiteral via getLiteralValue()
- * - `string` — matches StringLiteral via getLiteralValue() (no quotes needed)
- * - `RegExp` — matches initializer getText() (raw text including quotes)
- *
- * @param name - Exact property name or regex for flexible matching.
- * @param value - Optional value constraint. Omit for name-only matching.
- *
- * @example
- * property('additionalProperties', true)   // matches additionalProperties: true
- * property('type', 'object')               // matches type: 'object'
- * property('maximum', 100)                 // matches maximum: 100
- * property(/^additional/)                  // matches any property starting with 'additional'
- * property('mode', /^'(strict|loose)'$/)   // matches mode: 'strict' or 'loose' (getText() includes quotes)
- */
-/**
- * Test whether an initializer matches the expected value.
- */
-function matchPropertyValue(initializer: Node, value: boolean | number | string | RegExp): boolean {
-  if (typeof value === 'boolean') {
-    const kind = initializer.getKind()
-    return value ? kind === SyntaxKind.TrueKeyword : kind === SyntaxKind.FalseKeyword
-  }
-  if (typeof value === 'number') {
-    return Node.isNumericLiteral(initializer) && initializer.getLiteralValue() === value
-  }
-  if (typeof value === 'string') {
-    return Node.isStringLiteral(initializer) && initializer.getLiteralValue() === value
-  }
-  return value.test(initializer.getText())
-}
-
-/**
- * Test whether a property assignment's name matches the expected pattern.
- */
-function matchPropertyName(node: Node, name: string | RegExp): boolean {
-  if (!Node.isPropertyAssignment(node)) return false
-  if (node.getNameNode().getKind() === SyntaxKind.ComputedPropertyName) return false
-  const nameNode = node.getNameNode()
-  const propName = Node.isStringLiteral(nameNode) ? nameNode.getLiteralValue() : node.getName()
-  if (typeof name === 'string') return propName === name
-  return name.test(propName)
+export function expression(_textOrRegex: string | RegExp): ExpressionMatcher {
+  return nativeCalled('expression', '@nielspeter/eess-ts', nativePassed([_textOrRegex]), () => {
+    return recordedMatcher('expression', '@nielspeter/eess-ts', nativePassed([_textOrRegex]))
+  })
 }
 
 export function property(
-  name: string | RegExp,
-  value?: boolean | number | string | RegExp,
+  _name: string | RegExp,
+  _value?: boolean | number | string | RegExp,
 ): ExpressionMatcher {
-  const nameDesc = typeof name === 'string' ? `'${name}'` : String(name)
-  const valueDesc = value === undefined ? '' : ` = ${String(value)}`
-  const description = `property ${nameDesc}${valueDesc}`
-
-  return {
-    description,
-    syntaxKinds: [SyntaxKind.PropertyAssignment],
-    matches(node: Node): boolean {
-      if (!matchPropertyName(node, name)) return false
-      if (value === undefined) return true
-      const initializer = Node.isPropertyAssignment(node) ? node.getInitializer() : undefined
-      if (!initializer) return false
-      return matchPropertyValue(initializer, value)
-    },
-  }
+  return nativeCalled('property', '@nielspeter/eess-ts', nativePassed([_name, _value]), () => {
+    return recordedMatcher('property', '@nielspeter/eess-ts', nativePassed([_name, _value]))
+  })
 }
 
 /**
@@ -408,65 +296,19 @@ export const STUB_PATTERNS = new RegExp(
  * traversal deduplicates by the comment's own position — this matcher holds no
  * state of its own (bug 0034).
  *
- * @param pattern - String substring or RegExp to test against comment text.
+ * @param _pattern - String substring or RegExp to test against comment text.
+ *
+ *
  *
  * @example
  * comment(/HACK/)                     // matches hack marker comments
  * comment(STUB_PATTERNS)              // matches all common stub markers
  * comment('HACK')                     // matches hack comments
  */
-export function comment(pattern: string | RegExp): ExpressionMatcher {
-  // NO dedup state here, deliberately — bug 0034. This used to hold a
-  // `Set<string>` of matched `filePath:pos` keys that was never reset, so the
-  // SAME rule object returned 2 violations and then 0 on its second
-  // evaluation: measured, and the purest form of the green that means nothing
-  // this project exists to remove. It bit watch mode, a preset array checked
-  // twice, and any test reusing a rule constant.
-  //
-  // Dedup now happens in the traversal, keyed by attachment point, via
-  // `matchedTriviaPositions` below. A matcher that holds no state cannot go
-  // stale.
-  function testComment(range: CommentRange): boolean {
-    const text = range.getText()
-    if (typeof pattern === 'string') {
-      return text.includes(pattern)
-    }
-    // Reset lastIndex for stateful (g-flag) regexes
-    pattern.lastIndex = 0
-    return pattern.test(text)
-  }
-
-  return {
-    description:
-      typeof pattern === 'string'
-        ? `comment containing '${pattern}'`
-        : `comment matching ${String(pattern)}`,
-    // No syntaxKinds — broad traversal to visit all nodes and their comments
-    matches(node: Node): boolean {
-      const ranges = [...node.getLeadingCommentRanges(), ...node.getTrailingCommentRanges()]
-      return ranges.some((range) => testComment(range))
-    },
-    matchedTriviaPositions(node: Node): readonly number[] {
-      // `getPos()`, never `getEnd()`: a multi-line block comment or JSDoc would
-      // otherwise be reported at its CLOSING line. Invisible to an all-`//`
-      // fixture, where the two share a line — found by sabotage.
-      const ranges = [...node.getLeadingCommentRanges(), ...node.getTrailingCommentRanges()]
-      return ranges.filter((range) => testComment(range)).map((range) => range.getPos())
-    },
-  }
-}
-
-/**
- * Extract the tag name from a JsxElement or JsxSelfClosingElement node.
- */
-function getJsxTagName(node: Node): string | undefined {
-  if (Node.isJsxElement(node)) {
-    return node.getOpeningElement().getTagNameNode().getText()
-  }
-  if (Node.isJsxSelfClosingElement(node)) {
-    return node.getTagNameNode().getText()
-  }
-  return undefined
+export function comment(_pattern: string | RegExp): ExpressionMatcher {
+  return nativeCalled('comment', '@nielspeter/eess-ts', nativePassed([_pattern]), () => {
+    return recordedTriviaMatcher('comment', '@nielspeter/eess-ts', nativePassed([_pattern]))
+  })
 }
 
 /**
@@ -476,33 +318,19 @@ function getJsxTagName(node: Node): string | undefined {
  * This is a **tag-only** matcher — it cannot check attributes. Use the
  * `jsxElements()` entry point for attribute-level rules.
  *
- * @param tagOrRegex - Exact tag name (e.g. 'div', 'Button') or regex.
+ * @param _tagOrRegex - Exact tag name (e.g. 'div', 'Button') or regex.
+ *
+ *
  *
  * @example
  * jsxElement('div')                    // matches <div>...</div> and <div />
  * jsxElement('Button')                 // matches <Button>...</Button>
  * jsxElement(/^motion\./)              // matches <motion.div>, <motion.span>, etc.
  */
-export function jsxElement(tagOrRegex: string | RegExp): ExpressionMatcher {
-  if (typeof tagOrRegex === 'string') {
-    return {
-      description: `JSX element <${tagOrRegex}>`,
-      syntaxKinds: [SyntaxKind.JsxElement, SyntaxKind.JsxSelfClosingElement],
-      matches(node: Node): boolean {
-        const tag = getJsxTagName(node)
-        return tag === tagOrRegex
-      },
-    }
-  }
-  return {
-    description: `JSX element matching ${String(tagOrRegex)}`,
-    syntaxKinds: [SyntaxKind.JsxElement, SyntaxKind.JsxSelfClosingElement],
-    matches(node: Node): boolean {
-      const tag = getJsxTagName(node)
-      if (tag === undefined) return false
-      return tagOrRegex.test(tag)
-    },
-  }
+export function jsxElement(_tagOrRegex: string | RegExp): ExpressionMatcher {
+  return nativeCalled('jsxElement', '@nielspeter/eess-ts', nativePassed([_tagOrRegex]), () => {
+    return recordedMatcher('jsxElement', '@nielspeter/eess-ts', nativePassed([_tagOrRegex]))
+  })
 }
 
 /**
@@ -539,29 +367,9 @@ export function jsxElement(tagOrRegex: string | RegExp): ExpressionMatcher {
  *   .check()
  */
 export function jsxText(): ExpressionMatcher {
-  return {
-    description: 'JSX text content',
-    syntaxKinds: [SyntaxKind.JsxText, SyntaxKind.JsxExpression],
-    matches(node: Node): boolean {
-      if (Node.isJsxText(node)) {
-        return node.getLiteralText().trim().length > 0
-      }
-      if (Node.isJsxExpression(node)) {
-        // A JsxExpression appears in two positions: as an element child
-        // (`<div>{"x"}</div>`) or as an attribute value (`<div title={"x"} />`).
-        // Attribute values are the domain of the `jsxElements()` entry point —
-        // only match child position (parent is a JsxElement or JsxFragment).
-        const parent = node.getParent()
-        if (!Node.isJsxElement(parent) && !Node.isJsxFragment(parent)) return false
-        const expr = node.getExpression()
-        if (!expr) return false
-        if (Node.isStringLiteral(expr)) return true
-        if (Node.isNoSubstitutionTemplateLiteral(expr)) return true
-        return false
-      }
-      return false
-    },
-  }
+  return nativeCalled('jsxText', '@nielspeter/eess-ts', [], () => {
+    return recordedMatcher('jsxText', '@nielspeter/eess-ts', [])
+  })
 }
 
 /**
@@ -602,26 +410,10 @@ export interface TypeAssertionOptions {
  * // Ban `as const` too — no `as` expressions of any kind
  * modules(p).should().notContain(typeAssertion({ allowConst: false })).check()
  */
-export function typeAssertion(options?: TypeAssertionOptions): ExpressionMatcher {
-  const allowConst = options?.allowConst ?? true
-  return {
-    description: 'type assertion',
-    syntaxKinds: [SyntaxKind.AsExpression, SyntaxKind.TypeAssertionExpression],
-    matches(node: Node): boolean {
-      // Angle-bracket `<Type>value` — can't be `as const`, always matches
-      if (Node.isTypeAssertion(node)) return true
-      if (!Node.isAsExpression(node)) return false
-      if (!allowConst) return true
-      const typeNode = node.getTypeNode()
-      if (typeNode && Node.isTypeReference(typeNode)) {
-        const typeName = typeNode.getTypeName()
-        if (Node.isIdentifier(typeName) && typeName.getText() === 'const') {
-          return false
-        }
-      }
-      return true
-    },
-  }
+export function typeAssertion(_options?: TypeAssertionOptions): ExpressionMatcher {
+  return nativeCalled('typeAssertion', '@nielspeter/eess-ts', nativePassed([_options]), () => {
+    return recordedMatcher('typeAssertion', '@nielspeter/eess-ts', nativePassed([_options]))
+  })
 }
 
 /**
@@ -631,11 +423,7 @@ export function typeAssertion(options?: TypeAssertionOptions): ExpressionMatcher
  * functions(p).should().notContain(nonNullAssertion()).check()
  */
 export function nonNullAssertion(): ExpressionMatcher {
-  return {
-    description: 'non-null assertion',
-    syntaxKinds: [SyntaxKind.NonNullExpression],
-    matches(node: Node): boolean {
-      return Node.isNonNullExpression(node)
-    },
-  }
+  return nativeCalled('nonNullAssertion', '@nielspeter/eess-ts', [], () => {
+    return recordedMatcher('nonNullAssertion', '@nielspeter/eess-ts', [])
+  })
 }

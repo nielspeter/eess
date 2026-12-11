@@ -1,12 +1,7 @@
+import { notJudgedByTheEngine, notPlanned } from '../core/native-hooks.js'
+import { nativeSteps } from '@nielspeter/eess/internal'
 import type { Condition, Predicate, RuleDescription } from '@nielspeter/eess'
-import {
-  conditionContextFrom,
-  evaluateConditions,
-  matchingElements,
-  ruleDescriptionOf,
-  selectionMemo,
-} from '@nielspeter/eess/internal'
-import { TS_RULE } from '../core/undecided-door.js'
+import { ruleDescriptionOf } from '@nielspeter/eess/internal'
 import type { CollectResult } from '../core/terminal-builder.js'
 import { TerminalBuilder } from '../core/terminal-builder.js'
 
@@ -36,14 +31,6 @@ import { TerminalBuilder } from '../core/terminal-builder.js'
 export abstract class GraphqlRuleBuilder<T> extends TerminalBuilder {
   protected _predicates: Predicate<T>[] = []
   protected _conditions: Condition<T>[] = []
-
-  /**
-   * Per-instance rather than per-module, which is what a generic class allows:
-   * a single module-level `selectionMemo<T>()` cannot be typed for two element
-   * types. Keying is still by builder identity, and `copy()` hands the clone
-   * the same map, so the caching behaviour is the one the two modules had.
-   */
-  private readonly selectionOf = selectionMemo<T>()
 
   /** Every candidate, before any predicate runs. */
   protected abstract getElements(): T[]
@@ -103,7 +90,7 @@ export abstract class GraphqlRuleBuilder<T> extends TerminalBuilder {
    * contract and the reason this is public rather than protected.
    */
   override assertsSomething(): boolean {
-    return this._conditions.length > 0
+    return notPlanned('GraphqlRuleBuilder.assertsSomething()')
   }
 
   /**
@@ -114,18 +101,12 @@ export abstract class GraphqlRuleBuilder<T> extends TerminalBuilder {
    * what this builder is missing.
    */
   override assertionAdvice(): string {
-    return (
-      'this rule has no condition, so it asserts nothing and can never fail. Add a ' +
-      `condition after .should(), e.g. ${this.conditionExamples()}.`
-    )
+    return notPlanned('GraphqlRuleBuilder.assertionAdvice()')
   }
 
   /** Named by id or description, not 'unnamed' (plan 0070 §4). */
   override describeRule(): RuleDescription {
-    return {
-      ...super.describeRule(),
-      rule: this._metadata?.id ?? this.buildRuleDescription(),
-    }
+    return notPlanned('GraphqlRuleBuilder.describeRule()')
   }
 
   /**
@@ -135,9 +116,7 @@ export abstract class GraphqlRuleBuilder<T> extends TerminalBuilder {
    * at" differently from the others.
    */
   protected selected(): T[] {
-    return this.selectionOf(this, () =>
-      matchingElements(this.getElements(), this._predicates, TS_RULE),
-    )
+    return notJudgedByTheEngine('GraphqlRuleBuilder.selected()')
   }
 
   /**
@@ -145,24 +124,15 @@ export abstract class GraphqlRuleBuilder<T> extends TerminalBuilder {
    * was constructed rather than defaulted. The selection, not what precedes it.
    */
   examinedUnits(): number {
-    return this.selected().length
+    return notPlanned('GraphqlRuleBuilder.examinedUnits()')
   }
 
   protected collectViolations(): CollectResult {
-    // The kernel's. The zero-evidence early exit and the `examined` count travel
-    // with it, so they cannot be derived apart.
-    return evaluateConditions(
-      this.selected(),
-      this._conditions,
-      conditionContextFrom({
-        metadata: this._metadata,
-        reason: this._reason,
-        rule: this.buildRuleDescription(),
-      }),
-    )
+    return notJudgedByTheEngine('GraphqlRuleBuilder.collectViolations()')
   }
 
   protected buildRuleDescription(): string {
     return ruleDescriptionOf(this._predicates, this._conditions, this.descriptionSubject())
   }
 }
+nativeSteps(GraphqlRuleBuilder)

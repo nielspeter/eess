@@ -12,11 +12,11 @@
 
 ## Symptom
 
-`finishPreset`'s docstring (`packages/core/src/report.ts:282`) says "`return` hands the violations
+`finishPreset`'s docstring (`packages/core/src/report.ts:134`) says "`return` hands the violations
 back untouched". Since [plan 0235](../plans/completed/0235-the-emitter-takes-a-receipt.md) that is
 false whenever the gate fires: the function runs the evidence gate before it reads the mode
-(`packages/core/src/report.ts:305`) and returns the gated receipt under `return`
-(`packages/core/src/report.ts:306`). The gated receipt is a new array that can carry an appended
+(`packages/core/src/report.ts` line 305 at 8595143) and returns the gated receipt under `return`
+(`packages/core/src/report.ts` line 306 at 8595143). The gated receipt is a new array that can carry an appended
 `emitter/*` finding.
 
 `docs/api-reference.md:74` says the same in the kernel section: "`finishPreset` and
@@ -44,6 +44,11 @@ bare array each come back as a different value with a finding the caller did not
 
 ## Root cause
 
+At the native cutover the stale docstring is at `packages/core/src/report.ts` about line 133
+('return hands the violations back untouched'); the evidence gate it contradicts runs in
+eess-kernel-native (`crates/eess-kernel-native/src/report.rs` `finish_preset_with`, about line 335)
+before the mode is read. docs/api-reference.md lines 74 and 626 are unchanged.
+
 The docstring and the api-reference sentence predate
 [plan 0235](../plans/completed/0235-the-emitter-takes-a-receipt.md), which put the gate in front of
 every mode. The code changed and the text beside it did not.
@@ -53,7 +58,7 @@ every mode. The code changed and the text beside it did not.
 Docs only. Say that every mode runs the evidence gate first, and that `return` hands back the gated
 receipt: the input as it was when it carries evidence, or the input plus the gate's finding when it
 does not ([ADR-014](../../adr/014-the-emitter-refuses-a-verdict-without-evidence.md) §1, §4). Fix
-the docstring at `packages/core/src/report.ts:282`, the sentence at `docs/api-reference.md:74`, and
+the docstring at `packages/core/src/report.ts:134`, the sentence at `docs/api-reference.md:74`, and
 add the gate to the `return` description at `docs/api-reference.md:626`.
 
 ## Verification

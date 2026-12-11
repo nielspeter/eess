@@ -38,14 +38,20 @@ and `docs(c).should().haveTitle()`. Measured with a throwaway script against `pa
 
 ## Root cause
 
+At the native cutover the empty-corpus message is built in eess-kernel-native
+(`crates/eess-kernel-native/src/vacuity.rs` about line 64 and `src/emitter.rs` about line 47),
+naming a tsconfig to any dialect; `vacuity-findings.ts` (160->12 lines) and `emitter-findings.ts`
+only call it. The fix (a dialect-supplied cause and remedy) goes there, and the 14 recorded case
+files that pin the text move with it.
+
 The text is the kernel's, written once for every dialect: `zeroLoadedSourceViolation`
-(`packages/core/src/vacuity-findings.ts:100`). The terminal calls it whenever a dialect reports an
-empty source (`packages/core/src/terminal-builder.ts:335`). eess-md reports one through
+(`packages/core/src/vacuity-findings.ts` line 100 at 8595143). The terminal calls it whenever a dialect reports an
+empty source (`packages/core/src/terminal-builder.ts` line 335 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-kernel-native/src/terminal.rs`)). eess-md reports one through
 `CorpusRuleBuilder.sourceEmpty`, and nothing lets it supply its own words.
 
-Its emitter-seam sibling, `sourceEmptyViolation` (`packages/core/src/emitter-findings.ts:156`),
+Its emitter-seam sibling, `sourceEmptyViolation` (`packages/core/src/emitter-findings.ts` line 156 at 8595143),
 says "the project, the tsconfig, or the glob" the same way. Only a hand-assembled receipt reaches
-it (`packages/core/src/report.ts:174`), so a builder user does not see it, but its comment says it
+it (`packages/core/src/report.ts` line 174 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-kernel-native/src/report.rs`)), so a builder user does not see it, but its comment says it
 "says the same thing in the same words", so a fix to one should keep the two in step.
 
 [ADR-013](../../adr/013-the-kernel-takes-the-fact-not-the-project.md) already draws this line for

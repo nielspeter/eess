@@ -31,7 +31,6 @@ import { smells } from '../../src/smells/index.js'
 import { resolvers } from '../../src/graphql/index.js'
 import { slices } from '../../src/builders/slice-rule-builder.js'
 import { call } from '../../src/helpers/matchers.js'
-import { isFaultPosition } from '@nielspeter/eess/internal'
 import { diagnose } from '../../src/core/diagnose.js'
 import * as publicApi from '../../src/index.js'
 import { crossLayer } from '../../src/builders/cross-layer-builder.js'
@@ -50,20 +49,6 @@ const dupProject = (): ReturnType<typeof project> =>
   project(path.resolve(import.meta.dirname, '../fixtures/smells/duplicate-bodies/tsconfig.json'))
 const sliceProject = (): ReturnType<typeof project> =>
   project(path.resolve(import.meta.dirname, '../fixtures/slices/tsconfig.json'))
-
-describe('isFaultPosition is the one owner of the decision', () => {
-  it('selector and discovery are faults; condition and exclusion are not', () => {
-    // The two sites used inverse hand-maintained lists and disagreed about
-    // `discovery` — `diagnose()` included it, the gate did not. That divergence
-    // IS bug 0040's silence half.
-    expect(isFaultPosition('selector')).toBe(true)
-    expect(isFaultPosition('discovery')).toBe(true)
-    // A condition glob matching nothing is a satisfied rule (bug 0014), and an
-    // unused exclusion is reported on its own terms by `.excluding()`.
-    expect(isFaultPosition('condition')).toBe(false)
-    expect(isFaultPosition('exclusion')).toBe(false)
-  })
-})
 
 describe('a dead discovery glob fails at every entry point (plan 0080)', () => {
   it('smells: a dead inFolder glob is a configuration finding', () => {

@@ -104,11 +104,17 @@ gate for a board that agrees with its records.
 
 ## Why no gate saw it
 
+At the native cutover the board skip is in eess-md-native (`boardFiles` read in
+`crates/eess-md-native/src/ledger_preset.rs`, about line 237; `packages/md/src/rules/ledger.ts` is
+calls into the engine), and the one-direction `relations()` arm is
+`crates/eess-kernel-native/src/host_rule.rs` (about line 714); nothing still binds a board cell to
+its record.
+
 `check:ledger` reads the records and **excludes the boards by construction.**
 `boardFiles` is a skip list, not a check list — `notBoardFile`
-(`packages/md/src/rules/ledger.ts:327`) filters board documents out of the scan,
+(`packages/md/src/rules/ledger.ts` line 327 at 8595143) filters board documents out of the scan,
 and `ledgerStats` skips them again when computing its denominator
-(`packages/md/src/rules/ledger.ts:691`).
+(`packages/md/src/rules/ledger.ts` line 691 at 8595143).
 
 That exclusion is correct on its own terms: a board is an index, not an item,
 and scanning it as an item would report every row as a record missing a `State:`
@@ -184,7 +190,7 @@ existing two-sided join (`correspondence()`), not a new mechanism. The clauses:
 **Clause 2 is blocked, and architecture review found the blocker.** Written as a
 correspondence with `direction: 'both'`, clause 2's "and the converse" would not
 be checked: `relations()` carries only the `direction !== 'right-to-left'` arm
-(`packages/core/src/correspondence.ts:254`), so `'both'` silently checks one
+(`packages/core/src/correspondence.ts` line 254 at 8595143), so `'both'` silently checks one
 direction. That is [bug 0084](./0084-preserve-relations-right-to-left.md), still
 open. Shipping clause 2 on top of it would produce a gate reading green over the
 converse it promises in its own name — this record's complaint about
@@ -240,6 +246,6 @@ the header's counts too: they are the same correspondence, summed.
 - [0084](./0084-preserve-relations-right-to-left.md) — the blocker for clause 2
   above: `direction: 'both'` checks one direction. This record must sequence
   behind it or narrow its own promise.
-- [0233](./0233-an-exclusion-that-suppresses-every-violation-is-silent.md) — an
+- [0233](./fixed/0233-an-exclusion-that-suppresses-every-violation-is-silent.md) — an
   exclusion that turns a check off while the denominator still reads full. Here
   the exclusion is `boardFiles` and the denominator never counted boards at all.

@@ -1,4 +1,5 @@
 import type { CollectResult } from '@nielspeter/eess'
+import { nativeCalled, nativePassed } from '@nielspeter/eess/internal'
 import type { ArchProject } from '../core/project.js'
 import type { RuleMetadata } from '@nielspeter/eess'
 import type { Condition } from '@nielspeter/eess'
@@ -25,13 +26,13 @@ import {
 export interface RecommendedOptions extends PresetBaseOptions<RecommendedRuleId> {
   /**
    * Source-file glob the rules apply to. Defaults to `'**\/src/**'`, matched
-   * against each file's absolute path (picomatch). This scopes the rules to your
+   * against each file's names from its roots (picomatch). This scopes the rules to your
    * source tree by convention — it does NOT itself exclude `node_modules` or
-   * generated files (any `src/` segment anywhere in the path matches). Projects
+   * generated files (any `src/` segment in the repository matches). Projects
    * whose source lives outside a `src/` folder (e.g. `lib/`) should override.
-   * Note: because the match is on the absolute path, an ancestor directory named
-   * `src` (e.g. a clone under `~/src/`) widens scope — anchor with a project-root
-   * glob if that matters.
+   * A folder above the repository is no name: a clone under `~/src/` does not
+   * widen scope. A root's own folder is one: a project or repository in a folder
+   * named `src` is wholly in scope.
    */
   include?: string
 }
@@ -199,39 +200,47 @@ export function recommended(
 export function recommended(p: ArchProject, options?: RecommendedOptions): CollectResult
 export function recommended(
   p: ArchProject,
-  options: RecommendedOptions = {},
+  options?: RecommendedOptions,
 ): RuleBuilderLike[] | CollectResult {
-  const include = options.include ?? '**/src/**'
-  validateOverrides(options.overrides, RULE_IDS)
-  const overrideProblems = overrideFindings(options.overrides, RULE_IDS)
+  const given = nativePassed([p, options])
+  if (options === undefined) options = {}
+  return nativeCalled('recommended', '@nielspeter/eess-ts/presets', given, () => {
+    const include = options.include ?? '**/src/**'
+    validateOverrides(options.overrides, RULE_IDS)
+    const overrideProblems = overrideFindings(options.overrides, RULE_IDS)
 
-  const builders: RuleBuilderLike[] = []
-  const constructed: string[] = []
-  for (const spec of SPECS) {
-    const { meta, default: def } = spec
-    const sev = options.overrides?.[meta.id] ?? def
-    if (sev === 'off') continue
-    constructed.push(meta.id)
-    builders.push(
-      // Plan 0089's carrier. Applied at construction so it reaches every rule
-      // this preset builds, not only the ones routed through `collectRule`.
-      declareEmptyIfListed(
-        builderFor(p, spec, include)
-          .rule({ ...meta, declarationSpelling: presetDeclarationSpelling(meta.id) })
-          .asSeverity(sev),
-        meta.id,
-        options,
-      ),
+    const builders: RuleBuilderLike[] = []
+    const constructed: string[] = []
+    for (const spec of SPECS) {
+      const { meta, default: def } = spec
+      const sev = options.overrides?.[meta.id] ?? def
+      if (sev === 'off') continue
+      constructed.push(meta.id)
+      builders.push(
+        // Plan 0089's carrier. Applied at construction so it reaches every rule
+        // this preset builds, not only the ones routed through `collectRule`.
+        declareEmptyIfListed(
+          builderFor(p, spec, include)
+            .rule({ ...meta, declarationSpelling: presetDeclarationSpelling(meta.id) })
+            .asSeverity(sev),
+          meta.id,
+          options,
+        ),
+      )
+    }
+
+    // Unknown override keys FIRST: they say the configuration is wrong, which
+    // the reader needs before any finding produced under it (bug 0038).
+    // Unbound declarations sit with the unknown-override findings: both say the
+    // configuration is wrong, which the reader needs before any finding produced
+    // under it (bug 0038).
+    return deliver(
+      [
+        ...overrideProblems,
+        ...declaredEmptyFindings(options.expectEmpty, constructed),
+        ...builders,
+      ],
+      options,
     )
-  }
-
-  // Unknown override keys FIRST: they say the configuration is wrong, which
-  // the reader needs before any finding produced under it (bug 0038).
-  // Unbound declarations sit with the unknown-override findings: both say the
-  // configuration is wrong, which the reader needs before any finding produced
-  // under it (bug 0038).
-  return deliver(
-    [...overrideProblems, ...declaredEmptyFindings(options.expectEmpty, constructed), ...builders],
-    options,
-  )
+  })
 }

@@ -1,12 +1,8 @@
+export * from '../native-glue.js'
+import { recordedCondition } from '../core/recorded.js'
 import type { ClassDeclaration, SourceFile } from 'ts-morph'
-import type { Condition, ConditionContext } from '@nielspeter/eess'
-import type { ArchViolation } from '@nielspeter/eess'
-import { createViolation, getElementName } from '../core/violation.js'
+import type { Condition } from '@nielspeter/eess'
 import type { ArchFunction } from '../models/arch-function.js'
-import { typeAssertion, nonNullAssertion } from '../helpers/matchers.js'
-import { classNotContain } from '../conditions/body-analysis.js'
-import { functionNotContain } from '../conditions/body-analysis-function.js'
-import { moduleNotContain } from '../conditions/body-analysis-module.js'
 
 /**
  * Class properties must not be typed as `any`.
@@ -25,26 +21,7 @@ import { moduleNotContain } from '../conditions/body-analysis-module.js'
  *   .check()
  */
 export function noAnyProperties(): Condition<ClassDeclaration> {
-  return {
-    description: 'have no properties typed as any',
-    evaluate(elements: ClassDeclaration[], context: ConditionContext): ArchViolation[] {
-      const violations: ArchViolation[] = []
-      for (const cls of elements) {
-        for (const prop of cls.getProperties()) {
-          if (prop.getType().getText() === 'any') {
-            violations.push(
-              createViolation(
-                prop,
-                `${getElementName(cls)}.${prop.getName()} is typed as 'any' — use a specific type or 'unknown'`,
-                context,
-              ),
-            )
-          }
-        }
-      }
-      return violations
-    },
-  }
+  return recordedCondition('noAnyProperties', '@nielspeter/eess-ts/rules/typescript', [])
 }
 
 // ─── Class variants ──────────────────────────────────────────────
@@ -60,7 +37,7 @@ export function noAnyProperties(): Condition<ClassDeclaration> {
  *   .check()
  */
 export function noTypeAssertions(): Condition<ClassDeclaration> {
-  return classNotContain(typeAssertion())
+  return recordedCondition('noTypeAssertions', '@nielspeter/eess-ts/rules/typescript', [])
 }
 
 /**
@@ -74,7 +51,7 @@ export function noTypeAssertions(): Condition<ClassDeclaration> {
  *   .check()
  */
 export function noNonNullAssertions(): Condition<ClassDeclaration> {
-  return classNotContain(nonNullAssertion())
+  return recordedCondition('noNonNullAssertions', '@nielspeter/eess-ts/rules/typescript', [])
 }
 
 // ─── Function variants ───────────────────────────────────────────
@@ -89,7 +66,7 @@ export function noNonNullAssertions(): Condition<ClassDeclaration> {
  *   .check()
  */
 export function functionNoTypeAssertions(): Condition<ArchFunction> {
-  return functionNotContain(typeAssertion())
+  return recordedCondition('functionNoTypeAssertions', '@nielspeter/eess-ts/rules/typescript', [])
 }
 
 /**
@@ -97,7 +74,11 @@ export function functionNoTypeAssertions(): Condition<ArchFunction> {
  * Handle null/undefined explicitly instead of asserting it away.
  */
 export function functionNoNonNullAssertions(): Condition<ArchFunction> {
-  return functionNotContain(nonNullAssertion())
+  return recordedCondition(
+    'functionNoNonNullAssertions',
+    '@nielspeter/eess-ts/rules/typescript',
+    [],
+  )
 }
 
 // ─── Module variants ─────────────────────────────────────────────
@@ -113,12 +94,12 @@ export function functionNoNonNullAssertions(): Condition<ArchFunction> {
  *   .check()
  */
 export function moduleNoTypeAssertions(): Condition<SourceFile> {
-  return moduleNotContain(typeAssertion())
+  return recordedCondition('moduleNoTypeAssertions', '@nielspeter/eess-ts/rules/typescript', [])
 }
 
 /**
  * Source file must not contain any `!` non-null assertions.
  */
 export function moduleNoNonNullAssertions(): Condition<SourceFile> {
-  return moduleNotContain(nonNullAssertion())
+  return recordedCondition('moduleNoNonNullAssertions', '@nielspeter/eess-ts/rules/typescript', [])
 }

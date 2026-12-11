@@ -23,9 +23,16 @@ the end of a file, or above a class with no function after it, is not.
 
 ## Root cause
 
+At the native cutover noStubComments() is a recorded condition (packages/ts/src/rules/hygiene.ts,
+about lines 54-56) judged by eess-ts-native over function bodies
+(crates/eess-ts-native/src/fn_eval.rs, about line 607), and the preset picks `functions` in both
+packages/ts/src/presets/agent-guardrails.ts (about lines 304-316) and
+crates/eess-ts-native/src/presets.rs AGENT_CONDITIONS (about line 395). A module variant needs a
+native recorded condition and both preset tables moved.
+
 0337's ruling is _each rule reads the broadest subject its condition has a variant for_. Applied
 literally, `no-stubs` selects **module**: `noStubComments()` is
-`functionNotContain(comment(pattern))` (`packages/ts/src/rules/hygiene.ts:55`), and
+`functionNotContain(comment(pattern))` (`packages/ts/src/rules/hygiene.ts` line 55 at 8595143), and
 `moduleNotContain(comment(STUB_PATTERNS))` is the same one-line substitution that produced
 `moduleNoGenericErrors`.
 

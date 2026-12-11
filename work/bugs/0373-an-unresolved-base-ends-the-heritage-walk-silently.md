@@ -14,6 +14,10 @@
 
 ## Symptom
 
+At the native cutover the heritage walk is eess-ts-native's (crates/eess-ts-native/src/rest.rs
+`extends`, about lines 1810-1833), which returns false when a base class does not resolve, as
+stock's getBaseClass() walk did; the undecided report goes there.
+
 [ADR-017](../../adr/017-a-heritage-predicate-names-a-relation-not-a-clause.md) makes
 `extend`, `implement` and `extendType` walk the chain. The walk can only climb through
 classes and interfaces the checker resolves. `getBaseClass()` returns nothing for a base it

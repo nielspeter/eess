@@ -10,7 +10,12 @@
 
 ## Symptom
 
-`overlaps` (`packages/core/src/apply-fixes.ts:21`) is `a.start < b.end && b.start < a.end`. A fix
+At the native cutover applyFixes' overlap check is in eess-kernel-native
+(`crates/eess-kernel-native/src/apply_fixes.rs`, the overlap predicate about lines 29-30);
+`packages/core/src/apply-fixes.ts` only calls it. The fix (treat a zero-width span as overlapping)
+goes there.
+
+`overlaps` (`packages/core/src/apply-fixes.ts` line 21 at 8595143) is `a.start < b.end && b.start < a.end`. A fix
 with `start === end` (an insertion) overlaps nothing under it, so it is applied beside any other
 edit at its offset, and the outcome depends on the order the rules happened to report in.
 Corrected 2026-10-30 from a measurement (PR #283's re-check): the first version said two

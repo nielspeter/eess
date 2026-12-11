@@ -1,4 +1,6 @@
 import type { Predicate } from '@nielspeter/eess'
+import { nativePassed } from '@nielspeter/eess/internal'
+import { schemaPredicate } from './schema-asked.js'
 import type { GraphQLFieldLike, GraphQLObjectTypeLike } from './schema-loader.js'
 
 /**
@@ -20,33 +22,18 @@ export interface SchemaElement {
 }
 
 /**
- * Filter to the FIELDS of one root type.
- *
- * `element.field !== undefined` is what makes this a field predicate rather
- * than a type one: `getElements()` emits a type-level element per SDL type AND
- * a field-level element per field, so without it `queries()` would also select
- * the `Query` type itself — one extra subject that no field condition can say
- * anything true about.
- */
-function rootTypeFields(typeName: string, description: string): Predicate<SchemaElement> {
-  return {
-    description,
-    test: (element) => element.typeName === typeName && element.field !== undefined,
-  }
-}
-
-/**
  * Filter to only Query root type fields.
  */
 export function queries(): Predicate<SchemaElement> {
-  return rootTypeFields('Query', 'are queries')
+  // `element.typeName === 'Query' && element.field !== undefined`, the engine's (finding 5960).
+  return schemaPredicate('queries', [])
 }
 
 /**
  * Filter to only Mutation root type fields.
  */
 export function mutations(): Predicate<SchemaElement> {
-  return rootTypeFields('Mutation', 'are mutations')
+  return schemaPredicate('mutations', [])
 }
 
 /**
@@ -55,21 +42,7 @@ export function mutations(): Predicate<SchemaElement> {
  * @param pattern - Regex or exact string to match type names
  */
 export function typesNamed(pattern: RegExp | string): Predicate<SchemaElement> {
-  const desc = typeof pattern === 'string' ? `"${pattern}"` : String(pattern)
-  if (typeof pattern === 'string') {
-    return {
-      description: `types named ${desc}`,
-      test(element: SchemaElement): boolean {
-        return element.field === undefined && element.typeName === pattern
-      },
-    }
-  }
-  return {
-    description: `types named ${desc}`,
-    test(element: SchemaElement): boolean {
-      return element.field === undefined && pattern.test(element.typeName)
-    },
-  }
+  return schemaPredicate('typesNamed', nativePassed([pattern]))
 }
 
 /**
@@ -80,21 +53,5 @@ export function typesNamed(pattern: RegExp | string): Predicate<SchemaElement> {
  * @param typeName - The inner type name (exact string or regex)
  */
 export function returnListOf(typeName: string | RegExp): Predicate<SchemaElement> {
-  const desc = typeof typeName === 'string' ? `"${typeName}"` : String(typeName)
-  return {
-    description: `return list of ${desc}`,
-    test(element: SchemaElement): boolean {
-      if (!element.field) return false
-      const typeStr = element.field.type.toString()
-      // Match [TypeName], [TypeName!], [TypeName!]!, [TypeName]!
-      const listMatch = /^\[(.+?)!?\]!?$/.exec(typeStr)
-      if (!listMatch) return false
-      const innerType = listMatch[1]
-      if (innerType === undefined) return false
-      if (typeof typeName === 'string') {
-        return innerType === typeName
-      }
-      return typeName.test(innerType)
-    },
-  }
+  return schemaPredicate('returnListOf', nativePassed([typeName]))
 }

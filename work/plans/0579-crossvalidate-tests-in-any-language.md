@@ -14,7 +14,7 @@
     question 3).
   - The input is a source value carrying sites, the supplier's errors and a count of files read,
     not a bare `TestCitationSite[]`.
-  - The work is a refactor: `itTitles` (`packages/crossvalidate/src/gherkin-ts.ts:85`) becomes one
+  - The work is a refactor: `itTitles` (`packages/crossvalidate/src/gherkin-ts.ts` line 85 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-crossvalidate-native/src/gherkin_ts.rs`)) becomes one
     source over a shared core. The sub-path is not named `gherkin-tests`, which a reader cannot
     tell apart from `gherkin-ts`. Where the supplied form lives is the review's open question 2,
     still open (Phase 0).
@@ -22,8 +22,8 @@
 ## Problem
 
 The three scenario presets read their test side through `itTitles(project)`, and
-`packages/crossvalidate/src/gherkin-ts.ts:9` imports eess-ts at runtime to get it. Everything after
-`itTitles` reads `TestCitationSite`s (`packages/crossvalidate/src/gherkin-ts.ts:58`), so a pytest
+`packages/crossvalidate/src/gherkin-ts.ts` line 9 at 8595143 imports eess-ts at runtime to get it. Everything after
+`itTitles` reads `TestCitationSite`s (`packages/crossvalidate/src/gherkin-ts.ts:47`), so a pytest
 suite, or any suite eess does not parse, has no way in. The composition such a project writes by
 hand is green on an empty binding and red where two tests cite one scenario (the proposal's
 Measured section). The review found that a bare array of sites cannot tell "the extractor failed"
@@ -65,21 +65,21 @@ is closed when the proposal says it, not when this plan does.
 1. **The shared core.** The three presets' bodies move from `gherkin-ts.ts` into one internal
    module that reads sites. `/gherkin-ts` becomes `itTitles` plus a call into it, with its
    signatures and verdicts unchanged. The core uses `\0` as its key separator, as
-   `packages/crossvalidate/src/md-gherkin.ts:113` does, not the space at
-   `packages/crossvalidate/src/gherkin-ts.ts:136`. The type-only ts-morph import at
-   `packages/crossvalidate/src/shared.ts:1` is split out, or the core uses only the neutral half
+   `packages/crossvalidate/src/md-gherkin.ts` line 113 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-crossvalidate-native/src/md_gherkin.rs`) does, not the space at
+   `packages/crossvalidate/src/gherkin-ts.ts` line 136 at 8595143. The type-only ts-morph import at
+   `packages/crossvalidate/src/shared.ts` line 1 at 8595143 (deleted at the native cutover; now `proto/eess-native/crates/eess-crossvalidate-native`) is split out, or the core uses only the neutral half
    (the review's Important 5; decided in this phase).
 2. **The supplied entry.** A new sub-path takes the source value:
    - each supplier error is a finding at the error's own location, counted as Phase 0 decides;
    - zero files read is its own finding, which cannot be suppressed and outranks `expectEmpty`;
    - a site that does not parse is a finding at its `file:line`, never skipped as
-     `packages/crossvalidate/src/gherkin-ts.ts:143` skips an `it()` title that cites nothing;
+     `packages/crossvalidate/src/gherkin-ts.ts` line 143 at 8595143 skips an `it()` title that cites nothing;
    - a malformed element is refused with `ArchConfigError` (the `corpusFromText` precedent,
-     `packages/md/src/corpus.ts:233`);
+     `packages/md/src/corpus.ts:151`);
    - `/gherkin-ts` exports its reader as a source for the polyglot union.
 
    An arch rule holds the new module's import closure free of eess-ts and runtime ts-morph, and
-   the bookkeeping lists at `arch.internal.rules.ts:95` and `family.rules.ts:42` are updated.
+   the bookkeeping lists at `arch.internal.rules.ts:91` and `family.rules.ts:42` are updated.
    `docs/crossvalidate.md` gains the supplied form, its producer contract and its tier.
 
 ## Files changed

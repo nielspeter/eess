@@ -4,10 +4,9 @@ import {
   type Direction,
   type PresetReportOptions,
 } from '@nielspeter/eess'
-import { correspondence } from '@nielspeter/eess'
-import { classes as mmdClasses, type ArchProject as MermaidDiagram } from '@nielspeter/eess-mermaid'
-import { classes as tsClasses, type ArchProject } from '@nielspeter/eess-ts'
-import { identifyTsClass } from './shared.js'
+import { nativeReceipt } from './native/glue.js' // one line: eess's line numbers stay
+import { type ArchProject as MermaidDiagram } from '@nielspeter/eess-mermaid'
+import { type ArchProject } from '@nielspeter/eess-ts'
 
 // Kernel re-exports (plan 0089 — standalone sufficiency): crossvalidate is
 // the family's binding tool, so unlike the other dialects it MUST re-export
@@ -22,7 +21,7 @@ const BECAUSE = 'the diagram and the code must agree on which classes exist'
 
 export interface DiagramMatchesCodeOptions extends PresetReportOptions {
   /** Glob (matched against a class's directory) restricting which TS classes
-   * participate. Defaults to a `src` folder anywhere in the tree. */
+   * participate. Defaults to a `src` folder anywhere in the repository. */
   readonly scope?: string
   /**
    * Completeness direction. `both` (default) = every diagram class has a TS
@@ -35,7 +34,7 @@ export interface DiagramMatchesCodeOptions extends PresetReportOptions {
  * Cross-validate a Mermaid class diagram against TypeScript code: every class in
  * the diagram has a matching TS class and vice versa. Built on the kernel
  * `correspondence()` primitive (class-level, both directions) — the correct
- * generalization of the deprecated `fromDiagram()` bridge.
+ * generalization of the `fromDiagram()` bridge the native release removed.
  *
  * ```ts
  * diagramMatchesCode(diagram('docs/architecture.mmd'), project('tsconfig.json'))
@@ -49,25 +48,8 @@ export function diagramMatchesCode(
   project: ArchProject,
   options: DiagramMatchesCodeOptions = {},
 ): CollectResult {
-  const scope = options.scope ?? '**/src/**'
-
-  const left = mmdClasses(diagram).select({
-    label: 'diagram class',
-    identify: (c) => ({ name: c.name }),
+  return finishPreset(nativeReceipt('diagramMatchesCode', [diagram, project, options]), {
+    ...options,
+    reason: options.reason ?? BECAUSE,
   })
-
-  const right = tsClasses(project).that().resideInFolder(scope).select({
-    label: 'TS class',
-    identify: identifyTsClass,
-  })
-
-  const violations = correspondence({ left, right })
-    .should()
-    .beComplete({ direction: options.completeness ?? 'both' })
-    .rule({
-      id: 'crossval/diagram-completeness',
-      because: BECAUSE,
-    })
-    .violations()
-  return finishPreset(violations, { ...options, reason: options.reason ?? BECAUSE })
 }

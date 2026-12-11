@@ -33,12 +33,12 @@ So the parse already holds both drifts, and no eess-md element or rule reads the
 ## Existing code survey
 
 - **Footnote nodes are known** to the section reader, which does not count a heading inside a
-  footnote definition as a section (`packages/md/src/model/sections.ts:125`). _Corrected 2026-11-01 (review): that line is the doc comment; the code is at `packages/md/src/model/sections.ts:119`._
+  footnote definition as a section (`packages/md/src/model/sections.ts` line 125 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-md-native/src/model.rs`)). _Corrected 2026-11-01 (review): that line is the doc comment; the code is at `packages/md/src/model/sections.ts` line 119 at 8595143._
 - **No footnote element type exists** in `packages/md/src/builders/`, and no rule reports either
   drift.
 - **The nearest shapes** are `links().should().resolve()` (a reference must reach its target) and
   `mentions()` (a text pattern the caller names, so `[^…]` in text can be found today with a
-  pattern; that finds the missing-definition case by its literal brackets, outside code). _Corrected 2026-11-01 (review): `mentions()` reads inline code too; only fenced code is skipped (`packages/md/src/model/phrasing.ts:222`), so a `[^x]` in a code span is found. The fix is [bug 0571](../bugs/0571-a-mention-cannot-be-selected-by-how-it-is-written.md)'s._
+  pattern; that finds the missing-definition case by its literal brackets, outside code). _Corrected 2026-11-01 (review): `mentions()` reads inline code too; only fenced code is skipped (`packages/md/src/model/phrasing.ts` line 222 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-md-native/src/handoff/mentions.rs`)), so a `[^x]` in a code span is found. The fix is [bug 0571](../bugs/0571-a-mention-cannot-be-selected-by-how-it-is-written.md)'s._
 
 ## Asks
 
@@ -110,13 +110,13 @@ it is not ready to plan. Both are `Held` on the conditions in the table below.
 - **A's two false-red exclusions are owned by
   [bug 0571](../bugs/0571-a-mention-cannot-be-selected-by-how-it-is-written.md).** Its `inCode`
   predicate and `escaped` fact are what lines 52-54 ask for, word for word. Fenced code is already
-  skipped (`packages/md/src/model/phrasing.ts:222`).
+  skipped (`packages/md/src/model/phrasing.ts` line 222 at 8595143).
 - **B is genuinely new.** Nothing in the family reports an unused definition of any kind, footnote
-  or link. `definitionsOf` (`packages/md/src/model/definitions.ts:49`) builds its map only to
+  or link. `definitionsOf` (`packages/md/src/model/definitions.ts` line 49 at 8595143 (deleted at the native cutover; now `proto/eess-native/crates/eess-md-native/src/links.rs`)) builds its map only to
   resolve references. A footnote definition's label is not text, so `mentions()` cannot reach it.
   Without new API the only way in is a hand-written condition over `MdDocument.root`
   (`packages/md/src/model/document.ts:69`), and an example may not ship one
-  (`arch.rules.ts:202`).
+  (`arch.rules.ts:201`).
 
 ### Placement
 
@@ -155,7 +155,7 @@ nothing when it holds, and no public block can see a defined footnote reference,
 fixture cannot show it holds any. The partial proof enforcement names is required. The clean
 fixture holds defined references in every container the parser reads, so a reference the parser
 failed to pair becomes text and reds the clean test. The population assertion stays review-held
-(`scripts/check-nonvacuity.mjs:1366`).
+(`scripts/check-nonvacuity.mjs` line 1366 at 8595143 (the file has changed since)).
 
 ### Why B is held
 
@@ -252,8 +252,8 @@ decides from them whether the predicate stays.
   the proof is fixture-tier, as for the reference half of
   [bug 0558](../bugs/fixed/0558-a-reference-style-or-raw-html-link-is-never-examined.md), and it avoids a
   gate cost that nonvacuity multiplies per row.
-- **The pointer `packages/md/src/model/sections.ts:125`** is the doc comment. The code is at
-  `packages/md/src/model/sections.ts:119`.
+- **The pointer `packages/md/src/model/sections.ts` line 125 at 8595143** is the doc comment. The code is at
+  `packages/md/src/model/sections.ts` line 119 at 8595143.
 - **The heuristic argument at lines 58-60 describes no drift.** If a document's only footnote and
   its definition both go, nothing dangles. The real case is that the only _definition_ is deleted,
   so the document holds no footnote node. Product's census backs the argument: the one real

@@ -17,7 +17,8 @@ describe('pointers().resolve({ externalRoots }) — plan 0069 Phase 5', () => {
   // exits were measurably wrong. The pointer is `shared.ts:1`, which two in-repo
   // packages both have, so it is ambiguous by construction.
   const AMBIG_REPO = join(FIXTURES, 'repo-ambiguous')
-  const ambiguous = () => corpus({ cwd: AMBIG_REPO, roots: ['docs/**', 'pkg-*/**'] })
+  const ambiguous = () =>
+    corpus({ cwd: AMBIG_REPO, roots: ['docs/**', 'pkg-*/**'], expectEmptyRoots: ['pkg-*/**'] })
   const resolveWith = (externalRoots: string[]) =>
     pointers(ambiguous())
       .should()

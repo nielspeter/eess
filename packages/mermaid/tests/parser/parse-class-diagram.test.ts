@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
-import { parseClassDiagram, MermaidUnitParseError } from '../../src/parser/parse-class-diagram.js'
+import { parseClassDiagram } from '../../src/parser/parse-class-diagram.js'
+import { MermaidParseError } from '../../src/parser/parse-with-grammar.js'
 
 describe('parseClassDiagram', () => {
   it('parses a minimal classDiagram header', () => {
@@ -8,7 +9,7 @@ describe('parseClassDiagram', () => {
   })
 
   it('rejects an unknown header keyword', () => {
-    expect(() => parseClassDiagram('graph TD')).toThrow(MermaidUnitParseError)
+    expect(() => parseClassDiagram('graph TD')).toThrow(MermaidParseError)
   })
 
   describe('class declarations', () => {
@@ -28,7 +29,7 @@ describe('parseClassDiagram', () => {
     })
 
     it('rejects class names starting with a digit', () => {
-      expect(() => parseClassDiagram('classDiagram\nclass 1Foo')).toThrow(MermaidUnitParseError)
+      expect(() => parseClassDiagram('classDiagram\nclass 1Foo')).toThrow(MermaidParseError)
     })
   })
 

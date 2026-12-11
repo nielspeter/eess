@@ -1,5 +1,5 @@
 ---
-'@nielspeter/eess-md': minor
+'@nielspeter/eess-md': major
 ---
 
 `mentions(corpus, { pattern, keepBackticks: true })` reads inline code with its backticks kept, as a

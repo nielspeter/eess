@@ -28,6 +28,12 @@ terminal: the config finding appears as "[1 of 1]" and again as "[1 of 2]"
 
 ## Root cause
 
+At the native cutover the first print is the kernel's `finishPreset` under `report: 'warn'`
+(`crates/eess-kernel-native/src/report.rs` `finish_preset_with`, which writes and hands back the
+configuration findings that `packages/core/src/report.ts`, about line 89, throws), and the
+aggregating CLI prints the set again; stock's `executeWarn` in `packages/core/src/execute-rule.ts`
+is now a call into the kernel (`nativeExecuted`). Honouring an aggregating caller goes in report.rs.
+
 `packages/core/src/execute-rule.ts` — `executeWarn` writes the report
 unconditionally before throwing, and the CLI then renders the aggregated set
 again. Upstream's fix introduced a `setCallerAggregatesReports` switch so the

@@ -10,12 +10,7 @@ import type { CliConfig } from './config.js'
  * duplicated with `eess-ts` (`findConfigFile` scored 100%). What is this
  * dialect's is which filenames to look for.
  */
-const CONFIG_FILENAMES = [
-  'eess-mermaid.config.ts',
-  'eess-mermaid.config.js',
-  'mermaidunit.config.ts',
-  'mermaidunit.config.js',
-]
+const CONFIG_FILENAMES = ['eess-mermaid.config.ts', 'eess-mermaid.config.js']
 
 export async function resolveConfig(explicitPath?: string): Promise<CliConfig> {
   const configPath = explicitPath ?? findConfigFile(CONFIG_FILENAMES)

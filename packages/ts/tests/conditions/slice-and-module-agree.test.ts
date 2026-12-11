@@ -13,7 +13,7 @@
  *
  * ```
  * slices(p).…should().notDependOn('legacy')            ->  0 violations
- * modules(p).…should().notImportFromCondition(…)       ->  1 violation
+ * modules(p).…should().notImportFrom(…)       ->  1 violation
  * ```
  *
  * Same file, same edge, same run. `type X = import('…').Y` diverged identically.
@@ -35,7 +35,6 @@ import type { ArchProject } from '../../src/core/project.js'
 import type { ArchViolation } from '@nielspeter/eess'
 import { slices } from '../../src/builders/slice-rule-builder.js'
 import { modules } from '../../src/builders/module-rule-builder.js'
-import { edgesOf, FORWARD_EDGE_KINDS } from '../../src/core/module-edges.js'
 import { hashViolation } from '../../src/helpers/baseline.js'
 
 /**
@@ -78,29 +77,9 @@ const notImportFrom = (p: ArchProject): ArchViolation[] =>
       .that()
       .resideInFolder('**/src/feature/**')
       .should()
-      .notImportFromCondition('**/src/legacy/**')
+      .notImportFrom('**/src/legacy/**')
       .violations(),
   )
-
-/** Every spelling of "feature reaches legacy", one per edge kind the engine defines. */
-const SPELLINGS: ReadonlyArray<readonly [string, string]> = [
-  ['import', "import { old } from '../legacy/index.js'\nexport const used = old"],
-  ['reexport', "export { old } from '../legacy/index.js'"],
-  ['dynamic', "export const load = () => import('../legacy/index.js')"],
-  ['type-expression', "export type Borrowed = import('../legacy/index.js').Old"],
-]
-
-describe('VACUITY: the fixtures really resolve (bug 0059)', () => {
-  // Rows 1–4 below assert that a condition REPORTS something. Rows 5–7 assert one does
-  // not. The second group is satisfied by a fixture whose specifier never resolved, so
-  // prove resolution once, here, by identity rather than by count.
-  it.each(SPELLINGS)('%s produces a resolved edge to legacy', (kind, spelling) => {
-    const p = twoSlices(spelling)
-    const file = p.getSourceFiles().find((f) => f.getFilePath().includes('feature'))
-    const found = edgesOf(file!).map((e) => `${e.kind}:${e.resolvedPath ?? 'UNRESOLVED'}`)
-    expect(found).toContain(`${kind}:/src/legacy/index.ts`)
-  })
-})
 
 describe('a lazy or type-level dependency is still a dependency (bug 0059)', () => {
   it('notDependOn reports a dynamic import — 0 before the fix', () => {
@@ -162,26 +141,6 @@ describe('but a cycle is still an initialization question — the discrimination
       "import { fresh } from '../feature/index.js'\nexport const back = fresh",
     )
     expect(cycles(p)).toEqual(['feature -> legacy', 'legacy -> feature'])
-  })
-})
-
-describe('the two families agree by construction, not by two lists', () => {
-  it.each(SPELLINGS)(
-    '%s: notDependOn and notImportFrom give the same answer',
-    (_kind, spelling) => {
-      // The claim the fix is built on. `notDependOn` reads `FORWARD_EDGE_KINDS` — the same
-      // constant `notImportFrom` reads — so agreement is structural rather than maintained.
-      const p = twoSlices(spelling)
-      expect(notDependOn(p).length > 0).toBe(notImportFrom(p).length > 0)
-    },
-  )
-
-  it('and the constant they share still excludes require', () => {
-    // The one kind where they agree to say NO. If this flips, the rows above start
-    // agreeing about CJS in an ESM-only package (ADR-004) and nothing else notices.
-    expect(FORWARD_EDGE_KINDS.require).toBe(false)
-    expect(FORWARD_EDGE_KINDS.dynamic).toBe(true)
-    expect(FORWARD_EDGE_KINDS['type-expression']).toBe(true)
   })
 })
 

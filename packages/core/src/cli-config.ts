@@ -7,6 +7,8 @@ import fs from 'node:fs'
 import * as nodeModule from 'node:module'
 import type { OutputFormat } from './check-options.js'
 import { isRecord } from './type-guards.js'
+import { isRefusal } from './native-seam.js'
+import { writeStderr } from './stderr.js'
 
 /**
  * The parts of dialect CLI config handling that are the same everywhere.
@@ -37,7 +39,7 @@ import { isRecord } from './type-guards.js'
  */
 
 /** Config fields every dialect CLI understands. A dialect may add its own. */
-export interface SharedCliConfig {
+interface SharedCliConfig {
   rules?: string[]
   format?: OutputFormat | 'auto'
   watchDirs?: string[]
@@ -269,4 +271,16 @@ export function requireRuleFiles(ruleFiles: readonly string[], configName: strin
   )
   process.exitCode = 1
   return false
+}
+
+/**
+ * End a command line's run that the native engine refused (finding 6111): the refusal is a
+ * configuration error, printed as the command lines print one (`Error: ` and its text, exit 1),
+ * with no stack, since nothing in eess failed. Anything else is thrown again, as before: a defect
+ * keeps its stack. A command line's entry calls `run(args).catch(exitOnRefusal)`.
+ */
+export function exitOnRefusal(error: unknown): void {
+  if (!isRefusal(error)) throw error
+  writeStderr(`Error: ${error.message}`)
+  process.exitCode = 1
 }

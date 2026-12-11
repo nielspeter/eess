@@ -119,7 +119,7 @@ describe('module predicates — importFrom, notImportFrom, exportSymbolNamed, ha
           .and()
           .resideInFolder('**/bad/**')
           .should()
-          .notImportFromCondition('**/infra/**')
+          .notImportFrom('**/infra/**')
           .check()
       }).not.toThrow()
     })
@@ -177,7 +177,7 @@ describe('module predicates — importFrom, notImportFrom, exportSymbolNamed, ha
           .that()
           .havePathMatching('**/bad/**')
           .should()
-          .notImportFromCondition('**/infra/**')
+          .notImportFrom('**/infra/**')
           .check()
       }).toThrow(ArchRuleError)
     })
@@ -852,7 +852,7 @@ describe('terminal builder — .andShould() chaining and severity', () => {
         .should()
         .beExported()
         .andShould()
-        .conditionHaveNameMatching(/Service$/)
+        .haveNameMatching(/Service$/)
         .check()
     }).not.toThrow()
   })
@@ -866,7 +866,7 @@ describe('terminal builder — .andShould() chaining and severity', () => {
         .should()
         .beExported()
         .andShould()
-        .shouldExtend('NonExistent')
+        .extend('NonExistent')
         .check()
     }).toThrow(ArchRuleError)
   })
@@ -901,23 +901,13 @@ describe('terminal builder — .andShould() chaining and severity', () => {
 
   it('.severity("error") throws on violation', () => {
     expect(() => {
-      classes(p)
-        .that()
-        .extend('BaseService')
-        .should()
-        .shouldHaveMethodNamed('getTotal')
-        .severity('error')
+      classes(p).that().extend('BaseService').should().haveMethodNamed('getTotal').severity('error')
     }).toThrow(ArchRuleError) // EdgeCaseService extends BaseService but lacks getTotal
   })
 
   it('.severity("warn") does not throw', () => {
     expect(() => {
-      classes(p)
-        .that()
-        .extend('BaseService')
-        .should()
-        .shouldHaveMethodNamed('getTotal')
-        .severity('warn')
+      classes(p).that().extend('BaseService').should().haveMethodNamed('getTotal').severity('warn')
     }).not.toThrow()
   })
 })
@@ -927,49 +917,39 @@ describe('terminal builder — .andShould() chaining and severity', () => {
 //    Covers: src/conditions/structural.ts (resideInFile, resideInFolder)
 // ═══════════════════════════════════════════════════════════════════
 
-describe('structural conditions — shouldResideInFile, shouldResideInFolder', () => {
+describe('structural conditions — resideInFile, resideInFolder after should()', () => {
   const p = loadProject(pocTsconfig)
 
-  it('shouldResideInFile — classes should reside in .ts files', () => {
+  it('resideInFile — classes should reside in .ts files', () => {
     expect(() => {
-      classes(p)
-        .that()
-        .haveNameMatching('ProductService')
-        .should()
-        .shouldResideInFile('**/*.ts')
-        .check()
+      classes(p).that().haveNameMatching('ProductService').should().resideInFile('**/*.ts').check()
     }).not.toThrow()
   })
 
-  it('shouldResideInFile — fails for incorrect pattern', () => {
+  it('resideInFile — fails for incorrect pattern', () => {
     expect(() => {
       classes(p)
         .that()
         .haveNameMatching('ProductService')
         .should()
-        .shouldResideInFile('**/nonexistent/*.ts')
+        .resideInFile('**/nonexistent/*.ts')
         .check()
     }).toThrow(ArchRuleError)
   })
 
-  it('shouldResideInFolder — classes should reside in src folder', () => {
+  it('resideInFolder — classes should reside in src folder', () => {
     expect(() => {
-      classes(p)
-        .that()
-        .haveNameMatching('ProductService')
-        .should()
-        .shouldResideInFolder('**/src')
-        .check()
+      classes(p).that().haveNameMatching('ProductService').should().resideInFolder('**/src').check()
     }).not.toThrow()
   })
 
-  it('shouldResideInFolder — fails for wrong folder', () => {
+  it('resideInFolder — fails for wrong folder', () => {
     expect(() => {
       classes(p)
         .that()
         .haveNameMatching('ProductService')
         .should()
-        .shouldResideInFolder('**/nonexistent')
+        .resideInFolder('**/nonexistent')
         .check()
     }).toThrow(ArchRuleError)
   })

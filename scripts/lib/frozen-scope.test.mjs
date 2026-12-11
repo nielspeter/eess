@@ -5,6 +5,7 @@ import {
   frozenFolderName,
   nonTerminalFreezes,
   frozenScopeRefusal,
+  frozenScopeViolation,
 } from './frozen-scope.mjs'
 
 // The list the production gate actually passes. Duplicated here on purpose:
@@ -69,4 +70,13 @@ test('the refusal names the offender and the way out', () => {
   assert.match(text, /TERMINAL_FOLDER_NAMES/)
   assert.match(text, /scripts\/lib\/frozen-scope\.mjs/)
   for (const name of TERMINAL_FOLDER_NAMES) assert.match(text, new RegExp(name))
+})
+
+test('the refusal is a finding under corpus/frozen-scope (bug 0675)', () => {
+  const v = frozenScopeViolation(['work/**'])
+  assert.equal(v.ruleId, 'corpus/frozen-scope')
+  assert.equal(v.rule, 'corpus/frozen-scope')
+  assert.equal(v.element, 'work/**')
+  assert.equal(v.message, frozenScopeRefusal(['work/**']))
+  assert.equal(v.bypassFilters, true)
 })

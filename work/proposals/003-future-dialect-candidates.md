@@ -96,10 +96,10 @@ explicitly refuses the vocabulary.
   sub-path export, a docs page (`docs/graphql.md`), a tested surface, and a
   bullet in the flagship README. The entry's claimed drift — "resolver code that
   doesn't implement a field the SDL declares" — is `haveMatchingResolver()` at
-  `packages/ts/src/graphql/schema-conditions.ts:88`, message `Field "X.y" has no
-matching resolver` at `:117`. Its elements are `SchemaElement`
+  `packages/ts/src/graphql/schema-conditions.ts` line 88 at 8595143, message `Field "X.y" has no
+matching resolver` at line 117 there. Its elements are `SchemaElement`
   (`packages/ts/src/graphql/schema-predicates.ts:9`); its binding side is
-  `resolvers()` (`packages/ts/src/graphql/index.ts:82`). "Sequence GraphQL
+  `resolvers()` (`packages/ts/src/graphql/index.ts` line 82 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-ts-native/src/graphql/mod.rs`)). "Sequence GraphQL
   second, not first" sequences a thing that is already zeroth.
   **The correction is not "delete" but "exists at low fidelity"** — and that is
   the more interesting entry. `haveMatchingResolver` joins every resolver file's
@@ -123,7 +123,7 @@ matching resolver` at `:117`. Its elements are `SchemaElement`
   dialect, and it is not small.
 - **`erEntities(diagram)` does not exist.** The exports are
   `collectEntities(ast)` and `collectErRelationships(ast)`
-  (`packages/mermaid/src/index.ts:62`). Separately, `ErEntityInfo`
+  (`packages/mermaid/src/index.ts:64`). Separately, `ErEntityInfo`
   (`packages/mermaid/src/models/er-entity.ts:14`) carries **no line**, where the
   class model keeps one — so a correspondence built on it reports line 0 on every
   violation, the same attribution defect the graphql module already ships.

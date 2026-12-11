@@ -55,12 +55,12 @@ too.
 **Residual.** An undeclared root that matches files but no Markdown, beside a live root, still
 contributes nothing silently. It can now be declared, but nothing tells its author to. Refusing it
 broke existing callers, which list code globs as roots. Recorded as
-[bug 0478](../0478-a-root-with-files-but-no-markdown-contributes-nothing-silently.md).
+[bug 0478](./0478-a-root-with-files-but-no-markdown-contributes-nothing-silently.md).
 
 ## Verification
 
 - [x] A design decided and recorded (Resolution).
 - [x] Red first, then green: `packages/md/tests/corpus-dead-root.test.ts`. The rows that pass `expectEmptyRoots` were red before the option existed. The typo-beside-a-live-root row passes on main as well, and is a regression guard. Sabotage of the expiry check, and of the stale check, each turned one row red (measured by hand, 2026-10-18).
-- [ ] deferred→[bug 0478](../0478-a-root-with-files-but-no-markdown-contributes-nothing-silently.md) — an undeclared root with files but no Markdown is still silent
+- [ ] deferred→[bug 0478](./0478-a-root-with-files-but-no-markdown-contributes-nothing-silently.md) — an undeclared root with files but no Markdown is still silent
 
-Deferred: [bug 0478](../0478-a-root-with-files-but-no-markdown-contributes-nothing-silently.md)
+Deferred: [bug 0478](./0478-a-root-with-files-but-no-markdown-contributes-nothing-silently.md)

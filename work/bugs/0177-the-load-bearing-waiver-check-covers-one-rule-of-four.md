@@ -8,6 +8,18 @@
 
 ## Symptom
 
+At the native cutover both rows are gone from `packages/ts/tests/archunit/arch-rules.test.ts`: the
+strip retired the presence row (it counted directives of the deleted engine) and moved the
+load-bearing row to a recorded case of `commentSuppressions()` (the strip's moved-tests ledger, rows
+173-174), which tests the function, not eess's own waivers. The load-bearing check is live again in
+`scripts/lib/waivers-load-bearing.test.mjs`, run by `check:arch`: it reads every waiver in
+`packages/*/src` with the kernel's parser (20 waivers, one per rule id, in 11 files, at the cutover),
+runs each rule a waiver names as the gates build it, and fails naming each waiver whose rule id no
+gate runs or whose file has fewer suppressions of that id than waivers of it. It covers every rule
+id; added, it found two dead waivers, which are removed. What is left: a suppression names its file,
+not its line, so two single-line waivers of one id in one file are told apart only by count, not by
+identity.
+
 Two detectors in `packages/ts/tests/archunit/arch-rules.test.ts` watch this
 repo's `// eess-exclude` waivers, and only one of them proves anything:
 
@@ -25,7 +37,7 @@ a real exemption here" — and cover nothing at all.
 This is not hypothetical; it happened three times on one branch, and the third
 survived a full six-persona review:
 
-1. `packages/ts/src/core/terminal-builder.ts:37` waived `eess/no-unused-exports`
+1. `packages/ts/src/core/terminal-builder.ts:34` waived `eess/no-unused-exports`
    for `ASSERTION_DOCS`. That export moved to `core/vacuity-diagnosis.ts` and took
    a fresh directive with it. The old one stayed, now covering **line 38, a blank
    line**.

@@ -16,6 +16,11 @@
 
 ## Symptom
 
+At the native cutover the section-name registry is eess-md-native's predicate `sections()`
+(`crates/eess-md-native/src/corpus_rule.rs`, about line 400, gathered by `chain.declarations` and
+read by `section_scan` about lines 1035-1107); the combinators do not forward their inputs'
+declarations. section-declarations.ts is removed.
+
 [Plans 0496](../plans/completed/0496-sections-as-elements.md) and 0503 say a registered section predicate "records wherever it appears, inside
 `satisfy()`, `and()`, `or()` or `not()`, because the kernel's predicate walk reaches it". There is no
 such walk. The registry keys each section predicate by its object

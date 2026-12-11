@@ -71,7 +71,7 @@ copy and is wired end to end on the eess-ts path, while the kernel's
 `executeWarn` still reports unconditionally — the exact line that bug cites. It
 went half-fixed and no record said so until 2026-08-21.
 
-**[Bug 0227](../bugs/0227-eess-ts-is-silent-on-a-malformed-exclusion-start.md)**, 2026-08-31, the newest. PR #88 fixed [bug 0158](../bugs/fixed/0158-an-undocumented-exclusion-directive-suppresses-and-only-warns.md) in
+**[Bug 0227](../bugs/fixed/0227-eess-ts-is-silent-on-a-malformed-exclusion-start.md)**, 2026-08-31, the newest. PR #88 fixed [bug 0158](../bugs/fixed/0158-an-undocumented-exclusion-directive-suppresses-and-only-warns.md) in
 `packages/core/src/exclusion-comments.ts` — a reason-free `eess-exclude-start`
 now reports against the `-start`. `packages/ts/src/core/exclusion-comments.ts`
 never got it, so the dialect adopters install is **silent** on a bare `-start`
@@ -239,7 +239,7 @@ run the preset, so nothing tested it.
 The debt is no longer argued, it is **printed on every `validate` run** with this
 plan named as its owner. That is the difference between a deferral and an
 exemption — and this plan's own thesis is that a deferral nothing measures is how
-`fork()`, `setCallerAggregatesReports` and [bug 0227](../bugs/0227-eess-ts-is-silent-on-a-malformed-exclusion-start.md) each survived.
+`fork()`, `setCallerAggregatesReports` and [bug 0227](../bugs/fixed/0227-eess-ts-is-silent-on-a-malformed-exclusion-start.md) each survived.
 
 Deciding not to fold this plan into the PR that produced the measurement was
 deliberate: its two prerequisites are ADR-shaped, and this plan already says

@@ -23,9 +23,13 @@ gate's own document also lacks the kernel report's `summary` (and so `summary.ex
 
 ## Fix
 
+At the native cutover the eess-ts CLI's one-document JSON is the kernel's run end (`found.finish` in
+`packages/ts/src/cli/commands/check.ts`, about line 117, rendered by eess-kernel-native `src/cli.rs`
+and `src/format_json.rs`).
+
 Emit one document: merge the gate's findings into the parse rule's report. That is the family's
 convention: the eess-ts CLI emits one document however many rules fail
-(`packages/ts/src/cli/commands/check.ts:256`, re-measured with two failing rules).
+(at 8595143, re-measured with two failing rules).
 
 ## Verification
 

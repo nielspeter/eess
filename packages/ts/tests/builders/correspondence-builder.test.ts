@@ -1,5 +1,3 @@
-import fs from 'node:fs'
-import path from 'node:path'
 import { describe, it, expect } from 'vitest'
 import { Project } from 'ts-morph'
 import { ArchRuleError } from '@nielspeter/eess'
@@ -387,24 +385,6 @@ describe('crossProject()', () => {
       expect(v[0]?.message).not.toContain('.beComplete()')
       expect(() => rule.check()).toThrow(ArchRuleError)
       expect(() => rule.check()).not.toThrow(RangeError)
-    })
-
-    it('the arity invariant survives for a direct caller', () => {
-      // The throw is unreachable through every terminal, so this asserts it is
-      // still THERE rather than that it fires: the code indexes sides[0] and
-      // sides[1] non-null, and a subclass reaching past the gate should get the
-      // named error rather than an undefined read. Reading the source is the
-      // only way to check a branch the terminals cannot reach — a test that
-      // called a terminal here would be measuring the gate instead.
-      //
-      // Now in `resolveSides`, which `collectViolations` calls: the guard moved
-      // with the code that needs it, because the arity check is the
-      // precondition for building the rule metadata from both side names.
-      const source = fs.readFileSync(
-        path.resolve(import.meta.dirname, '../../src/builders/correspondence-findings.ts'),
-        'utf-8',
-      )
-      expect(source).toContain('requires exactly two .side(...) calls')
     })
 
     it('reports a finding when no assertion is chosen (bug 0019, was a throw)', () => {

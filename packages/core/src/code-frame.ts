@@ -1,3 +1,4 @@
+import { called as nativeCalled, kernelText, passed as nativePassed } from './native-seam.js'
 /**
  * Options for code frame generation.
  */
@@ -19,31 +20,12 @@ export function generateCodeFrame(
   targetLine: number,
   options?: CodeFrameOptions,
 ): string {
-  const contextLines = options?.contextLines ?? 3
-  if (sourceText === '') {
-    return ''
-  }
-
-  const lines = sourceText.split('\n')
-
-  if (targetLine < 1 || targetLine > lines.length) {
-    return ''
-  }
-
-  const start = Math.max(0, targetLine - 1 - contextLines)
-  const end = Math.min(lines.length, targetLine + contextLines)
-
-  // Determine gutter width from the largest line number in the range
-  const gutterWidth = String(end).length
-
-  const frameLines: string[] = []
-  for (let i = start; i < end; i++) {
-    const lineNum = i + 1
-    const isTarget = lineNum === targetLine
-    const marker = isTarget ? '>' : ' '
-    const paddedNum = String(lineNum).padStart(gutterWidth)
-    frameLines.push(`  ${marker} ${paddedNum} | ${lines[i]}`)
-  }
-
-  return frameLines.join('\n')
+  return nativeCalled(
+    'generateCodeFrame',
+    '@nielspeter/eess',
+    nativePassed([sourceText, targetLine, options]),
+    () => {
+      return kernelText('generateCodeFrame', [sourceText, targetLine, options ?? null])
+    },
+  )
 }

@@ -27,6 +27,10 @@ clears it.
 
 ## Root cause
 
+At the native cutover the grammars' `%%` comment is read by eess-mermaid-native's lexer
+(`crates/eess-mermaid-native/src/lex.rs`, the `DIRECTIVE`/`SL_COMMENT` arm, about lines 81-97),
+which reads `%%` to the end of the line as stock 8595143 did; the Langium grammar files are removed.
+
 Both grammars read `%%` to the end of the line as a hidden comment:
 `packages/mermaid/src/parser/grammar/er-diagram.langium:42` and
 `packages/mermaid/src/parser/grammar/class-diagram.langium:65`. A `%%{…}%%` directive is such a line,

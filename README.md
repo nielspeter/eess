@@ -54,12 +54,15 @@ Markdown specs all sit on equal footing, validated by one shared kernel. This
 monorepo is built the same way — a dialect-independent kernel with dialects as
 sibling packages around it.
 
-**Upgrading to 0.22?** It adds no feature and closes seven false greens, so runs that passed can
-fail: a check over an input that loaded nothing (an empty project, corpus, feature set or `files()`
-tree) now reports it even under `expectEmpty`, a preset under `report: 'warn'` fails on a
-configuration finding, and the kernel's `collectViolations` and `generateBaseline` throw on one. All
-six packages move together. [Migrating to 0.22](./docs/migrating-to-0.22.md) covers all of it;
-[Migrating to 0.17](./docs/migrating-to-0.17.md) and the pages before it cover older releases.
+**Upgrading to 1.0?** It is the first release on eess's native engine, and all six packages move
+to 1.0.0 together. The engine needs its prebuilt library, which ships for Linux on x64 and arm64
+(glibc) and macOS on arm64; deprecated aliases and legacy names are removed; and some findings change
+on purpose: no folder is frozen unless the corpus names it, a root with files but no Markdown is
+refused, a rule whose exclusions suppress every finding fails unless it declares
+`.expectAllExcluded()`, a body finding names its offending line, the smells order their texts by code
+unit, a section answers to the name a reader sees, and slices whose globs share a file are refused.
+[Migrating to 1.0](./docs/migrating-to-1.0.md) covers all of it; [Migrating to
+0.22](./docs/migrating-to-0.22.md) and the pages before it cover older releases.
 
 ## Packages
 

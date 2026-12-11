@@ -1,4 +1,4 @@
-/**
+import { called as nativeCalled, passed as nativePassed } from './native-seam.js' /**
  * Symbol used to tag silent exclusion patterns.
  * Not exported — only isSilent() should inspect this.
  */
@@ -32,13 +32,15 @@ export interface SilentExclusion {
  *   .check()
  */
 export function silent(pattern: string | RegExp): SilentExclusion {
-  return { pattern, [SILENT]: true }
+  return nativeCalled('silent', '@nielspeter/eess', nativePassed([pattern]), () => {
+    return { pattern, [SILENT]: true }
+  })
 }
 
 /**
  * Check whether a value is a SilentExclusion.
  */
-export function isSilent(value: unknown): value is SilentExclusion {
+function isSilent(value: unknown): value is SilentExclusion {
   return typeof value === 'object' && value !== null && SILENT in value
 }
 

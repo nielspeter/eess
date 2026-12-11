@@ -35,7 +35,7 @@ against _this repo's_ per-lane `LANES` table. The gate an adopter actually runs 
 `honestyAtClose` on its **defaults**, and measured against those the kit largely
 **agrees**: `kit/templates/work/README.md:38-40` teaches
 `Draft / Ready / Open / Done / Won't-do`, which is `DEFAULT_STATES`
-(`packages/md/src/rules/ledger.ts:86`) character for character, with the same two
+(`packages/md/src/rules/ledger.ts:70`) character for character, with the same two
 terminal tokens. Three of the kit's four lanes close into folders
 `DEFAULT_DONE_FOLDERS` already recognises. The sole divergence is the proposals
 paragraph — for a lane `kit/bootstrap.mjs:45` never creates, promising a gate
@@ -56,13 +56,13 @@ lose — the reason this lane rejects rather than deletes.
   which says both gaps have no record here.
 - **Rejecting an unknown `State:` token is deliberate, not a defect.**
   `docs/markdown.md:454-459` documents it and attributes it to
-  [0120](../0120-no-state-and-cannot-find-it-are-the-same-answer.md). The second
+  [0120](../fixed/0120-no-state-and-cannot-find-it-are-the-same-answer.md). The second
   reported gap was correctly declined.
 - **The fenced-code-block exculpation below is itself wrong**, and that is worth
   keeping. This record's verification ledger claims two corpus files stay green
   because their out-of-vocabulary `State:` tokens sit inside fences. The verdict is
   right and the mechanism is not: `stripFencedCode`
-  (`packages/md/src/rules/ledger.ts:157`) is not load-bearing there. `findState`
+  (`packages/md/src/rules/ledger.ts` line 157 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-md-native/src/ledger.rs`)) is not load-bearing there. `findState`
   returns at the first readable token — line 5 in both files — and breaks at the
   second `##`, so lines 40 and 34 are never reached. Deleting the fence markers
   changes nothing; sabotaging the stripper changes nothing. **A consequence nobody
@@ -88,7 +88,7 @@ Two kit artifacts, in direct contradiction:
 
 `Promoted` is not in the vocabulary the kit's own README declares. The default
 behind `honestyAtClose` is that same README vocabulary
-(`packages/md/src/rules/ledger.ts:86`), so the token the kit instructs you to
+(`packages/md/src/rules/ledger.ts:70`), so the token the kit instructs you to
 write is the token its own gate reports.
 
 ## Reproduction
@@ -112,7 +112,7 @@ paragraph with `Promoted`/`Rejected`, and nothing binds the two.
 
 The same split shows in the preset's own JSDoc, which describes the default as
 "the plan lane's enum" and says "a bug-shaped lane passes its own"
-(`packages/md/src/rules/ledger.ts:56`). That is a **third** account: the kit says
+(`packages/md/src/rules/ledger.ts:40`). That is a **third** account: the kit says
 one vocabulary for every lane, the JSDoc says the default is one lane's of
 several, and the close skill writes a token neither list contains.
 
@@ -136,7 +136,7 @@ The consuming project reported two gaps. Verified against the published packages
    documented deliberately at `docs/markdown.md:454` — an unreadable state is
    **reported rather than skipped**, on purpose, because a record whose status
    nobody can parse is indistinguishable from one that has none
-   ([bug 0120](../0120-no-state-and-cannot-find-it-are-the-same-answer.md)).
+   ([bug 0120](../fixed/0120-no-state-and-cannot-find-it-are-the-same-answer.md)).
    Passing your own vocabulary is the designed answer, not a workaround.
 
 What survives verification is neither claim: it is that **the kit contradicts

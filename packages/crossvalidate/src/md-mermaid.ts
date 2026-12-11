@@ -1,24 +1,12 @@
 import {
   finishPreset,
-  type ArchViolation,
   type Direction,
   type PresetReportOptions,
-  collectResult,
   type CollectResult,
 } from '@nielspeter/eess'
-import { correspondence } from '@nielspeter/eess'
-import type { Corpus, MdDocument } from '@nielspeter/eess-md'
-import { diagram, classes as mmdClasses, diagramKind } from '@nielspeter/eess-mermaid'
-import { classes as tsClasses, type ArchProject } from '@nielspeter/eess-ts'
-import {
-  identifyTsClass,
-  GRAMMAR_GAP,
-  grammarGapRemedy,
-  asClause,
-  corpusLoadedNothing,
-} from './shared.js'
-import { withSourceEmpty } from '@nielspeter/eess/internal'
-import { isMermaidTag } from './mermaid-tag.js'
+import { nativeReceipt, nativeCounts } from './native/glue.js' // one line: eess's line numbers stay
+import type { Corpus } from '@nielspeter/eess-md'
+import { type ArchProject } from '@nielspeter/eess-ts'
 
 // Kernel re-exports (plan 0089 — standalone sufficiency): see mermaid-ts.ts.
 export { finishPreset, collectResult } from '@nielspeter/eess'
@@ -44,10 +32,6 @@ export type { ArchViolation, Direction, PresetReportOptions } from '@nielspeter/
 // Kinds we know eess-mermaid cannot parse but which ARE legal Mermaid. Used only
 // to phrase the finding honestly — they still reach the parser (fail-closed), and
 // blaming the author's syntax for a grammar gap is the wrong attribution.
-const KNOWN_UNMODELLED = /^(?:classDiagram-v2)\b/
-
-const FOREIGN_HEADER =
-  /^(?:sequenceDiagram|flowchart|graph|stateDiagram(?:-v2)?|erDiagram|gantt|journey|pie|gitGraph|mindmap|timeline|quadrantChart|requirementDiagram|sankey(?:-beta)?|xychart(?:-beta)?|block(?:-beta)?|packet(?:-beta)?|kanban|architecture(?:-beta)?|radar(?:-beta)?|treemap(?:-beta)?|zenuml|info|C4(?:Context|Container|Component|Dynamic|Deployment))\b/
 
 export interface EmbeddedDiagramsMatchCodeOptions extends PresetReportOptions {
   /** Glob (matched against a class's directory) restricting which TS classes participate. */
@@ -81,104 +65,9 @@ export function embeddedDiagramsMatchCode(
   project: ArchProject,
   options: EmbeddedDiagramsMatchCodeOptions = {},
 ): CollectResult {
-  const scope = options.scope ?? '**/src/**'
-  const direction = options.completeness ?? 'left-to-right'
-
-  // Spike 0640: the project side's "loaded nothing" is reported once, beside the preset's receipt,
-  // not once per diagram block the side is joined against.
-  const { sourceEmpty: projectEmpty, ...right } = tsClasses(project)
-    .that()
-    .resideInFolder(scope)
-    .select({
-      label: 'TS class',
-      identify: identifyTsClass,
-    })
-
-  const violations: ArchViolation[] = []
-  // Diagram BLOCKS compared, never documents scanned — counting one layer too
-  // high reads healthy on a corpus whose every diagram was skipped.
-  let examined = 0
-  for (const doc of corpus.documents()) {
-    for (const block of classDiagramBlocks(doc)) {
-      examined++
-      let d
-      try {
-        d = diagram(block.value)
-      } catch (e) {
-        // A fence that DECLARES classDiagram and still will not parse is a real
-        // finding about this document — report it against the markdown file and
-        // fence line rather than throwing out of the preset (bug 0209).
-        violations.push({
-          rule: 'embedded diagrams should parse as Mermaid',
-          ruleId: 'crossval/embedded-diagram',
-          element: doc.relPath,
-          file: doc.file,
-          line: block.line,
-          message:
-            `embedded ${kindOf(block.value)} does not parse with eess-mermaid's class-diagram grammar: ${asClause(detailOf(e))}. ` +
-            (KNOWN_UNMODELLED.test(kindOf(block.value))
-              ? 'This is legal Mermaid that eess-mermaid does not model yet, not a syntax error in your document.'
-              : GRAMMAR_GAP),
-          because:
-            'A diagram that cannot be parsed cannot be compared against code, so it silently stops constraining it.',
-          // Deliberately offers ONE remedy. The earlier text ended "or remove the
-          // fence if it is not a class diagram" — review measured that an agent
-          // taking that branch turns red into green over a document whose drift
-          // is still there. A remedy that remediates by deleting the evidence is
-          // not a remedy (ADR-009 rule 2).
-          // Bug 0409: one remedy that is right whichever the cause is, and removes no valid content.
-          // `classDiagram-v2` is a known gap with a concrete fix that keeps the diagram checked.
-          suggestion: KNOWN_UNMODELLED.test(kindOf(block.value))
-            ? 'Change the header to `classDiagram`: it is the same language, and eess-mermaid reads it.'
-            : grammarGapRemedy('ignore it in the corpus you pass to embeddedDiagramsMatchCode'),
-        })
-        continue
-      }
-      const left = mmdClasses(d).select({
-        label: `diagram class (in ${doc.relPath})`,
-        // point violations at the markdown file + fence line, not the parsed diagram
-        identify: (c) => ({ name: c.name, file: doc.file, line: block.line }),
-      })
-      violations.push(
-        ...correspondence({ left, right })
-          .should()
-          .beComplete({ direction })
-          .rule({ id: 'crossval/embedded-diagram' })
-          .violations(),
-      )
-    }
-  }
   return finishPreset(
-    withSourceEmpty(
-      projectEmpty === true || corpusLoadedNothing(corpus),
-      collectResult(violations, { examined }),
-    ),
+    nativeReceipt('embeddedDiagramsMatchCode', [corpus, project, options]),
     options,
-  )
-}
-
-/** The declared kind of a fence, for phrasing a finding: "diagram" when it declares none. */
-function kindOf(body: string): string {
-  const kind = diagramKind(body)
-  return kind === '' ? 'diagram' : kind
-}
-
-/**
- * The informative line of a parse failure. `MermaidUnitParseError`'s message is
- * a constant prefix followed by the real lexer/parser errors, so taking line 0
- * yields `MermaidUnit parse failed:` and no diagnosis at all — measured. The ER
- * sibling takes line 1 for the same reason.
- */
-function detailOf(e: unknown): string {
-  if (!(e instanceof Error)) return String(e)
-  const lines = e.message.split('\n')
-  return lines[1] ?? lines[0] ?? e.message
-}
-
-/** The class-diagram fences of one document — the blocks this binding models. */
-function classDiagramBlocks(doc: MdDocument) {
-  return doc.codeBlocks.filter(
-    (b) => isMermaidTag(b.lang) && !FOREIGN_HEADER.test(diagramKind(b.value)),
   )
 }
 
@@ -207,16 +96,6 @@ export interface EmbeddedDiagramStats {
  * (bug 0209). Mirrors md-mermaid-er's stats export.
  */
 export function embeddedDiagramStats(corpus: Corpus): EmbeddedDiagramStats {
-  let documents = 0
-  let diagrams = 0
-  let skipped = 0
-  for (const doc of corpus.documents()) {
-    const mermaid = doc.codeBlocks.filter((b) => isMermaidTag(b.lang))
-    const blocks = classDiagramBlocks(doc)
-    skipped += mermaid.length - blocks.length
-    if (blocks.length === 0) continue
-    documents += 1
-    diagrams += blocks.length
-  }
-  return { documents, diagrams, skipped }
+  const n = nativeCounts('embeddedDiagramStats', [corpus], [], ['documents', 'diagrams', 'skipped'])
+  return { documents: n('documents'), diagrams: n('diagrams'), skipped: n('skipped') }
 }

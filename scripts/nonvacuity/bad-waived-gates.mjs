@@ -463,8 +463,8 @@ SCENARIOS['docs-code/root-doc-fence'] = () => {
   // a human; this row is the signal to the build.
   const bad = withSabotage(
     'RELEASING.md',
-    (t) => t.replace("import { finishPreset } from '@nielspeter/eess-ts/presets'",
-      "import { __nonvacuityNoSuchExport__ } from '@nielspeter/eess-ts/presets'"),
+    (t) => t.replace("import { finishPreset } from '@nielspeter/eess-ts'",
+      "import { __nonvacuityNoSuchExport__ } from '@nielspeter/eess-ts'"),
     () => runCapture('check:docs-code'),
   )
   const namesFile = bad.out.includes('RELEASING.md')

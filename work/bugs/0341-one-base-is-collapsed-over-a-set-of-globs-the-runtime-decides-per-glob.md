@@ -14,7 +14,7 @@
 
 ## Symptom
 
-`packages/ts/src/smells/smell-builder.ts:137` declares one `base` for every glob passed to
+`packages/ts/src/smells/smell-builder.ts:106` declares one `base` for every glob passed to
 `inFolder()`. Take `inFolder(['src/a/**', '*/b/**'])`, where the first is project-relative and the
 second is neither project-relative nor anchored:
 
@@ -33,7 +33,12 @@ so dodge it today, but nothing stops the next one passing a set.
 
 ## Root cause
 
-`globAnyOf` (`packages/core/src/glob-site.ts:245`) maps one `base` over every child:
+At the native cutover stock's false red is gone (eess-ts-native judges each inFolder() glob on its
+own), but native neither faults nor declines the dead '\*/b/\*\*' in a mixed set, where finding 1903
+says it declines, and it takes inFolder()'s second argument (our finding 6079). The fix is native's:
+decline by name when one glob of the set matches no file.
+
+`globAnyOf` (`packages/core/src/glob-site.ts:188`) maps one `base` over every child:
 
 ```ts
 return { op: 'any', children: globs.map((glob) => ({ glob, kind, base })) }
@@ -42,7 +47,7 @@ return { op: 'any', children: globs.map((glob) => ({ glob, kind, base })) }
 `DeclaredGlob.base` is already **per-glob** — the collapse happens only in this constructor. The
 dialect cannot fix it locally without either building the node literal by hand (which drops it out of
 `pathGlobSurfaces()`, the census that scans for `globAnyOf(`/`globNode(` — see
-[0340](./0340-the-path-glob-census-keys-on-declaration-not-on-matching.md)) or splitting the set into
+[0340](./fixed/0340-the-path-glob-census-keys-on-declaration-not-on-matching.md)) or splitting the set into
 one node per glob, which changes the meaning: repeated `inFolder()` calls OR together, so the set is
 dead only when every glob in it is, and one node per glob makes each independently dead-able.
 
@@ -66,7 +71,7 @@ declares a set of path globs meets it.
 - [0339](./fixed/0339-globs-match-nothing-when-the-project-sits-under-a-dot-directory.md) — where the
   `every`/`some` dilemma was met and deliberately left at `every`; its `smell-builder.ts` comment
   points here.
-- [0340](./0340-the-path-glob-census-keys-on-declaration-not-on-matching.md) — why the dialect cannot
+- [0340](./fixed/0340-the-path-glob-census-keys-on-declaration-not-on-matching.md) — why the dialect cannot
   simply hand-build the node.
 
 ## Verification

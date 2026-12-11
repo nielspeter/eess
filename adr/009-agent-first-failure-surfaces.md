@@ -10,7 +10,7 @@ predates. This is the "missing twin" `ts-archunit` ADR-010 names and eess never
 wrote: eess [ADR-008](./008-caller-owns-reporting.md) is a different decision ("caller owns reporting"), so the
 ported doctrine lands here, at ADR-009, not at a collided number.
 
-**Extended by:** [ADR-016](./016-a-bounded-instrument-limits-knowledge-never-the-verdict.md) · [ADR-021](./021-a-predicate-that-cannot-judge-a-subject-says-so.md)
+**Extended by:** [ADR-016](./016-a-bounded-instrument-limits-knowledge-never-the-verdict.md) · [ADR-021](./021-a-predicate-that-cannot-judge-a-subject-says-so.md) · [ADR-025](./025-the-engines-are-native-and-the-host-languages-write-the-rules.md)
 
 ## Context
 

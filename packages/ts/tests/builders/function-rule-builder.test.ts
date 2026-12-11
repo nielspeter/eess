@@ -323,13 +323,13 @@ describe('FunctionRuleBuilder', () => {
       }).toThrow(ArchRuleError)
     })
 
-    it('conditionHaveNameMatching asserts name pattern', () => {
+    it('haveNameMatching after should() asserts name pattern', () => {
       expect(() => {
         functions(p)
           .that()
           .haveNameMatching(/^parse/)
           .should()
-          .conditionHaveNameMatching(/^parse/)
+          .haveNameMatching(/^parse/)
           .check()
       }).not.toThrow()
     })

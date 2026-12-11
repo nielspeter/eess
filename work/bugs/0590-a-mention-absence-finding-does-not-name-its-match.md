@@ -69,11 +69,16 @@ Neither finding contains `[setup][setpu]` or `[reference][refrence]`.
 
 ## Root cause
 
+At the native cutover a mention's notExist finding is built in eess-md-native
+(`crates/eess-md-native/src/mentions_rule.rs`, about line 897), naming only file:line;
+`core/not-exist.ts` and `md/conditions/not-exist.ts` were removed and `builders/mentions.ts` only
+calls the engine. The fix goes there.
+
 The kernel's `notExistCondition` writes `${name} should not exist`
-(`packages/core/src/not-exist.ts:27`), where the dialect supplies the name. eess-md's
-`MentionRuleBuilder.locate` returns `atLine(m)` (`packages/md/src/builders/mentions.ts:142`).
-`atLine` names an element `relPath:line` (`packages/md/src/conditions/not-exist.ts:32`), so the
-mention's matched text (`MdMentionMatch.text`, `packages/md/src/model/mentions.ts:24`) never reaches
+(`packages/core/src/not-exist.ts` line 27 at 8595143), where the dialect supplies the name. eess-md's
+`MentionRuleBuilder.locate` returns `atLine(m)` (`packages/md/src/builders/mentions.ts` line 142 at 8595143).
+`atLine` names an element `relPath:line` (`packages/md/src/conditions/not-exist.ts` line 32 at 8595143), so the
+mention's matched text (`MdMentionMatch.text`, `packages/md/src/model/mentions.ts:17`) never reaches
 the finding.
 
 The links, sections, rows, pointers, task-items and vocabulary builders also name their elements

@@ -1,13 +1,7 @@
-import { collectWithAssertionGuard as runWithGuard } from './terminal-execution.js'
-import type { RuleRun } from './terminal-execution.js'
-import { zeroSubjectsAdviceOf, zeroSubjectsViolationOf } from './vacuity-diagnosis.js'
-import type { RuleFacts } from './vacuity-diagnosis.js'
+import { nativeGlue, notJudgedByTheEngine, notPlanned } from './native-hooks.js' // prettier-ignore: one line, so eess's line numbers stay
+import { nativeSteps, nativeDecline } from '@nielspeter/eess/internal'
 import type { ArchViolation } from '@nielspeter/eess'
-import { collectResult } from '@nielspeter/eess'
-import path from 'node:path'
-import { severityFor, subjectOf } from '@nielspeter/eess/internal'
-import { discoverNamedRepository, portableTokens } from '@nielspeter/eess/internal'
-import type { NamedRepository } from '@nielspeter/eess/internal'
+import { nativeAskRead, nativeThrownOf } from '@nielspeter/eess/internal'
 import type { GlobNode } from '@nielspeter/eess'
 import type { ArchProject } from './project.js'
 import type { CheckOptions } from '@nielspeter/eess'
@@ -15,9 +9,8 @@ import type { RuleMetadata } from '@nielspeter/eess'
 import type { RuleDescription } from '@nielspeter/eess'
 import type { SilentExclusion } from '@nielspeter/eess'
 import { recordExclusions } from '@nielspeter/eess/internal'
-import { executeCheck, executeWarn, applyFilters } from './execute-rule.js'
+import { executeCheck, executeWarn } from './execute-rule.js'
 import { shallowClone } from '@nielspeter/eess/internal'
-import { ruleDescriptionFrom } from '@nielspeter/eess/internal'
 
 /**
  * Declaring both emptiness assertions is a contradiction, and 0069's appendix
@@ -61,130 +54,27 @@ import type { CollectResult } from '@nielspeter/eess'
 export type { CollectResult }
 
 /**
- * True when two or more of this batch's RAW violations would share one
- * `subjectOf()` before `disambiguateIdentities()` (`applyFilters()`'s own
- * first step) repairs the collision with a positional `#1`/`#2` suffix —
- * plan 0090's own review found this, reproduced: a rule whose FIXED violation
- * held the bare subject and whose NEW violation lands on the same position a
- * PRIOR run's `#1` occupied gets the identical accepted-list identity the
- * fixed one held — a genuinely new finding silently absorbed as accepted,
- * because the identity `accepted` was built from was never stable, only
- * positionally stable. That is bug 0084's exact swap-blindness, reintroduced
- * through the identity primitive `accepted` is built on rather than through a
- * bare count.
- *
- * Deliberately coarse: this does not try to isolate which violations
- * collided and escalate only those — `violations()` escalates the WHOLE
- * batch once this is true, because a batch whose identities are not reliably
- * unique is a batch `accepted` cannot safely reason about AT ALL, and
- * silently trusting the non-colliding remainder risks the same false
- * confidence in a smaller blast radius. The remedy is on the rule, not the
- * mechanism: narrow the selector or qualify the condition's message so
- * violations do not collide (`ArchViolation.identity`'s own doc comment
- * states this contract), not to make the escalation more surgical.
- *
- * Computed independently of `identityCollisions()`/`resetIdentityCollisions()`
- * (`violation.ts`) — that channel is global, mutable, disclosure-only state
- * for a different consumer (a test asserting a specific producer collided);
- * reading or resetting it from inside `violations()`, a widely-called,
- * side-effect-free accessor, would couple this to a different feature's
- * instrumentation. This is a pure recomputation instead, using the same
- * `rule::subject` grouping key `disambiguateIdentities()` itself groups on.
+ * The advice of a deferred warning, written by the engine from what was read of its builder
+ * (`deferred.rs`, finding 5961): `[described, className, acceptedCount, violations, collected,
+ * tsConfigPath]`.
  */
-function hasIdentityCollision(violations: readonly ArchViolation[]): boolean {
-  const seen = new Set<string>()
-  for (const v of violations) {
-    const key = `${v.rule}::${subjectOf(v)}`
-    if (seen.has(key)) return true
-    seen.add(key)
-  }
-  return false
-}
-
-/**
- * The repository a deferred warning's subjects are made portable against (bug 0389, spike 0392):
- * the named repository above the project's tsconfig, or none when the builder names no project.
- * One per builder: a root found per finding was measured to let an entry for one package accept the
- * same finding in another. No repository, no portable form; the raw subject stays, exactly as
- * before the fix.
- */
-function repositoryOf(project: ArchProject | undefined): NamedRepository | undefined {
-  return project === undefined
-    ? undefined
-    : discoverNamedRepository(path.dirname(project.tsConfigPath))
-}
-
-/** The form the advice prints and a portable entry is compared against. */
-function portableSubject(v: ArchViolation, repo: NamedRepository | undefined): string {
-  const raw = subjectOf(v)
-  return repo === undefined ? raw : portableTokens(raw, repo)
-}
-
-/**
- * Whether a finding's raw subject (identity, or element and message) already spells the portable
- * syntax (spike 0393). An entry for such a finding would be indistinguishable from another finding's
- * portable form, so a rule that has one gets no portable matching: it compares raw subjects, exactly
- * as `main` did. Read before exclusions, like the collision guard.
- */
-function spellsPortableSyntax(violations: readonly ArchViolation[]): boolean {
-  return violations.some((v) => subjectOf(v).includes(PORTABLE_MARKER))
-}
-
-const PORTABLE_MARKER = '<root:'
-
-/**
- * Whether a deferred warning's `accepted` list holds this finding: its raw subject, which is what a
- * list written before the fix holds, or its portable form (bug 0389). The entry itself is never
- * rewritten: scrubbing the accepted side let a raw list written for one file match another.
- */
-function isAccepted(
-  accepted: readonly string[],
-  v: ArchViolation,
-  repo: NamedRepository | undefined,
-): boolean {
-  return accepted.includes(subjectOf(v)) || accepted.includes(portableSubject(v, repo))
-}
-
-/** The text `deferredWarningAdvice()` returns, by cause. */
-function deferredWarningMessage(
-  name: string,
-  cause: 'collision' | 'portable-syntax' | undefined,
-  acceptedCount: number,
-  subjects: readonly string[],
-  spelling: readonly string[] = [],
-): string {
-  if (cause === 'portable-syntax') {
-    return (
-      `"${name}" is a deferred warning, and portable matching is off for it: these findings' ` +
-      `subjects (identity, or element and message) contain \`${PORTABLE_MARKER}\`, the syntax a ` +
-      `portable \`accepted\` entry is written in, so an entry for one could not be told apart from ` +
-      `another finding's portable form: ${spelling.join(', ')}. Entries are compared by raw subject ` +
-      `only until no subject contains \`${PORTABLE_MARKER}\` (findings excluded with \`.excluding()\` ` +
-      `count too). To restore it, change that identity or give the finding one, and remove the ` +
-      `finding's old entry from \`accepted\`: kept, it can equal another finding's portable form. ` +
-      `Not in the list: ${subjects.join(', ')}.`
-    )
-  }
-  if (cause === 'collision') {
-    return (
-      `"${name}" is a deferred warning, but its findings are not reliably identifiable: two or ` +
-      `more share one subject (rule + element + message, with no producer-set \`identity\`), so ` +
-      `the repair that keeps them distinct assigns a POSITIONAL "#1"/"#2" suffix — not stable ` +
-      `across runs, so a fixed finding and a genuinely new one can land on the same suffix and ` +
-      `\`accepted\` would silently treat the new one as already-known debt. Every finding here is ` +
-      `escalated to error until this is fixed: qualify the condition's message, or set ` +
-      `ArchViolation.identity explicitly, so each finding's subject is unique on its own.`
-    )
-  }
-  const n = subjects.length
-  return (
-    `"${name}" is a deferred warning (accepted: ${String(acceptedCount)} finding` +
-    `${acceptedCount === 1 ? '' : 's'}), and ${String(n)} current ` +
-    `finding${n === 1 ? '' : 's'} ${n === 1 ? 'is' : 'are'} not in ` +
-    `that list — a new finding this deferral did not accept, which will fail at check() time: ` +
-    `${subjects.join(', ')}. Either fix it, or extend \`accepted\` if it is genuinely more debt of ` +
-    `the same kind you already deferred.`
-  )
+function deferredAdvice(args: readonly unknown[]): string {
+  const line = nativeAskRead('eess-ts', 'deferredWarningAdvice()', {
+    op: 'call',
+    function: 'deferredWarningAdvice',
+    args,
+  })
+  const threw: unknown = line['threw']
+  if (typeof threw === 'object' && threw !== null) throw nativeThrownOf(threw)
+  const advice = line['value']
+  return typeof advice === 'string'
+    ? advice
+    : nativeDecline(
+        'eess-ts',
+        'deferredWarningAdvice()',
+        'rule-kind-not-ported',
+        'an answer with no advice',
+      )
 }
 
 /**
@@ -241,6 +131,11 @@ abstract class RuleDeclaration {
    */
   protected _requireNonEmpty = false
   protected _expectEmpty = false
+  /**
+   * Bug 0233: `.expectAllExcluded()`, the exclusions may suppress every violation. Declared, not
+   * initialised: a builder that never declares it holds no such property, as before the method.
+   */
+  declare protected _expectAllExcluded?: boolean
 
   /**
    * Assert that the predicate chain matches at least one subject. If the
@@ -324,7 +219,7 @@ abstract class RuleDeclaration {
    * produced. Declaring it here makes the coupling loud again.
    */
   declaresEmpty(): boolean {
-    return this._expectEmpty
+    return notPlanned('TerminalBuilder.declaresEmpty()')
   }
 
   /**
@@ -349,6 +244,22 @@ abstract class RuleDeclaration {
     // call the reader cannot make, so deriving it from a string prefix gave up
     // the discipline it was added to enforce.
     return this._metadata?.declarationSpelling ?? '.expectEmpty()'
+  }
+
+  /**
+   * Declare that this rule's exclusions may suppress every violation it finds
+   * (bug 0233). Without it, a rule whose `.excluding()` leaves none of the violations it
+   * produced fails with an unsuppressable configuration finding: a pass that
+   * shows nothing it found is also the shape a catch-all exclusion
+   * (`.excluding(/.+/)`) takes, and that one passes whatever the code does.
+   * Declare it on an allow-list rule whose every current finding is an accepted
+   * exception; a finding no exclusion matches still fails the rule. `silent()`
+   * does not stand in for it.
+   */
+  expectAllExcluded(): this {
+    const next = this.copy()
+    next._expectAllExcluded = true
+    return next
   }
 
   /**
@@ -424,12 +335,7 @@ abstract class RuleDeclaration {
    * Used by the `explain` CLI subcommand.
    */
   describeRule(): RuleDescription {
-    return ruleDescriptionFrom({
-      metadata: this._metadata,
-      reason: this._reason,
-      rule: this._metadata?.id ?? 'unnamed',
-      imperativeFallback: this._reason,
-    })
+    return notPlanned('TerminalBuilder.describeRule()')
   }
 
   /**
@@ -499,7 +405,7 @@ abstract class RuleDeclaration {
    * already shipped public.
    */
   assertsSomething(): boolean {
-    return true
+    return notPlanned('TerminalBuilder.assertsSomething()')
   }
 
   /**
@@ -516,7 +422,7 @@ abstract class RuleDeclaration {
    * member cannot satisfy the structural interface `diagnose()` consumes.
    */
   assertionAdvice(): string {
-    return 'this rule asserts nothing, so it can never fail. Add an assertion, or delete the rule.'
+    return notPlanned('TerminalBuilder.assertionAdvice()')
   }
 
   /**
@@ -537,7 +443,7 @@ abstract class RuleDeclaration {
    * stub, which the compiler could not have done anyway.
    */
   globs(): readonly GlobNode[] {
-    return []
+    return notPlanned('TerminalBuilder.globs()')
   }
 
   /**
@@ -600,7 +506,7 @@ abstract class RuleDeclaration {
    * that has expired.
    */
   assertsCardinality(): boolean {
-    return false
+    return notPlanned('TerminalBuilder.assertsCardinality()')
   }
 
   /**
@@ -691,6 +597,7 @@ abstract class RuleDeclaration {
     this._silentIndices = new Set(source._silentIndices)
   }
 }
+nativeSteps(RuleDeclaration)
 
 /**
  * The terminals — `check()`, `warn()`, `violations()` — and the execution behind
@@ -832,19 +739,7 @@ export abstract class TerminalBuilder extends RuleDeclaration {
    * by diff and baseline. See `severityFor` and ADR-009 rule 1.
    */
   private collectWithAssertionGuard(): CollectResult {
-    return runWithGuard(this.asRun())
-  }
-
-  /** This rule, reduced to what `terminal-execution.ts` needs to run it. */
-  private asRun(): RuleRun {
-    return {
-      facts: this.facts(),
-      expectsEmpty: this._expectEmpty,
-      assertsSomething: () => this.assertsSomething(),
-      ownsDiscoveryDiagnosis: () => this.ownsDiscoveryDiagnosis(),
-      assertsCardinality: () => this.assertsCardinality(),
-      collectViolations: () => this.collectViolations(),
-    }
+    return nativeGlue('collectWithAssertionGuard()').collected(this, () => this._metadata?.id) // ADR-025 clause 4: the native engine judges (seam step 6)
   }
 
   /**
@@ -858,6 +753,7 @@ export abstract class TerminalBuilder extends RuleDeclaration {
     metadata?: RuleMetadata
     exclusions: (string | RegExp)[]
     silentIndices: Set<number>
+    expectAllExcluded: boolean
     describe: () => string
   } {
     return {
@@ -865,6 +761,7 @@ export abstract class TerminalBuilder extends RuleDeclaration {
       metadata: this._metadata,
       exclusions: this._exclusions,
       silentIndices: this._silentIndices,
+      expectAllExcluded: this._expectAllExcluded === true,
       // Bug 0258 round 2: an id-less rule still has a sentence, and every
       // builder already implements `describeRule()`. Deferred, because this
       // runs on every terminal call and is read only when an id-less rule meets
@@ -873,30 +770,12 @@ export abstract class TerminalBuilder extends RuleDeclaration {
     }
   }
 
-  /** This rule's own account of itself, for `vacuity-diagnosis.ts`. */
-  private facts(): RuleFacts {
-    return {
-      ruleClass: { name: this.constructor.name },
-      describeRule: () => this.describeRule(),
-      assertionAdvice: () => this.assertionAdvice(),
-      emptyDeclarationAdvice: () => this.emptyDeclarationAdvice(),
-      examinedUnitNoun: () => this.examinedUnitNoun(),
-      narrowingHint: () => this.narrowingHint(),
-      getProject: () => this.getProject(),
-      globs: () => this.globs(),
-      assertsCardinality: () => this.assertsCardinality(),
-      requiresNonEmpty: () => this._requireNonEmpty,
-      declaresEmpty: () => this.declaresEmpty(),
-      zeroSubjectsAdvice: () => this.zeroSubjectsAdvice(),
-      zeroSubjectsViolation: (project) => this.zeroSubjectsViolation(project),
-    }
-  }
-
   /**
    * Execute the rule and return violations after exclusion filtering.
    * Does not throw — use for programmatic access (presets, aggregation).
    */
   violations(): CollectResult {
+    nativeGlue('violations()').terminalNext(this, 'violations') // ADR-025 clause 1 (finding 4285): the engine's terminal, whole
     // The evidence comes from `collectViolations()` directly: the assertion
     // guard returns a bare array of findings (it can ADD a gate finding to a
     // rule that collected nothing), so the denominator has to be read from the
@@ -912,52 +791,9 @@ export abstract class TerminalBuilder extends RuleDeclaration {
     // `assertsCardinality()` only declares over ZERO examined — ADR-010 §3:
     // `.notExist()` over zero subjects is a declaration by construction, but
     // over a live selection it is an ordinary assertion.
+    // The engine's terminal, judged whole (finding 4285): its receipt, filtered and stamped there.
     const raw = this.collectWithAssertionGuard()
-    const evidence = {
-      examined: raw.examined,
-      sourceEmpty: raw.sourceEmpty,
-      declaredEmpty: raw.declaredEmpty,
-    }
-    const filtered = applyFilters(raw, this.filterContext())
-    const sev: 'error' | 'warn' = this._severity ?? 'error'
-    // Computed from `raw`, not `filtered`: `applyFilters()` already ran
-    // `disambiguateIdentities()` by this point, which REPAIRS a colliding
-    // subject with a positional `#1`/`#2` suffix — see `hasIdentityCollision`'s
-    // own doc comment for why checking post-repair identities would miss
-    // exactly the case this exists to catch. Only computed when it can matter.
-    const deferred = sev === 'warn' && this._acceptedWarnings !== undefined
-    const unsafe = deferred && hasIdentityCollision(raw)
-    // One repository per run, looked up once rather than per finding; none when a subject already
-    // spells the portable syntax, so that rule matches raw subjects only (spike 0393).
-    const repo =
-      deferred && !unsafe && !spellsPortableSyntax(raw)
-        ? repositoryOf(this.getProject())
-        : undefined
-    return collectResult(
-      filtered.map((v) => ({
-        ...v,
-        severity: severityFor(v, unsafe ? 'error' : this.fallbackSeverityFor(v, sev, repo)),
-      })),
-      evidence,
-    )
-  }
-
-  /**
-   * Plan 0090's escalation, per violation. A DEFERRED warning (`_acceptedWarnings`
-   * set) stays `warn` only for a violation whose `subjectOf()` is in the accepted
-   * list; anything else — a genuinely new finding — escalates to `error`, which is
-   * the whole point: an accepted list that never fails on something new is
-   * indistinguishable from an advisory warning, and bug 0084 is what that costs.
-   * An ADVISORY warning (`_acceptedWarnings` `undefined`) is unaffected — `sev`
-   * passes through unchanged, exactly today's behaviour.
-   */
-  private fallbackSeverityFor(
-    v: ArchViolation,
-    sev: 'error' | 'warn',
-    repo: NamedRepository | undefined,
-  ): 'error' | 'warn' {
-    if (sev !== 'warn' || this._acceptedWarnings === undefined) return sev
-    return isAccepted(this._acceptedWarnings, v, repo) ? 'warn' : 'error'
+    return nativeGlue('violations()').receipt(raw) ?? notJudgedByTheEngine('violations()')
   }
 
   /**
@@ -967,6 +803,7 @@ export abstract class TerminalBuilder extends RuleDeclaration {
    * @param options - Optional baseline, diff filtering, and output format
    */
   check(options?: CheckOptions): void {
+    nativeGlue('check()').terminalNext(this, 'check', options) // ADR-025 clause 1 (finding 4285): the engine's terminal, whole
     const violations = this.collectWithAssertionGuard()
     executeCheck(violations, this.filterContext(), options)
   }
@@ -978,6 +815,7 @@ export abstract class TerminalBuilder extends RuleDeclaration {
    * @param options - Optional baseline, diff filtering, and output format
    */
   warn(options?: CheckOptions): void {
+    nativeGlue('warn()').terminalNext(this, 'warn', options) // ADR-025 clause 1 (finding 4285): the engine's terminal, whole
     const violations = this.collectWithAssertionGuard()
     executeWarn(violations, this.filterContext(), options)
   }
@@ -998,28 +836,30 @@ export abstract class TerminalBuilder extends RuleDeclaration {
    * second time: that already applies the exact escalation this reports on, so
    * the two can never disagree about which violations breached the list.
    *
-   * Also checks `hasIdentityCollision()` separately, on its own
-   * `collectWithAssertionGuard()` pass — not to decide WHETHER to report (that
-   * is already folded into `.violations()`'s own escalation, which forces the
-   * whole batch to `error` when unsafe), but to choose the RIGHT message: a
-   * collision means `accepted` cannot be trusted at all here, which is a
-   * different, more urgent fact than "this specific finding is new".
+   * The advice is the engine's (`deferred.rs`, finding 5961): which of its
+   * texts (an identity collision, a subject that spells the portable syntax,
+   * the plain advice), the repository its subjects are made portable against
+   * and the subjects it lists, from what is read here of the builder as eess-ts
+   * read it: `violations()`, then, where one of them was escalated,
+   * `describeRule()`, the findings as collected (its own
+   * `collectWithAssertionGuard()` pass) and the project's tsconfig.
    */
   deferredWarningAdvice(): string {
     if (this._severity !== 'warn' || this._acceptedWarnings === undefined) return ''
-    const breaching = this.violations().filter((v) => v.severity === 'error')
-    if (breaching.length === 0) return ''
+    const violations = this.violations()
+    // Nothing more is read of a deferral whose findings are all still accepted, as eess-ts read nothing more.
+    if (!violations.some((v) => v.severity === 'error')) return ''
     const described = this.describeRule()
     const raw = this.collectWithAssertionGuard()
-    const portableOff = spellsPortableSyntax(raw)
-    const repo = portableOff ? undefined : repositoryOf(this.getProject())
-    return deferredWarningMessage(
-      described.id || described.rule || this.constructor.name,
-      hasIdentityCollision(raw) ? 'collision' : portableOff ? 'portable-syntax' : undefined,
+    const project = this.getProject()
+    return deferredAdvice([
+      { id: described.id, rule: described.rule },
+      this.constructor.name,
       this._acceptedWarnings.length,
-      breaching.map((v) => portableSubject(v, repo)),
-      raw.map((v) => subjectOf(v)).filter((subject) => subject.includes(PORTABLE_MARKER)),
-    )
+      violations,
+      raw,
+      project === undefined ? null : project.tsConfigPath,
+    ])
   }
 
   /**
@@ -1033,10 +873,29 @@ export abstract class TerminalBuilder extends RuleDeclaration {
    * time" in the release that makes it fail.
    */
   zeroSubjectsAdvice(): string {
-    return zeroSubjectsAdviceOf(this.facts())
+    // The engine's (`nativeTsZeroSubjectsRoute`, findings 4675 and 5324), which replaces this method.
+    return nativeDecline(
+      'eess-ts',
+      'zeroSubjectsAdvice()',
+      'rule-kind-not-ported',
+      'a builder the engine has no plan of',
+    )
   }
 
+  /**
+   * The finding of a rule that examined nothing: the engine's (`outside.rs`,
+   * `zero_subjects_violation`), which calls an override back; the base method itself, called by an
+   * override as `super.zeroSubjectsViolation()`, is the engine's too (`nativeTsZeroSubjectsRoute`,
+   * finding 5324), which replaces this method.
+   */
   protected zeroSubjectsViolation(project: ArchProject | undefined): ArchViolation {
-    return zeroSubjectsViolationOf(this.facts(), project)
+    void project // deliberate: the engine reads the project; this base answers nothing
+    return nativeDecline(
+      'eess-ts',
+      'zeroSubjectsViolation()',
+      'rule-kind-not-ported',
+      'the base zeroSubjectsViolation() called by an override: the engine answers it only for the rule it judges',
+    )
   }
 }
+nativeSteps(TerminalBuilder)

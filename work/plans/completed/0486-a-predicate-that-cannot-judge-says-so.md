@@ -254,7 +254,7 @@ Where the build departed from the text above, each overrulable:
   replaces it (dropped on purpose: a predicate is pure, and the slot is per combinator); the
   `TS_RULE` door on `CallRuleBuilder.getMatchedCalls` and the GraphQL builders' selection is the
   same constant as the tested one, with no test of its own (dropped on purpose); `liveRecordIn`
-  selects by path prefix, the pattern [bug 0484](../../bugs/0484-state-present-picks-records-by-a-path-prefix.md)
+  selects by path prefix, the pattern [bug 0484](../../bugs/fixed/0484-state-present-picks-records-by-a-path-prefix.md)
   records for `state-present`.
 
 ## Progress ledger

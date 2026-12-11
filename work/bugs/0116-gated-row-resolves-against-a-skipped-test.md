@@ -34,6 +34,11 @@ clause claims CI blocks on it; the test never runs.
 
 ## Root cause
 
+At the native cutover test definitions are read by eess-crossvalidate-native
+(`crates/eess-crossvalidate-native/src/md_ts.rs` `test_defs`, about lines 93-105), which returns
+(title, file) and drops the modifier, as stock's `TestDef` did; the fix carries the modifier there
+and joins it to the row's Status cell.
+
 `TestDef` (`packages/crossvalidate/src/md-ts.ts`) carries `{ title, file }`. The
 modifier is read — 0105's fix is precisely about reading it — and then discarded,
 so the correspondence has no way to see that the matched definition is skipped.
@@ -56,7 +61,7 @@ confirms it against a test that is guaranteed not to execute. The failure is
 silent and the artifact reads as verified.
 
 The remedy is also unusually cheap right now, which is the argument for doing it:
-0105 taught the reader to see the modifier, and [0115](./0115-two-test-definition-readers.md)
+0105 taught the reader to see the modifier, and [0115](./fixed/0115-two-test-definition-readers.md)
 proposes carrying it on the record. One field and one comparison.
 
 ## Fix
@@ -74,7 +79,7 @@ Requires the Status cell, which `adrCitationsResolve` does not currently read �
 it selects only the Mechanism column. That is the real work: the correspondence
 becomes row-scoped rather than citation-scoped.
 
-Sequence after [0115](./0115-two-test-definition-readers.md), which puts the
+Sequence after [0115](./fixed/0115-two-test-definition-readers.md), which puts the
 modifier on the record.
 
 ## Verification

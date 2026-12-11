@@ -5,7 +5,7 @@ import { TS_FILE_RE } from '../../src/cli/watch.js'
 // RunScheduler moved to the kernel when the ts and mermaid watch loops were
 // unified — the copies had drifted, one keeping an `instanceof` check the other
 // had replaced. Same class, one implementation, still tested here.
-import { RunScheduler } from '@nielspeter/eess/internal'
+import { RunScheduler, nativeDecline } from '@nielspeter/eess/internal'
 import path from 'node:path'
 
 const fixturesDir = path.resolve(import.meta.dirname, '../fixtures/poc')
@@ -160,6 +160,54 @@ describe('RunScheduler', () => {
     await vi.advanceTimersByTimeAsync(0) // flush microtasks
 
     expect(errorSpy).toHaveBeenCalledWith('unexpected')
+  })
+
+  /** What `nativeDecline` throws for `reason`. */
+  function refusalOf(reason: string): Error {
+    try {
+      nativeDecline('eess-ts', 'demo/rule', reason, 'the detail')
+    } catch (error: unknown) {
+      if (error instanceof Error) return error
+    }
+    throw new Error('nativeDecline threw no Error')
+  }
+
+  // Finding 6112: a refused run is never dropped unprinted. A refusal an edit to the rule file can
+  // cure is printed as a run's error and the watch goes on; where no library loaded, nothing
+  // cures it, and the watch ends as `check` ends: `Error: ` and the refusal, exit 1.
+  it('prints a refusal and watches on', async () => {
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => undefined as never)
+    const refusal = refusalOf('rule-kind-not-ported')
+    const scheduler = new RunScheduler(() => Promise.reject(refusal), 50)
+
+    scheduler.schedule('file.ts')
+    await vi.advanceTimersByTimeAsync(50)
+    await vi.advanceTimersByTimeAsync(0) // flush microtasks
+
+    expect(errorSpy).toHaveBeenCalledWith(
+      'eess-native declined rule "demo/rule" (rule-kind-not-ported): the detail\nNo JavaScript engine answers in its place.',
+    )
+    expect(exitSpy).not.toHaveBeenCalled()
+  })
+
+  it('ends the watch, exit 1, on the refusal where no library loaded', async () => {
+    const stderrSpy = vi.spyOn(process.stderr, 'write').mockImplementation(() => true)
+    vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    const exitSpy = vi.spyOn(process, 'exit').mockImplementation(() => undefined as never)
+    const refusal = refusalOf('no-binary-for-this-platform')
+    const scheduler = new RunScheduler(() => Promise.reject(refusal), 50)
+
+    scheduler.schedule('file.ts')
+    await vi.advanceTimersByTimeAsync(50)
+    await vi.advanceTimersByTimeAsync(0) // flush microtasks
+
+    expect(stderrSpy).toHaveBeenCalledWith(
+      expect.stringMatching(
+        /^Error: eess-native found no native library it can use \(no-binary-for-this-platform\): the detail\n/,
+      ),
+    )
+    expect(exitSpy).toHaveBeenCalledWith(1)
   })
 })
 

@@ -11,13 +11,15 @@
 
 ## Symptom
 
-The kernel reads exclusion comments in a markdown file through `maskMarkdownCodeSpans` (`packages/core/src/mask-non-comment.ts:171`). The routing is at `packages/core/src/exclusion-comments.ts:398`.
+At the native cutover the masker is eess-kernel-native's (`crates/eess-kernel-native/src/mask.rs` `mask_markdown_code_spans`, about line 164), which keeps stock 8595143's reading; `packages/core/src/mask-non-comment.ts` is removed and the routing in `exclusion-comments.ts` is a call into the engine.
+
+The kernel reads exclusion comments in a markdown file through `maskMarkdownCodeSpans` (`packages/core/src/mask-non-comment.ts` line 171 at 8595143). The routing is at `packages/core/src/exclusion-comments.ts` line 398 at 8595143.
 
 That masker finds fences with a line loop, which gets code wrong in two ways:
 
 - **Containers.** The loop does not see list items or blockquotes.
-- **Closers.** It opens a fence at any indentation (`packages/core/src/mask-non-comment.ts:178`). It closes on a run of the same character at least as long, even one followed by an info string (`packages/core/src/mask-non-comment.ts:184`). CommonMark does not treat such a line as a closer.
-- **Indentation.** It blanks every line indented four spaces (`packages/core/src/mask-non-comment.ts:203`), including an exclusion region's `-end` or `-start` written inside a list item, which CommonMark calls prose. The region then runs on to the next `-end`.
+- **Closers.** It opens a fence at any indentation (`packages/core/src/mask-non-comment.ts` line 178 at 8595143). It closes on a run of the same character at least as long, even one followed by an info string (`packages/core/src/mask-non-comment.ts` line 184 at 8595143). CommonMark does not treat such a line as a closer.
+- **Indentation.** It blanks every line indented four spaces (`packages/core/src/mask-non-comment.ts` line 203 at 8595143), including an exclusion region's `-end` or `-start` written inside a list item, which CommonMark calls prose. The region then runs on to the next `-end`.
 
 A directive on a line that CommonMark calls code, but the loop calls prose, is honoured. So is a directive inside `<pre>`.
 
@@ -60,7 +62,7 @@ These counts come from an instrument not kept in the repository. They show that 
 ## Root cause
 
 1. **The default is not conservative for markdown.** A line loop cannot prove a line is prose once containers are involved.
-2. **No dialect can supply accuracy.** The kernel's rule executor calls `parseExclusionComments(sourceText, filePath)` with no masker (`packages/core/src/execute-rule.ts:151`), although the parser accepts one and runs it first (`packages/core/src/exclusion-comments.ts:405`). A masker also receives only text and a path (`packages/core/src/exclusion-comments.ts:355`), not a document.
+2. **No dialect can supply accuracy.** The kernel's rule executor calls `parseExclusionComments(sourceText, filePath)` with no masker (`packages/core/src/execute-rule.ts` line 151 at 8595143 (moved at the native cutover to `proto/eess-native/crates/eess-kernel-native/src/terminal.rs`)), although the parser accepts one and runs it first (`packages/core/src/exclusion-comments.ts` line 405 at 8595143). A masker also receives only text and a path (`packages/core/src/exclusion-comments.ts` line 355 at 8595143), not a document.
 
 ## The corruption that must produce a violation
 
@@ -92,7 +94,7 @@ None of these is a design; each rules one out or costs it.
 - [ ] A design for the fix, recorded before it is built.
 - [ ] Red tests: D1, D2, `<pre>` and the region form waive nothing; a prose directive still waives.
 - [ ] A non-vacuity row: a directive inside a nested fence must not waive, and D3's pointer must report.
-- [ ] Correct the two code comments that restate the false property: `packages/core/src/exclusion-comments.ts:361` and `packages/core/src/mask-non-comment.ts:201`.
+- [ ] Correct the two code comments that restate the false property: `packages/core/src/exclusion-comments.ts:137` and `packages/core/src/mask-non-comment.ts` line 201 at 8595143.
 
 ## Related
 

@@ -1,29 +1,12 @@
-import { partition, uniqueByCondition } from '@nielspeter/eess/internal'
-import { collectResult, type CollectResult } from '@nielspeter/eess'
 import type { Corpus } from '../corpus.js'
-import { readsSections } from '../model/section-declarations.js'
-import { haveFieldCondition, predicateHaveField, type HaveFieldOptions } from './have-field.js'
-import type { MdLocation } from '../conditions/not-exist.js'
+import { nativeSteps, nativePassed } from '@nielspeter/eess/internal'
+import { type HaveFieldOptions } from './have-field.js'
 import { CorpusRuleBuilder } from './corpus-rule-builder.js'
+import { recordBuilder, refusedAtCall } from '../native-record.js' // one line: eess's line numbers stay
 import type { MdDocument } from '../model/document.js'
-import { mdViolation } from '../model/violation.js'
-import {
-  resideInFolder,
-  resideInFile,
-  haveNameMatching,
-  predicateHaveSection,
-  documentsTitled,
-} from '../predicates/document.js'
-import {
-  haveSection as haveSectionCondition,
-  haveTable as haveTableCondition,
-  haveTitle as haveTitleCondition,
-  type HaveSectionOptions,
-  type HaveTableOptions,
-} from '../conditions/structure.js'
-import { FolderAgreement, type AgreeWithFolderOptions } from '../conditions/agree-with-folder.js'
-import { PathAgreement, type AgreeWithPathOptions } from '../conditions/agree-with-path.js'
-import type { Agreement } from '../conditions/agreement.js'
+import type { HaveSectionOptions, HaveTableOptions } from '../conditions/structure.js'
+import type { AgreeWithFolderOptions } from '../conditions/agree-with-folder.js'
+import type { AgreeWithPathOptions } from '../conditions/agree-with-path.js'
 
 /**
  * Rule builder over the corpus's markdown documents.
@@ -34,47 +17,24 @@ import type { Agreement } from '../conditions/agreement.js'
  * dual-use methods in the TS dialect (plan 0041).
  */
 export class DocsRuleBuilder extends CorpusRuleBuilder<MdDocument> {
-  protected readonly noun = 'documents'
-  /**
-   * The `agreeWithFolder` and `agreeWithPath` conditions, kept for their own findings and evidence
-   * (plans 0495 and 0556).
-   */
-  private _agreements: Agreement[] = []
-
-  protected getElements(): MdDocument[] {
-    return this.project.documents()
-  }
-
-  /**
-   * The documents this rule can see, for the section-name scan: those its own predicates select,
-   * leaving out the predicates that read a section name (a document lacking the section is what the
-   * scan is about).
-   */
-  protected override visibleDocuments(): readonly MdDocument[] {
-    return partition(
-      this.project.documents(),
-      this._predicates.filter((p) => !readsSections(p)),
-    ).elements
-  }
-
-  /** A document is named by its path and reported at its first line. */
-  protected locate(d: MdDocument): MdLocation {
-    return { doc: d, line: 1, name: d.relPath }
-  }
+  constructor(corpus: Corpus) {
+    super(corpus)
+    recordBuilder(this, 'docs', nativePassed([corpus]))
+  } // ADR-025 clause 2: a builder records its plan as it is made
 
   /** Filter to documents whose repo-relative path matches the folder glob. */
-  resideInFolder(glob: string): this {
-    return this.addPredicate(resideInFolder(glob))
+  resideInFolder(_glob: string): this {
+    return this.copy()
   }
 
   /** Filter to documents whose repo-relative path matches the file glob. */
-  resideInFile(glob: string): this {
-    return this.addPredicate(resideInFile(glob))
+  resideInFile(_glob: string): this {
+    return this.copy()
   }
 
   /** Filter to documents whose file name matches the pattern. */
-  haveNameMatching(re: RegExp): this {
-    return this.addPredicate(haveNameMatching(re))
+  haveNameMatching(_re: RegExp): this {
+    return this.copy()
   }
 
   /**
@@ -85,11 +45,9 @@ export class DocsRuleBuilder extends CorpusRuleBuilder<MdDocument> {
    * as `sectionsWithCodePointer()`: one finding per document, at the first such section, naming
    * every one; a section the predicate cannot judge is reported at its own line (ADR-021).
    */
-  haveSection(name: string | RegExp, options: HaveSectionOptions = {}): this {
-    if (this._phase === 'condition') {
-      return this.addCondition(haveSectionCondition(name, options))
-    }
-    return this.addPredicate(predicateHaveSection(name, options))
+  haveSection(_name: string | RegExp, _options: HaveSectionOptions = {}): this {
+    refusedAtCall(this, 'haveSection', [_name, _options])
+    return this.copy()
   }
 
   /**
@@ -101,9 +59,9 @@ export class DocsRuleBuilder extends CorpusRuleBuilder<MdDocument> {
    * and `.select()` over it refuses. A readable value outside `oneOf` is, as a selector, the filter
    * doing its job: pair the rule with `fields(...).resolveAgainst(...)` to catch a misspelling.
    */
-  haveField(spec: HaveFieldOptions): this {
-    if (this._phase === 'condition') return this.addCondition(haveFieldCondition(spec))
-    return this.addPredicate(predicateHaveField(spec))
+  haveField(_spec: HaveFieldOptions): this {
+    refusedAtCall(this, 'haveField', [_spec])
+    return this.copy()
   }
 
   /**
@@ -111,14 +69,13 @@ export class DocsRuleBuilder extends CorpusRuleBuilder<MdDocument> {
    * when given (a string exactly, or a `RegExp`). After `.should()` a document with no heading, a
    * first heading at another depth, or a title that does not match is a finding naming which.
    */
-  haveTitle(name?: string | RegExp): this {
-    if (this._phase === 'condition') return this.addCondition(haveTitleCondition(name))
-    return this.addPredicate(documentsTitled(name))
+  haveTitle(_name?: string | RegExp): this {
+    return this.copy()
   }
 
   /** Assert each matched document contains a GFM table with the required columns. */
-  haveTable(opts: HaveTableOptions): this {
-    return this.addCondition(haveTableCondition(opts))
+  haveTable(_opts: HaveTableOptions): this {
+    return this.copy()
   }
 
   /**
@@ -126,16 +83,8 @@ export class DocsRuleBuilder extends CorpusRuleBuilder<MdDocument> {
    * finding at its own line 1, naming the others; `what` names the value in the message. Exact match:
    * normalise in `key`. Remove a document without a value with `.that()` first.
    */
-  beUniqueBy(key: (d: MdDocument) => string, what: string): this {
-    return this.addCondition(
-      uniqueByCondition<MdDocument>({
-        key,
-        what,
-        locate: (d) => ({ name: d.relPath, at: `${d.relPath}:1` }),
-        toViolation: (d, message, context) =>
-          mdViolation({ element: d.relPath, file: d.file, line: 1, message, context }),
-      }),
-    )
+  beUniqueBy(_key: (d: MdDocument) => string, _what: string): this {
+    return this.copy()
   }
 
   /**
@@ -148,8 +97,8 @@ export class DocsRuleBuilder extends CorpusRuleBuilder<MdDocument> {
    * cannot be read is reported, never judged by its first occurrence. An agreement that selected
    * documents and judged none is its own finding.
    */
-  agreeWithFolder(options: AgreeWithFolderOptions): this {
-    return this.addAgreement(new FolderAgreement(this.project, options))
+  agreeWithFolder(_options: AgreeWithFolderOptions): this {
+    return this.copy()
   }
 
   /**
@@ -161,31 +110,12 @@ export class DocsRuleBuilder extends CorpusRuleBuilder<MdDocument> {
    * reads nothing across the selection is one finding, not one per document. Compared as exact
    * strings unless `normalize` is given, which applies to both.
    */
-  agreeWithPath(options: AgreeWithPathOptions): this {
-    return this.addAgreement(new PathAgreement(options))
-  }
-
-  private addAgreement(agreement: Agreement): this {
-    const next = this.addCondition(agreement.condition)
-    next._agreements = [...next._agreements, agreement]
-    return next
-  }
-
-  /**
-   * The kernel's verdict and evidence, unchanged, plus each agreement's own findings (an
-   * `agreeWithFolder`'s declaration findings are reported even over an empty selection) and, for
-   * each that selected documents and judged none, that one, computed per agreement. The kernel's
-   * `examined` stands, so a declared emptiness expires as the kernel decides.
-   */
-  protected override collectViolations(): CollectResult {
-    if (this._agreements.length === 0) return super.collectViolations()
-    for (const a of this._agreements) a.start()
-    const base = super.collectViolations()
-    const context = this.buildConditionContext()
-    const own = this._agreements.flatMap((a) => a.findings(context))
-    return own.length === 0 ? base : collectResult([...base, ...own], base)
+  agreeWithPath(_options: AgreeWithPathOptions): this {
+    refusedAtCall(this, 'agreeWithPath', [_options])
+    return this.copy()
   }
 }
+nativeSteps(DocsRuleBuilder)
 
 /** Entry point: build rules over the corpus's markdown documents. */
 export function docs(corpus: Corpus): DocsRuleBuilder {

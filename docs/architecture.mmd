@@ -46,6 +46,26 @@ class RunScheduler {
   <<kernel>>
 }
 
+%% The native seam's errors (packages/core/src/native-seam.ts, finding 4795): the survey's and the
+%% probe's signals, an engine's fault, the caller's code that threw where the host holds no error
+%% of its own, and Node's own error from a fix the engine applied; and the same throw where a
+%% dialect's host holds no error of its own (finding 5956 step 11c).
+class NativeSignalError {
+  <<kernel>>
+}
+
+class NativeFaultError {
+  <<kernel>>
+}
+
+class NativeNodeError {
+  <<kernel>>
+}
+
+class NativeHostError {
+  <<kernel>>
+}
+
 TerminalBuilder <|-- CorrespondenceBuilder
 RuleBuilder ..> ArchRuleError : throws
 TerminalBuilder ..> ArchRuleError : throws

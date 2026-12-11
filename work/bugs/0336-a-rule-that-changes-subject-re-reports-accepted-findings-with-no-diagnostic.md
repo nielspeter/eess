@@ -28,8 +28,13 @@ What is missing is anything that says so.
 
 ## Root cause
 
+At the native cutover the baseline diagnostics are eess-kernel-native's
+(crates/eess-kernel-native/src/baseline.rs: `description_change_finding`, about line 1210, and
+`unmatched_finding`, about line 1253, which fires only at matched == 0);
+packages/ts/src/helpers/baseline-diagnostics.ts is gone. A partial-match diagnostic goes there.
+
 The two diagnostics cover the two shapes anyone had met before:
-`descriptionChangeFinding` (`packages/ts/src/helpers/baseline-diagnostics.ts:66`) fires when the
+`descriptionChangeFinding` (`packages/ts/src/helpers/baseline-diagnostics.ts` line 66 at 8595143) fires when the
 rule's DESCRIPTION changed, and `unmatchedBaselineFinding` (`:125`) when the baseline matched
 **nothing** (`matched === 0`). A subject change is neither: the description is stable and most
 entries still match. The gap is exactly the case where a rule keeps its id, keeps its wording, and

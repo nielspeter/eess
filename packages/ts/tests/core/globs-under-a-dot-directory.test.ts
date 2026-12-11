@@ -27,7 +27,6 @@ import { smells } from '../../src/smells/index.js'
 import { call } from '../../src/helpers/matchers.js'
 import { resideInFile, resideInFolder, havePathMatching } from '../../src/predicates/identity.js'
 import * as structuralCondition from '../../src/conditions/structural.js'
-import * as functionCondition from '../../src/conditions/function.js'
 import { haveMatchingCounterpart } from '../../src/conditions/cross-layer.js'
 import { onlyBeImportedVia } from '../../src/conditions/reverse-dependency.js'
 import { resolvers } from '../../src/graphql/index.js'
@@ -257,18 +256,6 @@ const PROBES: Readonly<Record<string, readonly Probe[]>> = {
         reportedBy(modules(p).should().satisfy(structuralCondition.resideInFolder(g))),
     },
   ],
-  'conditions/function.ts': [
-    {
-      name: 'resideInFile (failures)',
-      measure: (p, g) =>
-        reportedBy(functions(p).should().satisfy(functionCondition.resideInFile(g))),
-    },
-    {
-      name: 'resideInFolder (failures)',
-      measure: (p, g) =>
-        reportedBy(functions(p).should().satisfy(functionCondition.resideInFolder(g))),
-    },
-  ],
   // Failures again, and the glob list below carries one that matches nothing so
   // this probe has a non-zero answer: every importer in the fixture matches every
   // other glob, so an allowlist built from one is satisfied and reports 0.
@@ -373,7 +360,14 @@ describe('every classified path-glob surface reads the same project from two pat
     // The floor `every-path-glob-surface-is-classified.test.ts` states for the
     // census it reads, held to by the half that measures it. Without it the
     // `it.each` can shrink row by row and still report a pass.
-    expect(PROBE_ROWS.length).toBeGreaterThanOrEqual(13)
+    //
+    // 11, down from 13 at 8595143, because the native cutover deleted
+    // `conditions/function.ts`' `resideInFile` and `resideInFolder` conditions with the
+    // TypeScript engine, and their two rows with them: eess-ts-native reads those globs, and
+    // its recorded cases of this file's rules pin both from the two paths
+    // (proto/conformance/cases/eess-ts/core__globs-under-a-dot-directory.json, twelve cases
+    // each, from #94e6dbe31a0e and #e145d557019b).
+    expect(PROBE_ROWS.length).toBeGreaterThanOrEqual(11)
   })
 
   it.each(PROBE_ROWS)('$file · $probe.name', ({ probe }) => {

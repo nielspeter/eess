@@ -1,19 +1,17 @@
+import { steps as nativeSteps, judgedByTheEngine } from './native-seam.js'
 import { assertionAdviceFor } from './assertion-advice.js'
-import { collectResult } from './collect-result.js'
 import type { Predicate } from './predicate.js'
-import { selectMatching } from './correspondence.js'
-import { partition, undecidedViolations } from './undecided.js'
 import { recordPredicate } from './predicate.js'
 import type { Condition, ConditionContext } from './condition.js'
-import type { ArchViolation } from './violation.js'
 import type { RuleDescription } from './rule-description.js'
 import type { Selection, ElementInfo } from './correspondence.js'
 import type { DeclaredGlob, GlobNode } from './glob-site.js'
 import { countDeclaredGlobs, stampGlobs } from './glob-site.js'
-import { TerminalBuilder, type CollectResult, assertionLessViolation } from './terminal-builder.js'
+import { TerminalBuilder, type CollectResult } from './terminal-builder.js'
 import { assertsCardinality as conditionAssertsCardinality } from './cardinality.js'
 import { ruleDescriptionOf, ruleDescriptionFrom } from './rule-description.js'
 import { conditionContextFrom } from './condition.js'
+import { nativeSelected, registerKernelBuilders } from './native-seam.js' // prettier-ignore: one line (finding 4630)
 
 /**
  * A declared glob's own label in a dead-glob finding — the predicate/
@@ -81,24 +79,24 @@ export function declaredGlobsOf<T>(
 }
 
 /**
- * Abstract base class for all rule builders.
+ * Abstract base class for eess's own element rule builders.
  *
- * Concrete entry points (plans 0007+) extend this and:
+ * A dialect's entry point extends this and:
  * 1. Implement `getElements()` to return the elements to check
  * 2. Add predicate methods that call `addPredicate()`
  * 3. Add condition methods that call `addCondition()`
  *
  * The builder accumulates predicates and conditions. Nothing executes
  * until a terminal method (`.check()`, `.warn()`, `.severity()`) is called —
- * inherited from {@link TerminalBuilder} (plan 0088 Phase 4), which also
- * supplies `because`/`rule`/`excluding`/`violations`/`expectEmpty`/
- * `expectNonEmpty` and the ADR-010 evidence gate. `RuleBuilder` keeps its own
- * `<T, P>` two-param generic — `P` is the dialect's project type, kept
- * separate from `TerminalBuilder` (which has no project concept, since
- * `correspondence()`, `SmellBuilder`, and the graphql builders don't share a
- * uniform notion of "one project") — every builder across all five dialects
- * depends on this exact two-param signature, so it is not replaced by the
- * fold, only extended.
+ * inherited from {@link TerminalBuilder}, which also supplies
+ * `because`/`rule`/`excluding`/`violations`/`expectEmpty`/`expectNonEmpty` and
+ * the ADR-010 evidence gate. `P` is the dialect's project type, which
+ * `TerminalBuilder` has no notion of.
+ *
+ * **Not an extension contract (ADR-025 clause 9).** It is exported because
+ * eess's dialects build on it. A builder written outside eess that subclasses
+ * it is not supported, and its protected members, abstract methods and
+ * `<T, P>` signature may change in any release without a breaking changeset.
  */
 
 export abstract class RuleBuilder<T, P = unknown> extends TerminalBuilder {
@@ -194,14 +192,10 @@ export abstract class RuleBuilder<T, P = unknown> extends TerminalBuilder {
    * @param opts.identify - map an element to its message metadata (name/file/line)
    */
   select(opts: { label: string; identify: (element: T) => ElementInfo }): Selection<T> {
-    // Spike 0640: the side carries what this builder knows of its source.
-    return selectMatching(
-      this.getElements(),
-      this._predicates,
-      opts,
-      'select()',
-      this.sourceEmpty(),
-    )
+    // Finding 4630: the kernel admits the elements; a builder a dialect owns answers its own.
+    const native = nativeSelected<T>(this, opts)
+    if (native === undefined) return judgedByTheEngine(this)
+    return native
   }
 
   /**
@@ -384,51 +378,7 @@ export abstract class RuleBuilder<T, P = unknown> extends TerminalBuilder {
    * `sourceEmpty()`; the default assumes it did.
    */
   protected collectViolations(): CollectResult {
-    const allElements = this.getElements()
-    // ADR-021: one evaluation decides membership and names what it could not decide. Only a
-    // definitely-selected subject is examined; an undecided one is represented by its causes, made
-    // here, before any return below, so a rule whose every subject is undecided is never green.
-    const { elements: filtered, undecided } = partition(allElements, this._predicates)
-    const examined = filtered.length
-    // Built only when something was undecided: a rule that meets none pays nothing for the context.
-    const unread =
-      undecided.length === 0 ? [] : undecidedViolations(undecided, this.buildConditionContext())
-
-    if (filtered.length === 0) {
-      if (unread.length > 0) return collectResult(unread, { examined, undecided: unread.length })
-      const sourceEmpty = this.sourceEmpty()
-      // Skip the diagnosis (a real filesystem walk, in a dialect's
-      // override) when the project itself is already known empty — nothing
-      // useful to say about one glob's fate against zero loaded files, and
-      // `sourceEmpty` outranks it in `evidencedViolations()` regardless.
-      const deadGlob = sourceEmpty ? undefined : this.deadGlobDiagnosis()
-      return collectResult([], { examined, sourceEmpty, deadGlob })
-    }
-
-    // Bug 0155 — gate-first, before the conditions run. See
-    // `assertionLessViolation` for why this is a finding and not a warning,
-    // and why there is no `_phase` term.
-    // `_expectEmpty === undefined`: a declared emptiness expectation is an
-    // assertion too — see `assertionLessViolation`.
-    if (!this.assertsSomething() && this._expectEmpty === undefined) {
-      const ruleId = this._metadata?.id ?? (this.buildRuleDescription() || 'unnamed')
-      return collectResult([assertionLessViolation(ruleId, this.assertionAdvice()), ...unread], {
-        examined,
-        undecided: unread.length,
-      })
-    }
-
-    // Step 4: Build context for conditions
-    const context = this.buildConditionContext()
-
-    // Step 5: Evaluate all conditions (AND — all must pass)
-    const violations: ArchViolation[] = []
-    for (const condition of this._conditions) {
-      violations.push(...condition.evaluate(filtered, context))
-    }
-
-    const fresh = undecidedViolations(undecided, context, violations)
-    return collectResult([...violations, ...fresh], { examined, undecided: fresh.length })
+    return judgedByTheEngine(this)
   }
 
   /**
@@ -446,3 +396,7 @@ export abstract class RuleBuilder<T, P = unknown> extends TerminalBuilder {
     })
   }
 }
+nativeSteps(RuleBuilder)
+
+// Finding 4630: the kernel judges a builder no dialect's engine owns, by these classes.
+registerKernelBuilders({ rule: RuleBuilder, terminal: TerminalBuilder })

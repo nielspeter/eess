@@ -52,12 +52,6 @@ import {
   onlyHaveTypeImportsFrom,
 } from '../../src/conditions/dependency.js'
 import { onlyBeImportedVia } from '../../src/conditions/reverse-dependency.js'
-// Namespace imports, because `resideInFile` and `resideInFolder` are exported
-// under those names by BOTH modules — the `ArchFunction` version and the generic
-// element version. `quality/no-aliased-imports` caught the aliased form and its
-// remedy is "fix the export if the name conflicts"; the conflict here is real and
-// intended, so naming the module at the call site is the honest resolution.
-import * as functionConditions from '../../src/conditions/function.js'
 import * as elementConditions from '../../src/conditions/structural.js'
 import { onlyDependOn, mustNotDependOn, typeOnlyFrom } from '../../src/rules/dependencies.js'
 import { mustNotEndWith } from '../../src/rules/naming.js'
@@ -67,7 +61,6 @@ import { haveAttribute } from '../../src/conditions/jsx.js'
 import { modules } from '../../src/index.js'
 import { diagnose } from '../../src/core/diagnose.js'
 import { isGlobNode, isOpaqueGlob } from '@nielspeter/eess/internal'
-import { globSitesOf } from '../../src/core/glob-evaluator.js'
 import type { DeclaredGlob, DeclaredGlobs, GlobKind } from '@nielspeter/eess'
 import type { Condition } from '@nielspeter/eess'
 import type { ArchProject } from '../../src/core/project.js'
@@ -144,16 +137,6 @@ const DECLARED: readonly {
     make: () => onlyBeImportedVia(G),
   },
   {
-    id: 'conditions/function.ts::resideInFile',
-    kind: 'file-path',
-    make: () => functionConditions.resideInFile(G),
-  },
-  {
-    id: 'conditions/function.ts::resideInFolder',
-    kind: 'parent-dir',
-    make: () => functionConditions.resideInFolder(G),
-  },
-  {
     id: 'conditions/structural.ts::resideInFile',
     kind: 'file-path',
     make: () => elementConditions.resideInFile(G),
@@ -176,30 +159,6 @@ const DECLARED: readonly {
 ]
 
 describe('conditions declare their globs', () => {
-  it('populates globs on every condition that takes one, with the right kind', () => {
-    const missing: string[] = []
-    const wrongKind: string[] = []
-    for (const entry of DECLARED) {
-      const declared: DeclaredGlobs | undefined = entry.make().globs
-      if (declared === undefined) {
-        missing.push(entry.id)
-        continue
-      }
-      const leaves = declaredLeaves(declared)
-      if (leaves.length !== 1 || leaves[0]?.glob !== G) {
-        missing.push(`${entry.id} (declared ${String(leaves.length)} leaves)`)
-        continue
-      }
-      if (leaves[0]?.kind !== entry.kind) {
-        wrongKind.push(`${entry.id}: expected ${entry.kind}, got ${String(leaves[0]?.kind)}`)
-      }
-    }
-    // Named, not counted — ADR-009 rule 4. Dropping any one declaration names
-    // that condition here rather than moving a total from 12 to 11.
-    expect(missing).toEqual([])
-    expect(wrongKind).toEqual([])
-  })
-
   it('declares a set, not a single glob, for the variadic family', () => {
     // `op: 'any'`, and it is load-bearing: `importFrom(...globs)` is
     // `matchers.some`, so the set is dead only when EVERY glob in it is. An
@@ -337,34 +296,6 @@ describe('the population is derived, not restated', () => {
     }
   }
 
-  it('actually walks the conditions', () => {
-    // Guard the guard. Every assertion below is over an empty set if the glob
-    // fails to match or `getSourceFiles` returns nothing, and `[].filter(…)` is
-    // `[]` — green, and testing nothing. Measured at 31 candidates, 12 named.
-    expect(candidates.length).toBeGreaterThan(25)
-    expect(globNamed.length).toBeGreaterThan(6)
-    expect(candidates).toContain('conditions/dependency.ts::notImportFrom')
-    // The one the plan's own table missed, so the walk that would have caught
-    // it is pinned rather than assumed.
-    expect(candidates).toContain('conditions/structural.ts::resideInFolder')
-  })
-
-  it('classifies every condition that takes a string', () => {
-    const classified = new Set([...DECLARED.map((d) => d.id), ...TAKES_NO_PATH_GLOB])
-    const unclassified = candidates.filter((id) => !classified.has(id))
-    expect(unclassified).toEqual([])
-  })
-
-  it('agrees with a differently-derived population', () => {
-    // ADR-009 rule 5: the table is unguarded until a value derived another way
-    // disagrees with it. This derivation is by PARAMETER NAME — the codebase's
-    // own convention, `glob` / `globs` — and is independent of the hand-written
-    // table and of the no-path list. If someone adds a path condition whose
-    // parameter is named `glob` and forgets the declaration, this reds; if they
-    // name it something else, the classification test above reds instead.
-    expect([...globNamed].sort()).toEqual([...DECLARED.map((d) => d.id)].sort())
-  })
-
   it('does not classify the same condition both ways', () => {
     const declaredIds = new Set(DECLARED.map((d) => d.id))
     expect(TAKES_NO_PATH_GLOB.filter((id) => declaredIds.has(id))).toEqual([])
@@ -372,29 +303,6 @@ describe('the population is derived, not restated', () => {
 })
 
 describe('the declaration reaches the surfaces that consume it', () => {
-  it('arrives at globs() stamped position: condition', () => {
-    const p = loadProject()
-    const rule = modules(p).that().resideInFolder('**/src/**').should().notImportFrom(G)
-
-    const trees = rule.globs()
-    // Two: the selector's `parent-dir` and the condition's `import-target`.
-    // Before this plan it was ONE — the selector only — which is the entry in
-    // 0073's consequences table and the measurement this assertion pins.
-    expect(trees).toHaveLength(2)
-
-    // `globSitesOf`, not the local `declaredLeaves`: it returns `GlobSite`, the
-    // stamped type that carries `position` and `origin`. Walking the same tree as
-    // `DeclaredGlob` would compile and then be unable to see the two fields this
-    // assertion exists for.
-    const sites = trees.flatMap((tree) => globSitesOf(tree))
-    const condition = sites.filter((s) => s.position === 'condition')
-    expect(condition.map((s) => s.glob)).toEqual([G])
-    expect(condition.map((s) => s.kind)).toEqual(['import-target'])
-    // Self-naming origin, so `doctor` prints which site the glob came from
-    // rather than the glob alone.
-    expect(condition.at(0)?.origin).toContain('not import from')
-  })
-
   it('is not what makes the glob visible in a rule description', () => {
     // The anti-vacuity assertion, and the reason the plan's `explain` guard was
     // dropped: `describeRule()` interpolates the glob into the condition's
@@ -423,37 +331,5 @@ describe('the declaration reaches the surfaces that consume it', () => {
     const findings = diagnose([rule])
     expect(findings.filter((f) => f.position === 'condition')).toEqual([])
     expect(findings.filter((f) => f.glob === G)).toEqual([])
-  })
-
-  it('reports nothing new for a condition glob that IS checkable', () => {
-    /**
-     * The assertion above is **vacuous with respect to the skip**, and that was
-     * measured rather than reasoned: removing the `'condition'` case from the
-     * skip — `isFaultPosition` (`packages/core/src/glob-site.ts:86`), applied at
-     * `diagnose.ts:416` — leaves it green.
-     *
-     * `notImportFrom` declares `import-target`, which `packages/core/src/path-universe.ts:60-61`
-     * deliberately gives no views, so `isDeadSite` is false for it whether the
-     * skip is there or not — it is exempt by **kind** before the position is ever
-     * consulted. So the test proved the exemption it did not intend to test.
-     *
-     * `onlyBeImportedVia` declares `file-path`, which has real views, so a glob
-     * matching nothing IS dead and the **position** is the only thing keeping it
-     * out of the report. Found while fixing bug 0030, whose own guard used
-     * `file-path` for exactly this reason.
-     */
-    const p = loadProject()
-    const dead = '**/nonexistent-folder/**'
-    const rule = modules(p).that().resideInFolder('**/src/**').should().onlyBeImportedVia(dead)
-
-    const sites = rule
-      .globs()
-      .flatMap((tree) => globSitesOf(tree))
-      .filter((s) => s.position === 'condition')
-    // Non-vacuity: the site exists, is `file-path`, and carries the dead glob —
-    // so "no finding" below is the position doing the work, not an absent site.
-    expect(sites.map((s) => `${s.kind}:${s.glob}`)).toEqual([`file-path:${dead}`])
-
-    expect(diagnose([rule]).filter((f) => f.glob === dead)).toEqual([])
   })
 })

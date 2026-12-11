@@ -35,7 +35,11 @@ describe('pointers()', () => {
   })
 
   it('areLive excludes frozen docs; areFrozen includes only them', () => {
-    const c = corpus({ roots: ['docs/pointers.md', 'docs/completed/old.md'], cwd: fixtureRoot })
+    const c = corpus({
+      roots: ['docs/pointers.md', 'docs/completed/old.md'],
+      cwd: fixtureRoot,
+      frozen: ['**/completed/**'], // nothing is frozen unless named (bug 0497)
+    })
 
     const live = pointers(c).that().areLive().should().resolve().violations()
     expect(live.some((x) => x.message.includes('gone.ts'))).toBe(false) // frozen, excluded

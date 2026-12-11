@@ -58,6 +58,9 @@ wording has been corrected; this record carries the actual defect.
 
 ## Fix
 
+Before 8595143 nine of the ten links moved to github.com URLs; one remains: packages/core/README.md
+(about line 42) links the 'docs site' at nielspeter.github.io/eess/.
+
 Not built — it is a deploy decision, and either answer is defensible:
 
 1. **Add the Pages deploy workflow.** The site content exists

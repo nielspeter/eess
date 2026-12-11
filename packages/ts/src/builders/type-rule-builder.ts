@@ -1,15 +1,26 @@
+import { refusedAsJavaScriptRefuses } from '../string-pattern.js'
+import { notJudgedByTheEngine } from '../core/native-hooks.js'
+import { nativeCalled, nativePassed } from '@nielspeter/eess/internal'
+import { nativeSteps } from '@nielspeter/eess/internal'
 import type { ArchProject } from '../core/project.js'
 import { RuleBuilder } from '../core/rule-builder.js'
 import type { TypeMatcher } from '../helpers/type-matchers.js'
+import { type TypeDeclaration } from '../predicates/type.js'
 import {
   areInterfaces,
   areTypeAliases,
   haveProperty,
   havePropertyOfType,
   extendType,
-  type TypeDeclaration,
 } from '../predicates/type.js'
 import { havePropertyType } from '../conditions/type-level.js'
+import {
+  beExported as conditionBeExported,
+  notExist as conditionNotExist,
+  haveNameMatching as conditionHaveNameMatching,
+  resideInFile as conditionResideInFile,
+  resideInFolder as conditionResideInFolder,
+} from '../conditions/structural.js'
 import {
   havePropertyNamed as memberHavePropertyNamed,
   notHavePropertyNamed as memberNotHavePropertyNamed,
@@ -19,23 +30,12 @@ import {
   maxProperties as memberMaxProperties,
 } from '../conditions/members.js'
 import {
-  beExported as conditionBeExported,
-  notExist as conditionNotExist,
-  haveNameMatching as conditionHaveNameMatching,
-  resideInFile as conditionResideInFile,
-  resideInFolder as conditionResideInFolder,
-} from '../conditions/structural.js'
-import { createElementCache, SOLE_POPULATION } from '../core/element-cache.js'
-import {
   haveNameMatching as identityHaveNameMatching,
-  resideInFile as identityResideInFile,
-  resideInFolder as identityResideInFolder,
   areExported as identityAreExported,
   areNotExported as identityAreNotExported,
+  resideInFile as identityResideInFile,
+  resideInFolder as identityResideInFolder,
 } from '../predicates/identity.js'
-
-/** One collection per project, shared by every rule built from it (plan 0075). */
-const cache = createElementCache<TypeDeclaration>()
 
 /**
  * Rule builder for interface and type alias declarations.
@@ -60,14 +60,7 @@ export class TypeRuleBuilder extends RuleBuilder<TypeDeclaration> {
    * from all source files in the project.
    */
   protected getElements(): TypeDeclaration[] {
-    return cache.get(this.project, SOLE_POPULATION, () => {
-      const elements: TypeDeclaration[] = []
-      for (const sf of this.project.getSourceFiles()) {
-        elements.push(...sf.getInterfaces())
-        elements.push(...sf.getTypeAliases())
-      }
-      return elements
-    })
+    return notJudgedByTheEngine('TypeRuleBuilder.getElements()')
   }
 
   // --- Type-specific predicates ---
@@ -162,11 +155,6 @@ export class TypeRuleBuilder extends RuleBuilder<TypeDeclaration> {
     return this.addCondition(conditionNotExist())
   }
 
-  /** @deprecated Use `haveNameMatching()` after `.should()` instead. */
-  conditionHaveNameMatching(pattern: RegExp): this {
-    return this.addCondition(conditionHaveNameMatching(pattern))
-  }
-
   // --- Member property conditions (plan 0030) ---
 
   /**
@@ -230,6 +218,7 @@ export class TypeRuleBuilder extends RuleBuilder<TypeDeclaration> {
    * After `.should()`: assert matched types have names matching the pattern.
    */
   haveNameMatching(pattern: RegExp | string): this {
+    refusedAsJavaScriptRefuses(pattern)
     const regex = typeof pattern === 'string' ? new RegExp(pattern) : pattern
     return this.dualUse(conditionHaveNameMatching(regex), identityHaveNameMatching(pattern))
   }
@@ -274,6 +263,7 @@ export class TypeRuleBuilder extends RuleBuilder<TypeDeclaration> {
     return this.dualUse(conditionResideInFolder(glob), identityResideInFolder(glob))
   }
 }
+nativeSteps(TypeRuleBuilder)
 
 /**
  * Entry point for rules on interface and type alias declarations.
@@ -289,5 +279,7 @@ export class TypeRuleBuilder extends RuleBuilder<TypeDeclaration> {
  *   .check()
  */
 export function types(p: ArchProject): TypeRuleBuilder {
-  return new TypeRuleBuilder(p)
+  return nativeCalled('types', '@nielspeter/eess-ts', nativePassed([p]), () => {
+    return new TypeRuleBuilder(p)
+  })
 }

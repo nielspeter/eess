@@ -1,4 +1,4 @@
-// Core — project loader
+export * from './native-glue.js' // Core — project loader
 export { project, workspace, resetProjectCache } from './core/project.js'
 export { checkAll } from './core/check-all.js'
 export type { ArchProject } from './core/project.js'
@@ -149,7 +149,6 @@ export {
   collectFunctions,
   fromFunctionDeclaration,
   fromFunctionInitializerDeclaration,
-  fromArrowVariableDeclaration,
   fromMethodDeclaration,
 } from './models/arch-function.js'
 export type { FunctionCollectionOptions, FunctionKind } from './models/arch-function.js'
@@ -581,3 +580,7 @@ export type { StrictFamilyFlag } from './tsconfig/strict-family.js'
 // `ReportMode`: `'builders'` suppresses the run instead of choosing an emission
 // mode, and the kernel's `finishPreset` must never receive it.
 export type { PresetDelivery } from './presets/shared.js'
+
+// The native host glue (finding 4749): loaded before anything of the package runs, by this entry as
+// by every other. A re-export of nothing, so this barrel stays one of re-exports only.
+export {} from './native-glue.js'

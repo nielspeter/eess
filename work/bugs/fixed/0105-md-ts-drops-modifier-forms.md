@@ -215,7 +215,7 @@ Deferred — each re-homed, none left with this record:
   create the hole (the text-level check always accepted modifier text) but it
   makes the strong gate agree with it. **→ [0116](../0116-gated-row-resolves-against-a-skipped-test.md)**.
 - **`extractTestDefs` and `itTitles` are now the same four-step reader**,
-  differing only in callee set and whether `line` is kept. **→ [0115](../0115-two-test-definition-readers.md)**.
+  differing only in callee set and whether `line` is kept. **→ [0115](./0115-two-test-definition-readers.md)**.
 
 **Not dogfooded.** This repo's own `check:crossval` does not exercise the new
 behaviour: its three ADR citations are all plain `it(`, and `packages/ts` holds
