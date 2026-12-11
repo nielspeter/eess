@@ -6,10 +6,10 @@
  * spread, so a rule with more violations than that crashed the run where it should report them.
  * Each path below carries `MANY` violations of one rule, past the limit with room to spare.
  *
- * Each test has a budget of 30 s, past vitest's 5 s: the engine takes about 8 µs a violation where
- * stock 8595143 took 0.3 µs (finding 6184), so one rule of `MANY` is judged in 1.5 to 1.8 s on a
- * 12-thread desktop and in 2.2 to 2.8 s on a CI runner; the last test judges two, 3.5 s on the
- * desktop and over 5 s on the runner.
+ * Each test has a budget of 30 s, past vitest's 5 s: the engine takes about 5 µs a violation where
+ * stock 8595143 took 0.3 µs (finding 6184), so one rule of `MANY` is judged in about 1 s on a
+ * 12-thread desktop (1.5 to 1.8 s before 6184's first fix, 2.2 to 2.8 s then on a CI runner); the
+ * last test judges two, 2.3 s on the desktop, which on a runner leaves too little of vitest's 5 s.
  */
 import { describe, expect, it } from 'vitest'
 import {
