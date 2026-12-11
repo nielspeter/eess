@@ -12,10 +12,18 @@ use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-/// A repository under the test's own temporary folder, its `files` written, `locked` unreadable.
+#[path = "../../../conformance/replay/scratch.rs"]
+mod scratch;
+
+/// Where this test stages: outside the checkout, in its own folder of the user's cache
+/// (`conformance/replay/scratch.rs`, finding 6132).
+fn stage_root() -> PathBuf {
+    scratch::scratch(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../../.."))
+}
+
+/// A repository in the test's stage, its `files` written, `locked` unreadable.
 fn repository(name: &str, files: &[(&str, &str)], locked: &str) -> Option<PathBuf> {
-    let root = Path::new(env!("CARGO_TARGET_TMPDIR"))
-        .join(format!("unreadable-{name}-{}", std::process::id()));
+    let root = stage_root().join(format!("unreadable-{name}-{}", std::process::id()));
     let _ = fs::remove_dir_all(&root);
     for (rel, text) in files {
         let path = root.join(rel);

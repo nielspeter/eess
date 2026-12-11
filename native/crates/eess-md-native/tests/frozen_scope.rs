@@ -7,12 +7,20 @@
     reason = "an integration test: what it cannot set up stops it"
 )]
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::process::Command;
 
+#[path = "../../../conformance/replay/scratch.rs"]
+mod scratch;
+
+/// Where this test stages: outside the checkout, in its own folder of the user's cache
+/// (`conformance/replay/scratch.rs`, finding 6132).
+fn stage_root() -> PathBuf {
+    scratch::scratch(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../../.."))
+}
+
 fn gate(format: Option<&str>) -> (Option<i32>, String, String) {
-    let root =
-        Path::new(env!("CARGO_TARGET_TMPDIR")).join(format!("frozen-scope-{}", std::process::id()));
+    let root = stage_root().join(format!("frozen-scope-{}", std::process::id()));
     std::fs::create_dir_all(root.join("work")).expect("a folder");
     std::fs::write(root.join("work/a.md"), "# A\n").expect("a file");
     let mut command = Command::new(env!("CARGO_BIN_EXE_eess-md-native"));

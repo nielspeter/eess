@@ -18,6 +18,9 @@ use std::process::{Command, Stdio};
 
 const STOCK: &str = "8595143";
 
+#[path = "../../../conformance/replay/scratch.rs"]
+mod scratch;
+
 fn repo_root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..")
 }
@@ -32,8 +35,7 @@ fn stage(name: &str, stripped: bool) -> PathBuf {
         std::env::var_os("EESS_ROOT").map_or_else(|| root.join("native/eess-stock"), PathBuf::from);
     let patch = root.join("proto/host-glue/eess-8595143-stripped-full.patch");
     let own = stripped && !patch.is_file();
-    let dir = Path::new(env!("CARGO_TARGET_TMPDIR"))
-        .join(format!("assembled-tree-{name}-{}", std::process::id()));
+    let dir = scratch::scratch(&root).join(format!("assembled-tree-{name}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).expect("a folder");
     let mut archive = Command::new("git")

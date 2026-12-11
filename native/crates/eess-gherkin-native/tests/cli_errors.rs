@@ -9,14 +9,23 @@
     reason = "an integration test: a request it cannot write or a binary it cannot start stops it"
 )]
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
 const BIN: &str = env!("CARGO_BIN_EXE_eess-gherkin-native");
 
-/// A folder of this test's own under the target directory, emptied.
+#[path = "../../../conformance/replay/scratch.rs"]
+mod scratch;
+
+/// Where this test stages: outside the checkout, in its own folder of the user's cache
+/// (`conformance/replay/scratch.rs`, finding 6132).
+fn stage_root() -> PathBuf {
+    scratch::scratch(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../../.."))
+}
+
+/// A folder of this test's own in its stage, emptied.
 fn scratch(name: &str) -> PathBuf {
-    let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join(format!("gherkin-cli-errors-{name}"));
+    let dir = stage_root().join(format!("gherkin-cli-errors-{name}"));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).expect("the scratch folder");
     dir

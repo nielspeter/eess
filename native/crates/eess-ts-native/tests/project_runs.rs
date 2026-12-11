@@ -141,7 +141,7 @@ fn ts_adopter_projects_replayed() {
 /// The guard names a checkout that moved from its recorded commit, and is silent where it has not.
 #[test]
 fn a_moved_checkout_fails_by_name() {
-    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR")).join("moved-checkout");
+    let dir = runs::scratch::scratch(&runs::repo_root()).join("moved-checkout");
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     let git = |args: &[&str]| {

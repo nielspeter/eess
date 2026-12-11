@@ -14,6 +14,15 @@ use std::process::Command;
 
 use serde_json::Value;
 
+#[path = "../../../conformance/replay/scratch.rs"]
+mod scratch;
+
+/// Where this test stages: outside the checkout, in its own folder of the user's cache
+/// (`conformance/replay/scratch.rs`, finding 6132).
+fn stage_root() -> PathBuf {
+    scratch::scratch(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../../.."))
+}
+
 fn recorded() -> Value {
     let path = Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../../conformance/cases/duplicate-bodies/body-kinds.json");
@@ -23,7 +32,7 @@ fn recorded() -> Value {
 
 /// `eess-ts-native body-kinds <file>` over this text, written under its own name in `folder`.
 fn body_kinds(folder: &str, name: &str, text: &str) -> Value {
-    let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join(folder);
+    let dir = stage_root().join(folder);
     std::fs::create_dir_all(&dir).expect("the folder");
     let file = dir.join(name);
     std::fs::write(&file, text).expect("the file");

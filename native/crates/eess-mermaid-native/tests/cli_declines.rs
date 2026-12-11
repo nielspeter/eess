@@ -19,9 +19,18 @@ const BIN: &str = env!("CARGO_BIN_EXE_eess-mermaid-native");
 const RULES: &str = "x.rules.ts";
 const DIAGRAM: &str = "classDiagram\n  class A";
 
-/// A folder of this test's own under the target directory, emptied, with a `plans` folder in it.
+#[path = "../../../conformance/replay/scratch.rs"]
+mod scratch;
+
+/// Where this test stages: outside the checkout, in its own folder of the user's cache
+/// (`conformance/replay/scratch.rs`, finding 6132).
+fn stage_root() -> PathBuf {
+    scratch::scratch(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../../.."))
+}
+
+/// A folder of this test's own in its stage, emptied, with a `plans` folder in it.
 fn scratch(name: &str) -> PathBuf {
-    let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join(format!("mermaid-declines-{name}"));
+    let dir = stage_root().join(format!("mermaid-declines-{name}"));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(dir.join("plans")).expect("the scratch folder");
     dir

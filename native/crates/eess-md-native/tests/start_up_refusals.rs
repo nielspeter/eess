@@ -9,12 +9,20 @@
     reason = "an integration test: what it cannot set up stops it"
 )]
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::process::Command;
 
+#[path = "../../../conformance/replay/scratch.rs"]
+mod scratch;
+
+/// Where this test stages: outside the checkout, in its own folder of the user's cache
+/// (`conformance/replay/scratch.rs`, finding 6132).
+fn stage_root() -> PathBuf {
+    scratch::scratch(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../../.."))
+}
+
 fn gate(name: &str, sabotage: &str, format: Option<&str>) -> (Option<i32>, String, String) {
-    let root = Path::new(env!("CARGO_TARGET_TMPDIR"))
-        .join(format!("start-up-{name}-{}", std::process::id()));
+    let root = stage_root().join(format!("start-up-{name}-{}", std::process::id()));
     // A document in each root and under each frozen glob that must mark one, so the corpus is read
     // as far as the site profile's check (an empty root or frozen glob refuses first).
     for doc in [

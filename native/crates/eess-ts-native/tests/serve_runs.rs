@@ -27,6 +27,18 @@ use serde_json::{Value, json};
 
 const BIN: &str = env!("CARGO_BIN_EXE_eess-ts-native");
 
+#[path = "../../../conformance/replay/scratch.rs"]
+mod scratch;
+
+/// Where this test stages: outside the checkout, in its own folder of the user's cache
+/// (`conformance/replay/scratch.rs`, finding 6132). A case's project is judged as TypeScript loads
+/// it, and TypeScript reads above it: under `nodenext` the nearest `package.json`'s `type` decides
+/// whether `import 'bar'` may resolve to `bar/index.d.ts`, so a stage inside eess's checkout (whose
+/// `package.json` says `module`) answered `nodenext-type-roots` otherwise than recorded.
+fn stage_root() -> PathBuf {
+    scratch::scratch(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../../.."))
+}
+
 fn conformance() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../conformance")
 }
@@ -112,7 +124,7 @@ fn every_recorded_loader_rule_is_judged_with_eess_ts_finding_count() {
             .get(format!("{label} · check · {id}"))
             .map(|d| (d["answer"]["count"].clone(), d["record"].clone()))
     };
-    let scratch = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("serve-loader");
+    let scratch = stage_root().join("serve-loader");
     let mut rules = 0;
     for case in cases["cases"].as_array().expect("cases") {
         let label = case["label"].as_str().expect("label");
@@ -213,7 +225,7 @@ fn a_preset_call_expands_to_what_eess_ts_built() {
 
 #[test]
 fn what_serve_cannot_judge_is_answered_with_the_reason() {
-    let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("serve-reasons");
+    let dir = stage_root().join("serve-reasons");
     std::fs::create_dir_all(&dir).expect("the folder");
     let missing = dir.join("no-such/tsconfig.json");
     let rule = json!({ "id": "r", "plan": { "chain": [
@@ -254,7 +266,7 @@ fn what_serve_cannot_judge_is_answered_with_the_reason() {
 
 #[test]
 fn a_preset_call_with_options_this_engine_cannot_read_is_declined_by_its_reason() {
-    let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("serve-preset-reasons");
+    let dir = stage_root().join("serve-preset-reasons");
     std::fs::create_dir_all(&dir).expect("the folder");
     let project = json!({ "chain": [{ "name": "project", "from": "@nielspeter/eess-ts", "args": ["tsconfig.json"] }] });
     let layers = json!({ "a": "src/a/**" });
