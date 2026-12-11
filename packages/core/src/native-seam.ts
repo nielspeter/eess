@@ -121,9 +121,9 @@ function isBinding(v: unknown): v is Binding {
  * called only where one is named (finding 6202: a rule's subject is its `describeRule()`, which
  * stock calls once a terminal, where it reads it).
  */
-export type Subject = string | (() => string)
+type Subject = string | (() => string)
 /** A {@link Subject}'s text. */
-export function subjectText(subject: Subject): string {
+function subjectText(subject: Subject): string {
   return typeof subject === 'string' ? subject : subject()
 }
 
