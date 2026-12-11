@@ -99,6 +99,23 @@ pub struct RuleContext {
     pub expect_all_excluded: bool,
 }
 
+/// `ctx.describe?.()`: where the host describes the rule ([`MemberWriter::describes`], finding
+/// 6202), what its `describe()` answers now, after what was written before, or what it threw; else
+/// the rule's sentence the context holds. Called each time the filters read it, as stock calls it.
+pub fn described(
+    ctx: &RuleContext,
+    session: &Session,
+    writer: Option<&dyn MemberWriter>,
+) -> Result<Option<String>, Thrown> {
+    match writer.filter(|w| w.describes()) {
+        Some(w) => {
+            w.before(&session.writes_in_order());
+            w.describe()
+        }
+        None => Ok(ctx.describe.clone()),
+    }
+}
+
 /// Where the two copies of `applyFilters` differ.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Flavor {
@@ -321,7 +338,25 @@ pub fn apply_filters_with(
             receipt_kept: false,
         };
     }
-    result.extend(refused_waivers(session, ctx, read.refusals, writer));
+    // `ctx.describe?.()` once here, as stock's scan reads it for a refused file's finding.
+    let described = match described(ctx, session, writer) {
+        Ok(described) => described,
+        Err(thrown) => {
+            session.raise(thrown);
+            return Filtered {
+                kept: Vec::new(),
+                waived_by_comment: Vec::new(),
+                receipt_kept: false,
+            };
+        }
+    };
+    result.extend(refused_waivers(
+        session,
+        ctx,
+        described.as_deref(),
+        read.refusals,
+        writer,
+    ));
     if session.has_raised() {
         return Filtered {
             kept: Vec::new(),
@@ -399,6 +434,7 @@ fn exclude(
     flavor: Flavor,
     writer: Option<&dyn MemberWriter>,
 ) {
+    let host = writer;
     let mut matched: HashSet<usize> = HashSet::new();
     let mut refused: HashSet<usize> = HashSet::new();
     let mut cycle_edges: Vec<(usize, BTreeSet<Vec<u16>>)> = Vec::new();
@@ -480,6 +516,7 @@ fn exclude(
         produced,
         result.is_empty(),
         &matched,
+        host,
     ));
 }
 
@@ -500,6 +537,7 @@ pub(crate) fn excluded_said(
     produced: usize,
     emptied: bool,
     matched: &Matched,
+    writer: Option<&dyn MemberWriter>,
 ) -> Option<Violation> {
     let Matched {
         matched,
@@ -508,15 +546,24 @@ pub(crate) fn excluded_said(
     } = matched;
     // Every finding the rule produced was excluded (eess bug 0233): unless declared, a finding.
     // A configuration finding left beside them already fails the rule by name.
-    let all_excluded = (produced > 0 && !ctx.expect_all_excluded && emptied).then(|| {
+    let all_excluded = if produced > 0 && !ctx.expect_all_excluded && emptied {
+        let described = match described(ctx, session, writer) {
+            Ok(described) => described,
+            Err(thrown) => {
+                session.raise(thrown);
+                return None;
+            }
+        };
         let facts = crate::vacuity::RuleFacts {
-            rule: ctx.describe.as_deref(),
+            rule: described.as_deref(),
             id: ctx.id.as_deref(),
             class_name: "",
             reason: ctx.reason.as_deref(),
         };
-        crate::vacuity::all_excluded_violation(&facts, produced)
-    });
+        Some(crate::vacuity::all_excluded_violation(&facts, produced))
+    } else {
+        None
+    };
     let rule_id = ctx.id.as_deref().unwrap_or("unnamed");
     for (index, pattern) in ctx.exclusions.iter().enumerate() {
         let shown = pattern.display();
@@ -954,6 +1001,10 @@ pub(crate) fn say_no_id(
     comments: &[ExclusionComment],
     writer: Option<&dyn MemberWriter>,
 ) {
+    // Said only where a file holds waivers, and only then is the rule described (`ctx.describe?.()`).
+    if comments.is_empty() {
+        return;
+    }
     let mut by_file: Vec<(&str, Vec<u32>)> = Vec::new();
     for c in comments {
         match by_file.iter_mut().find(|(f, _)| *f == c.file) {
@@ -961,7 +1012,14 @@ pub(crate) fn say_no_id(
             None => by_file.push((&c.file, vec![c.line])),
         }
     }
-    let label = match ctx.describe.as_deref() {
+    let described = match described(ctx, session, writer) {
+        Ok(described) => described,
+        Err(thrown) => {
+            session.raise(thrown);
+            return;
+        }
+    };
+    let label = match described.as_deref() {
         Some(described) if described != "unnamed" && !described.is_empty() => {
             Some(one_line(described))
         }
@@ -1044,6 +1102,7 @@ pub(crate) fn undocumented_findings(
 pub(crate) fn refused_waivers(
     session: &mut Session,
     ctx: &RuleContext,
+    described: Option<&str>,
     refusals: Vec<(String, String, String)>,
     writer: Option<&dyn MemberWriter>,
 ) -> Vec<Violation> {
@@ -1051,10 +1110,9 @@ pub(crate) fn refused_waivers(
         return Vec::new();
     }
     let rule_name = ctx.id.clone().unwrap_or_else(|| {
-        ctx.describe
-            .clone()
+        described
             .filter(|d| !d.is_empty())
-            .unwrap_or_else(|| "unnamed".to_string())
+            .map_or_else(|| "unnamed".to_string(), str::to_string)
     });
     let mut out = Vec::with_capacity(refusals.len());
     for (file, cause, remedy) in refusals {

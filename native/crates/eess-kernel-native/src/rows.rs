@@ -283,7 +283,7 @@ pub fn apply_filters_rows(
             }
         });
         let emptied = result.is_empty();
-        if let Some(v) = excluded_said(session, ctx, produced, emptied, &matched) {
+        if let Some(v) = excluded_said(session, ctx, produced, emptied, &matched, writer) {
             result.push(Row::Made(Box::new(v)));
         }
     }
@@ -351,7 +351,15 @@ pub fn apply_filters_rows(
     if session.has_raised() {
         return RowsFiltered::ended(false);
     }
-    let refused = refused_waivers(session, ctx, read.refusals, writer);
+    // `ctx.describe?.()` once here, as stock's scan reads it for a refused file's finding.
+    let described = match crate::filters::described(ctx, session, writer) {
+        Ok(described) => described,
+        Err(thrown) => {
+            session.raise(thrown);
+            return RowsFiltered::ended(false);
+        }
+    };
+    let refused = refused_waivers(session, ctx, described.as_deref(), read.refusals, writer);
     result.extend(refused.into_iter().map(|v| Row::Made(Box::new(v))));
     if session.has_raised() {
         return RowsFiltered::ended(false);

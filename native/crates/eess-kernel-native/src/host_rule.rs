@@ -300,6 +300,7 @@ struct Rule {
     class: String,
     describe: String,
     describe_id: Option<String>,
+    describe_asked: bool,
     reason: Option<String>,
     id: Option<String>,
     suggestion: Option<String>,
@@ -315,6 +316,7 @@ impl Rule {
             class: text(plan, "class").unwrap_or_default(),
             describe: text(describe, "rule").unwrap_or_default(),
             describe_id: text(describe, "id"),
+            describe_asked: describe["ask"] == true,
             reason: text(plan, "reason"),
             id: text(plan, "id"),
             suggestion: text(plan, "suggestion"),
@@ -330,13 +332,22 @@ impl Rule {
                 .collect(),
         }
     }
-    fn facts(&self) -> RuleFacts<'_> {
+    fn facts<'a>(&'a self, described: &'a str, id: Option<&'a str>) -> RuleFacts<'a> {
         RuleFacts {
-            rule: Some(&self.describe),
-            id: self.describe_id.as_deref(),
+            rule: Some(described),
+            id,
             class_name: &self.class,
             reason: self.reason.as_deref(),
         }
+    }
+    /// `describeRule()`'s `rule` and `id`: the plan's, or, where the plan asks for them
+    /// (`{"describe": {"ask": true}}`, finding 6202), the host's `describeRule()` called now.
+    fn described(&self, asker: &mut Asker<'_, '_>) -> Result<(String, Option<String>), Stopped> {
+        if !self.describe_asked {
+            return Ok((self.describe.clone(), self.describe_id.clone()));
+        }
+        let said = asker.ask(json!({ "call": "describe" }))?;
+        Ok((text(&said, "rule").unwrap_or_default(), text(&said, "id")))
     }
     fn overrides(&self, hook: &str) -> bool {
         self.hooks.contains(hook)
@@ -1101,38 +1112,61 @@ fn evidenced(
         dead_glob: collected.dead_glob.clone(),
         undecided: collected.undecided,
     };
-    let facts = rule.facts();
-    let finding = if examined == 0 {
+    let made = if examined == 0 {
         if collected.source_empty {
-            Some(zero_loaded_source_violation(&facts))
-        } else if let Some(fault) = &fault {
-            let part = |k: &str| fault.get(k).and_then(Value::as_str).unwrap_or("");
-            Some(cardinality_selector_fault_violation(
-                &facts,
-                part("origin"),
-                part("cause"),
-                part("remedy"),
-            ))
+            Some(Vacuity::ZeroLoaded)
+        } else if let Some(fault) = fault {
+            Some(Vacuity::Fault(fault))
         } else if rule.expect_empty == Some(true) {
             None
         } else if rule.expect_empty == Some(false) {
-            Some(unmet_expect_non_empty_violation(&facts))
+            Some(Vacuity::Unmet)
         } else if asserts_cardinality(asker)? {
             None
         } else if let Some(dead) = &collected.dead_glob {
-            Some(dead_glob_violation(&facts, dead))
+            Some(Vacuity::DeadGlob(dead))
         } else if undecided {
             None
         } else {
-            Some(zero_examined_violation(&facts))
+            Some(Vacuity::Zero)
         }
     } else if rule.expect_empty == Some(true) {
-        Some(expired_expect_empty_violation(&facts, examined))
+        Some(Vacuity::Expired)
     } else {
         None
     };
-    found.extend(finding.map(Found::Made));
+    if let Some(made) = made {
+        // The rule described as the finding is made (`facts.describeRule()`, finding 6202).
+        let (described, id) = rule.described(asker)?;
+        let facts = rule.facts(&described, id.as_deref());
+        found.push(Found::Made(match made {
+            Vacuity::ZeroLoaded => zero_loaded_source_violation(&facts),
+            Vacuity::Fault(fault) => {
+                let part = |k: &str| fault.get(k).and_then(Value::as_str).unwrap_or("");
+                cardinality_selector_fault_violation(
+                    &facts,
+                    part("origin"),
+                    part("cause"),
+                    part("remedy"),
+                )
+            }
+            Vacuity::Unmet => unmet_expect_non_empty_violation(&facts),
+            Vacuity::DeadGlob(dead) => dead_glob_violation(&facts, dead),
+            Vacuity::Zero => zero_examined_violation(&facts),
+            Vacuity::Expired => expired_expect_empty_violation(&facts, examined),
+        }));
+    }
     Ok((found, evidence))
+}
+
+/// Which vacuity finding a rule's evidence makes ([`evidenced`]).
+enum Vacuity<'a> {
+    ZeroLoaded,
+    Fault(Value),
+    Unmet,
+    DeadGlob(&'a str),
+    Zero,
+    Expired,
 }
 
 /// The rule `plan` describes, judged: the answer line (`eess-kernel-rule-said`). With `"select":

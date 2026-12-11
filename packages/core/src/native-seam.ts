@@ -116,6 +116,17 @@ function isBinding(v: unknown): v is Binding {
 // Reading the engine's answers without a cast (ADR-005): each reader checks what it is given. The
 // dialects read their answers with these (finding 5956 step 11).
 
+/**
+ * What a request is about, as a decline or a fault names it: its text, or a function that makes it,
+ * called only where one is named (finding 6202: a rule's subject is its `describeRule()`, which
+ * stock calls once a terminal, where it reads it).
+ */
+export type Subject = string | (() => string)
+/** A {@link Subject}'s text. */
+export function subjectText(subject: Subject): string {
+  return typeof subject === 'string' ? subject : subject()
+}
+
 /** `v` as an object of named values, or `{}`: how an answer that is not an object is read. */
 export function recordOf(v: unknown): Record<string, unknown> {
   return isRecord(v) ? v : {}
@@ -267,6 +278,9 @@ function dropFaulted(h: object): void {
     if (kept === h) handles[at] = undefined
   })
   if (reporter === h) reporter = undefined
+  nestedReporters.forEach((kept, at) => {
+    if (kept === h) nestedReporters[at] = undefined
+  })
 }
 
 /** A host function the engine calls back (decision 4200 item 3): one JSON text in, one out. */
@@ -468,18 +482,18 @@ function stdoutOf(
   h: Handle,
   text: string,
   dialect: string,
-  subject: string,
+  subject: Subject,
   faulted: string,
 ): string {
   const answer = binding().answered(text)
   if (typeof answer['declined'] === 'string') {
-    decline(dialect, subject, answer['declined'], String(answer['detail']))
+    decline(dialect, subjectText(subject), answer['declined'], String(answer['detail']))
   }
   if (typeof answer['fault'] === 'string') {
     // A fault is a finding against the engine, never a decline (clause 15).
     dropFaulted(h)
     throw new NativeFaultError(
-      `eess-native faulted ${faulted} "${subject}" (${answer['fault']}): ${String(answer['detail'])}${typeof answer['at'] === 'string' ? ` at ${answer['at']}` : ''}`,
+      `eess-native faulted ${faulted} "${subjectText(subject)}" (${answer['fault']}): ${String(answer['detail'])}${typeof answer['at'] === 'string' ? ` at ${answer['at']}` : ''}`,
     )
   }
   return String(answer['stdout'])
@@ -492,7 +506,7 @@ function stdoutOf(
  */
 function ask(
   dialect: string,
-  subject: string,
+  subject: Subject,
   request: Record<string, unknown>,
   host?: HostCall,
   texts?: string[],
@@ -550,7 +564,7 @@ export function predicatesSource(program: Int32Array, door: number, matcher: boo
  */
 export function askRead(
   dialect: string,
-  subject: string,
+  subject: Subject,
   request: Record<string, unknown>,
   host?: HostCall,
   texts?: string[],
@@ -595,7 +609,7 @@ export function withHost<T>(
 /** {@link askRead} with the caller's own functions ({@link withHost}). */
 export function askWithHost(
   dialect: string,
-  subject: string,
+  subject: Subject,
   request: Record<string, unknown>,
   answer: HostCall | undefined,
 ): { answer: Record<string, unknown>; thrown: { error: unknown } | undefined } {
@@ -1593,11 +1607,10 @@ function factsOf(
   hooks: Record<string, string>,
 ): Record<string, unknown> {
   const meta = member(builder, '_metadata')
-  const described = call(builder, 'describeRule')
-  const id = member(described, 'id')
   return {
     class: classOf(builder),
-    describe: { rule: member(described, 'rule'), ...(id !== undefined ? { id } : {}) },
+    // Asked for where a finding of the rule's own needs it (`facts.describeRule()`, finding 6202).
+    describe: { ask: true },
     reason: member(builder, '_reason'),
     id: member(meta, 'id'),
     suggestion: member(meta, 'suggestion'),
@@ -1607,6 +1620,13 @@ function factsOf(
       .filter(([, method]) => overrides(builder, base, method))
       .map(([hook]) => hook),
   }
+}
+
+/** `describeRule()`'s `rule` and `id`, called now: what a finding of the rule's own names it by. */
+function describedAnswer(builder: object): Record<string, unknown> {
+  const described = call(builder, 'describeRule')
+  const id = member(described, 'id')
+  return { rule: member(described, 'rule'), ...(id !== undefined ? { id } : {}) }
 }
 
 const HOOKS = {
@@ -1654,6 +1674,7 @@ function judgingOf(builder: object, kind: KernelKind, select = false): Judging {
       },
       answer: (c, returned, reads) => {
         if (c['call'] === 'hook') return hookAnswer(builder, c)
+        if (c['call'] === 'describe') return describedAnswer(builder)
         const collected = call(builder, 'collectViolations')
         const r = arrayOf(collected).filter(isRecord).map(asViolation)
         const from = returned.length
@@ -1762,6 +1783,8 @@ function judgingOf(builder: object, kind: KernelKind, select = false): Judging {
         }
         case 'hook':
           return hookAnswer(builder, c)
+        case 'describe':
+          return describedAnswer(builder)
       }
       return { threw: `the kernel asked a ${String(c['call'])} this rule does not answer` }
     },
@@ -2146,6 +2169,8 @@ function correspondenceJudging(
         }
         case 'hook':
           return hookAnswer(builder, c)
+        case 'describe':
+          return describedAnswer(builder)
       }
       return { threw: `the kernel asked a ${String(c['call'])} this rule does not answer` }
     },
@@ -2192,7 +2217,9 @@ function kernelJudged(
   returned: ArchViolation[],
   reads: ReadAt[] = [],
 ): Record<string, unknown> {
-  const subject = subjectOfBuilder(builder)
+  // Named only where a decline or a fault names it: `describeRule()` is the caller's to override,
+  // and stock calls it where its terminal reads it (finding 6202).
+  const subject = (): string => subjectOfBuilder(builder)
   const { answer, thrown } = askWithHost('eess', subject, { op: 'rule', plan: judging.plan }, (c) =>
     judging.answer(c, returned, reads),
   )
@@ -2204,7 +2231,7 @@ function kernelJudged(
   if (typeof config['subject'] === 'string' && typeof config['message'] === 'string')
     throw new ArchConfigError(config['subject'], config['message'])
   if (answer['judged'] !== true)
-    return decline('eess', subject, 'rule-kind-not-ported', String(answer['reason']))
+    return decline('eess', subject(), 'rule-kind-not-ported', String(answer['reason']))
   return answer
 }
 
@@ -2395,11 +2422,40 @@ interface Done {
 
 /** One request to the kernel, on the run's handle: its answer line, parsed. A decline throws. */
 function kernelAsk(
-  subject: string,
+  subject: Subject,
   request: Record<string, unknown>,
   host?: HostCall,
 ): Record<string, unknown> {
-  const h = reporterHandle()
+  // A request asked while the run's handle judges one (the rule's `describeRule()` its terminal
+  // calls back, finding 6202) is asked on a handle of its depth: the judging one refuses it.
+  const h = reporting === 0 ? reporterHandle() : nestedReporter(reporting)
+  reporting++
+  try {
+    return reported(h, subject, request, host)
+  } finally {
+    reporting--
+  }
+}
+
+/** How many of the kernel's requests are being judged, one inside another's call back. */
+let reporting = 0
+/** The handles a request asked inside another's call back is judged on, by depth. */
+const nestedReporters: (Handle | undefined)[] = []
+function nestedReporter(depth: number): Handle {
+  const kept = nestedReporters[depth]
+  if (kept !== undefined) return kept
+  const made = newHandle()
+  nestedReporters[depth] = made
+  return made
+}
+
+/** {@link kernelAsk} on `h`: its answer line, read. */
+function reported(
+  h: Handle,
+  subject: Subject,
+  request: Record<string, unknown>,
+  host?: HostCall,
+): Record<string, unknown> {
   const body = JSON.stringify({
     version: 'eess-plan/1',
     dialect: 'eess',
@@ -3160,7 +3216,8 @@ function ruleData(ctx: FilterContext): Record<string, unknown> {
     reason: ctx.reason,
     suggestion: ctx.metadata?.suggestion,
     docs: ctx.metadata?.docs,
-    describe: ctx.describe?.(),
+    // Asked for where the kernel's filters read it, as stock's do (finding 6202).
+    ...(ctx.describe === undefined ? {} : { describe: { ask: true } }),
     exclusions: (ctx.exclusions ?? []).map((p) =>
       typeof p === 'string' ? { text: p } : { regex: p.source, flags: p.flags },
     ),
@@ -3175,7 +3232,7 @@ function ruleData(ctx: FilterContext): Record<string, unknown> {
  */
 export function optionsData(
   dialect: string,
-  subject: string,
+  subject: Subject,
   options: CheckOptions | undefined,
   baselineOf: (b: unknown) => Record<string, unknown> | undefined,
   callable = false,
@@ -3187,7 +3244,7 @@ export function optionsData(
     if (data === undefined && !callable) {
       decline(
         dialect,
-        subject,
+        subjectText(subject),
         'value-not-data',
         'a check option `baseline` that is not a Baseline eess made (a hand-written `filterNew`)',
       )
@@ -3203,7 +3260,7 @@ export function optionsData(
     else
       decline(
         dialect,
-        subject,
+        subjectText(subject),
         'value-not-data',
         'a check option `diff` that is not a DiffFilter eess made (a hand-written `filterToChanged`)',
       )
@@ -3257,6 +3314,33 @@ function callerFilters(
   return { host, threw: () => threw }
 }
 
+/**
+ * The rule's `describe()` the kernel's terminal asks for where its filters read it (`{ call:
+ * 'describe', before }`, finding 6202): what the terminal wrote before it made first, then the
+ * caller's `describeRule()` called now, as stock's `applyFilters` calls it there. What it throws is
+ * kept, to be thrown where eess's own call let it through. Every other call is `host`'s.
+ */
+function describing(
+  ctx: FilterContext,
+  host?: HostCall,
+): { host: HostCall; threw: () => { error: unknown } | undefined } {
+  let threw: { error: unknown } | undefined
+  const answer: HostCall = (call) => {
+    if (call['call'] !== 'describe')
+      return host === undefined
+        ? { threw: `not a call this terminal answers: ${String(call['call'])}` }
+        : host(call)
+    written(doneOf({ writes: call['before'] }).writes)
+    try {
+      return { value: ctx.describe?.() ?? null }
+    } catch (error) {
+      threw = { error }
+      throw error
+    }
+  }
+  return { host: answer, threw: () => threw }
+}
+
 /** Receipts a native engine judged: the only ones a terminal hands the native kernel. */
 const nativeReceipts = new WeakMap<object, true>()
 
@@ -3266,7 +3350,7 @@ const nativeReceipts = new WeakMap<object, true>()
  * 5758); `host` answers the rest of its calls.
  */
 function asked(
-  subject: string,
+  subject: Subject,
   receipt: readonly ArchViolation[],
   request: Record<string, unknown>,
   host?: HostCall,
@@ -3368,7 +3452,7 @@ function readsNoCode(o: unknown, key: string): boolean {
  * answers the rest of its calls.
  */
 function heldAsked(
-  subject: string,
+  subject: Subject,
   held: unknown[],
   request: Record<string, unknown>,
   host?: HostCall,
@@ -3434,7 +3518,7 @@ function terminalRequest(
     // it, and what looking up a `file` that is no text throws first is Node's (`notAPath`).
     ...(registry === undefined ? {} : { registry }),
     ...(unread === undefined ? {} : { notAPath: unread }),
-    ...optionsData('eess', subjectOf(ctx), options, kernelBaseline, true),
+    ...optionsData('eess', () => subjectOf(ctx), options, kernelBaseline, true),
   }
 }
 
@@ -3448,7 +3532,19 @@ export function nativeFiltered(
   receipt: readonly ArchViolation[],
   ctx: FilterContext,
 ): ArchViolation[] {
-  const done = asked(subjectOf(ctx), receipt, terminalRequest('violations', receipt, ctx))
+  const described = describing(ctx)
+  let done: Done
+  try {
+    done = asked(
+      () => subjectOf(ctx),
+      receipt,
+      terminalRequest('violations', receipt, ctx),
+      described.host,
+    )
+  } catch (error) {
+    // What the rule's `describe()` threw, thrown as stock's `applyFilters` let it through.
+    throw described.threw()?.error ?? error
+  }
   written(done.writes)
   countReported('eess violations')
   return violationsOf(receipt, done.result?.violations ?? [])
@@ -3475,18 +3571,20 @@ export function nativeExecuted(
   options?: CheckOptions,
 ): ArchViolation[] {
   const callers = callerFilters(receipt, options)
+  const described = describing(ctx, callers.host)
   let done: Done
   try {
     done = asked(
-      subjectOf(ctx),
+      () => subjectOf(ctx),
       receipt,
       terminalRequest(terminal, receipt, ctx, options),
-      callers.host,
+      described.host,
       options,
     )
   } catch (error) {
-    // What a check option the caller wrote threw, thrown as eess's own call let it through.
-    throw callers.threw()?.error ?? error
+    // What a check option the caller wrote, or the rule's `describe()`, threw, thrown as eess's
+    // own call let it through.
+    throw callers.threw()?.error ?? described.threw()?.error ?? error
   }
   written(done.writes)
   countReported(`eess ${terminal}`)

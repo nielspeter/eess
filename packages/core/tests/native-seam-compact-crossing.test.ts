@@ -250,10 +250,13 @@ describe('a rule’s findings read once where its condition returns them (findin
 
   it('reads them again at the terminal after a describeRule() of the caller’s', () => {
     const again = counted(true)
-    // Read where the condition returned them, and again after the caller's code renamed them.
+    // Read where the condition returned them, and again at the terminal, before its request; the
+    // caller's `describeRule()` runs inside the request where stock's `applyFilters` calls it,
+    // after the filters read the findings and before the report does: the findings it renames are
+    // returned renamed, and reported as the terminal read them (finding 6202).
     expect(again.reads).toBe(4)
     expect(again.violations).toEqual(['renamed', 'renamed'])
-    expect(again.check).toEqual(['— renamed', '— renamed'])
+    expect(again.check).toEqual(['— E0', '— E1'])
   })
 })
 
