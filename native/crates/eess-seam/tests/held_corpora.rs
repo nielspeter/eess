@@ -4,7 +4,9 @@
 //! small part, not what the rules read of its documents again: before the fix each held corpus
 //! scanned every document for each mention pattern again, kept its proposals' trees for the field
 //! readers, and a text corpus held three copies of its texts. Measured by the process's peak
-//! resident memory, so this target runs alone in its process.
+//! resident memory, so this target runs alone in its process. It reads that from `/proc`, so it is
+//! Linux's only, as `threads.rs` is (elsewhere its helpers would be unused).
+#![cfg(target_os = "linux")]
 #![expect(
     clippy::unwrap_used,
     reason = "an integration test: its helpers outside #[test] functions stop the test on what they cannot read"
