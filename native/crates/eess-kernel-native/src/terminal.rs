@@ -343,7 +343,7 @@ pub fn execute_check(
     if kept.is_empty() {
         return Ok(());
     }
-    let thrown = kept.clone();
+    let filtered = kept.len();
     // `collectResult(filtered, { examined, sourceEmpty, declaredEmpty, deadGlob, undecided })`:
     // every part of the evidence but `notRun`.
     let reported = CollectResult {
@@ -354,14 +354,18 @@ pub fn execute_check(
         }),
     };
     // `reportViolations`: the receipt goes through the evidence gate again before it prints, and
-    // throws by itself for an emitter's own finding.
-    report_violations_with(
+    // throws by itself for an emitter's own finding. The gate keeps what it is given, in order, and
+    // only appends, so what is thrown is the first `filtered` of what it reported (not a copy made
+    // before: finding 6184, a copy of every finding of a large rule).
+    let mut thrown = report_violations_with(
         session,
         reported,
         options.format,
         ctx.reason.as_deref(),
         options.writer,
-    )?;
+    )?
+    .violations;
+    thrown.truncate(filtered);
     Err(RuleError {
         violations: thrown,
         reason: ctx.reason.clone(),

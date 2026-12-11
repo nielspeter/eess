@@ -49,71 +49,116 @@ pub fn ansi(helper: &str, on: bool, text: &str) -> Option<String> {
     Some(wrap(on, code, reset, text))
 }
 
-fn named_rule(v: &Violation) -> String {
-    match &v.rule_id {
-        Some(id) if *id != v.rule => format!("{id} — {}", v.rule),
-        _ => v.rule.clone(),
-    }
-}
-
 fn truthy(text: &Option<String>) -> Option<&str> {
     text.as_deref().filter(|t| !t.is_empty())
 }
 
+/// `formatSingleViolation`, written onto the end of `out` (finding 6184: a report of 100,000
+/// findings made each of its pieces a text of its own, then joined them twice). `last` keeps the
+/// last `file` and the path it is written as, which the findings of one file share.
 fn single(
+    out: &mut String,
     v: &Violation,
-    index: usize,
-    total: usize,
+    (index, total): (usize, usize),
     reason: Option<&str>,
     options: &FormatOptions,
-) -> Result<String, Thrown> {
+    last: &mut Option<(String, String)>,
+) -> Result<(), Thrown> {
+    use std::fmt::Write as _;
     let c = options.color;
-    let (bold, dim) = (|t: &str| wrap(c, 1, 22, t), |t: &str| wrap(c, 2, 22, t));
-    let counter = bold(&wrap(
-        c,
-        31,
-        39,
-        &format!("Architecture Violation [{} of {total}]", index + 1),
-    ));
-    let rule_line = format!("  {} {}", dim("Rule:"), named_rule(v));
+    // bold(red(`Architecture Violation [i of n]`))
+    if c {
+        out.push_str("\x1b[1m\x1b[31m");
+    }
+    let _ = write!(out, "Architecture Violation [{} of {total}]", index + 1);
+    if c {
+        out.push_str("\x1b[39m\x1b[22m");
+    }
+    out.push_str("\n\n  ");
+    push_wrapped(out, c, 2, 22, "Rule:");
+    out.push(' ');
+    match &v.rule_id {
+        Some(id) if *id != v.rule => {
+            let _ = write!(out, "{id} — {}", v.rule);
+        }
+        _ => out.push_str(&v.rule),
+    }
+    out.push_str("\n\n");
     // Each member as the host's object holds it (finding 5735), one it holds written there, in
     // the template's order (finding 5758): `${v.message}`, `String(v.line)`, `${v.element}`.
     let w = options.writer;
     let message = v.text_of("message", &v.message, Writing::Template, w)?;
     // `v.file ? … : …`: a `file` the host holds that is falsy (`0n`) is no location (finding 5874).
-    let location = if v.file_is_falsy() {
-        format!("  {message}")
+    if v.file_is_falsy() {
+        out.push_str("  ");
+        out.push_str(&message);
     } else {
         // `path.relative(cwd, v.file) + ':' + String(v.line)`: a `file` the host holds is read
         // there by the host (finding 5864).
         let relative = match v.held("file") {
             Some(_) => v.text_of("file", "", Writing::Relative, w)?,
-            None => paths::relative(options.base, options.cwd, &v.file),
+            None => match last {
+                Some((file, relative)) if *file == v.file => relative.clone(),
+                _ => {
+                    let relative = paths::relative(options.base, options.cwd, &v.file);
+                    *last = Some((v.file.clone(), relative.clone()));
+                    relative
+                }
+            },
         };
         let line = v.text_of("line", &v.line.to_string(), Writing::String, w)?;
-        let at = format!("{relative}:{line}");
         let element = v.text_of("element", &v.element, Writing::Template, w)?;
-        format!(
-            "  {message}\n  {} {} {element}",
-            wrap(c, 36, 39, &at),
-            dim("—")
-        )
-    };
-    let mut parts = vec![counter, String::new(), rule_line, String::new(), location];
+        out.push_str("  ");
+        out.push_str(&message);
+        out.push_str("\n  ");
+        if c {
+            out.push_str("\x1b[36m");
+        }
+        out.push_str(&relative);
+        out.push(':');
+        out.push_str(&line);
+        if c {
+            out.push_str("\x1b[39m");
+        }
+        out.push(' ');
+        push_wrapped(out, c, 2, 22, "—");
+        out.push(' ');
+        out.push_str(&element);
+    }
     if let Some(frame) = truthy(&v.code_frame).filter(|_| options.code_frames) {
-        parts.push(format!("\n{frame}"));
+        out.push_str("\n\n");
+        out.push_str(frame);
     }
     // `v.because ?? reason`: an empty `because` is kept, and then prints nothing.
     if let Some(why) = v.because.as_deref().or(reason).filter(|t| !t.is_empty()) {
-        parts.push(format!("  {} {why}", dim("Why:")));
+        out.push_str("\n  ");
+        push_wrapped(out, c, 2, 22, "Why:");
+        out.push(' ');
+        out.push_str(why);
     }
     if let Some(fix) = truthy(&v.suggestion).filter(|_| !remedy_repeats_message(v)) {
-        parts.push(format!("  {} {fix}", dim("Fix:")));
+        out.push_str("\n  ");
+        push_wrapped(out, c, 2, 22, "Fix:");
+        out.push(' ');
+        out.push_str(fix);
     }
     if let Some(docs) = truthy(&v.docs) {
-        parts.push(format!("  {} {docs}", dim("Docs:")));
+        out.push_str("\n  ");
+        push_wrapped(out, c, 2, 22, "Docs:");
+        out.push(' ');
+        out.push_str(docs);
     }
-    Ok(parts.join("\n"))
+    Ok(())
+}
+
+/// [`wrap`], written onto the end of `out`.
+fn push_wrapped(out: &mut String, on: bool, code: u8, reset: u8, text: &str) {
+    use std::fmt::Write as _;
+    if on {
+        let _ = write!(out, "\x1b[{code}m{text}\x1b[{reset}m");
+    } else {
+        out.push_str(text);
+    }
 }
 
 /// `formatViolations`, or what writing a member the host holds threw (finding 5759).
@@ -123,12 +168,15 @@ pub fn format_violations(
     options: &FormatOptions,
 ) -> Result<String, Thrown> {
     let total = violations.len();
-    Ok(violations
-        .iter()
-        .enumerate()
-        .map(|(i, v)| single(v, i, total, reason, options))
-        .collect::<Result<Vec<_>, _>>()?
-        .join("\n\n"))
+    let mut out = String::new();
+    let mut last = None;
+    for (i, v) in violations.iter().enumerate() {
+        if i > 0 {
+            out.push_str("\n\n");
+        }
+        single(&mut out, v, (i, total), reason, options, &mut last)?;
+    }
+    Ok(out)
 }
 
 /// `formatViolationsPlain`: the text an `ArchRuleError` carries as its message.
