@@ -117,7 +117,9 @@ eess/
 │   ├── ts/                 # @nielspeter/eess-ts — TypeScript dialect (ts-morph); the flagship
 │   ├── mermaid/            # @nielspeter/eess-mermaid — Mermaid class diagrams
 │   ├── md/                 # @nielspeter/eess-md — Markdown corpus (links, pointers, ADR tables)
-│   └── crossvalidate/      # @nielspeter/eess-crossvalidate — bind two dialects, fail on drift
+│   ├── crossvalidate/      # @nielspeter/eess-crossvalidate — bind two dialects, fail on drift
+│   └── binding/            # @nielspeter/eess-binding — the native engine's Node library (no TypeScript)
+├── native/                 # the native engine: the Cargo workspace, its recorded cases (see below)
 ├── scripts/                # check-*.mjs dogfood gates + nonvacuity fixtures
 ├── skills/                 # AI integration layer: eess-adr-author + eess-adr-validate agent skills
 ├── .claude/workflows/      # adr-enforce.mjs — enforced author→validate→fix loop, separate agents (plan 0077)
@@ -130,6 +132,50 @@ eess/
 ├── tsconfig.json
 └── package.json
 ```
+
+## The native engine (`native/`)
+
+Every rule is judged by the Rust engine in `native/` ([ADR-025](./adr/025-the-engines-are-native-and-the-host-languages-write-the-rules.md)),
+called in-process through `@nielspeter/eess-binding` (`packages/binding`). `npm run build` builds
+its library first (`build:native`, `packages/binding/scripts/build.mjs`), so Rust is part of the
+toolchain ([ADR-001](./adr/001-toolchain-node-vitest-eslint-prettier.md)): 1.100.0 with rustfmt and
+clippy, pinned in `native/rust-toolchain.toml` (raise it, `rust-version` in `native/Cargo.toml` and
+nothing else in one deliberate edit). `native/README.md` says what lives where.
+
+- **Commands**, from `native/`: while iterating, one crate and one test target,
+  `cargo clippy -p <crate> --all-targets`, then `cargo test -p <crate> --test <target>` (use clippy,
+  not `cargo check`: the two invalidate each other's cache). Before a pull request: `cargo fmt --check --all`,
+  `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test -p <crate>` for each crate
+  touched, and the ratchets (`code-quality/run.sh report` then `check`; `code-coverage/run.sh tests`,
+  `report`, `check`). The runners read stock eess 8595143 from `native/eess-stock`
+  (`native/README.md`, "Running the cases").
+- **Errors and panics.** No `.unwrap()` or `.expect()` outside tests: `Result` and `?`. Input a user
+  can write never panics (the command lines abort on a panic): it is a finding or a refusal by a named
+  reason, and a refusal never changes a verdict. A true invariant may keep an `expect` under
+  `#[expect(clippy::expect_used, reason = "…")]`; never `#[allow(…)]`. No `panic!`, `todo!`,
+  `unimplemented!` or `dbg!` in finished code. These are denied in `[workspace.lints]`
+  (`native/Cargo.toml`); `native/clippy.toml` lets tests unwrap, expect and panic.
+- **No `unsafe`** without the owner's agreement; any `unsafe` block carries a `// SAFETY:` comment.
+- **Never loosen a lint or silence a warning** to get green, and never delete, `#[ignore]` or weaken a
+  failing test, a recorded case or a comparison: fix the cause.
+- **Vendored crates are not ours** (`native/vendor/regress`, `native/crates/eess-md-native/vendor/markdown`):
+  no lints, no formatting, each patch marked (`eess-native patch N`, `eess-md-native patch N`) and
+  listed where the crate is patched; their licences ship with them.
+- **The oracle** (`native/conformance/SCHEMA.md`): every expected answer names its oracle. A
+  recorded stock answer (eess 8595143) is never edited and never re-recorded from native. An answer
+  that differs from stock on purpose is a decided answer in the `decided.json` beside the case, with
+  the record that decided it, written by running native only in the pull request that changes the
+  engine and names that record; regenerating the decided answers wholesale is refused. A
+  `known-differences.json` holds only limits of the replay, each with its record.
+- **Dependencies**: a new crate is a decision (say what it is for); `native/deny.toml`'s licence
+  allow-list is checked in CI, and `packages/binding/THIRD-PARTY-NOTICES.md` is regenerated
+  (`node packages/binding/scripts/notices.mjs`) with every change to `native/Cargo.lock`.
+- **Releases**: a change under `native/crates`, `native/vendor` or the workspace's Cargo files is a
+  change to `@nielspeter/eess-binding` for `check:release` (RELEASING.md).
+- **Records**: "finding NNNN" under `native/` names a record of the eess-rust lab the engine was
+  built in (`native/README.md`); new work cites this repository's records.
+
+The mutation runs (`code-quality/run.sh mutants`, hours) are a tool run before a release, not a CI job.
 
 ## Common Commands
 
