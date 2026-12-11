@@ -9,9 +9,9 @@
 //! answers it as stock does (the pin would equal stock's), when native's answer is not the pinned
 //! one (the message names the record), when it is not judged, or, on a complete run, when no
 //! comparison is keyed by it (no longer used). The runner prints the pinned comparisons per record.
-//! One reason not to judge is not a failure: [`NAME_REFUSED`], given only where the runner's file
-//! system refused to make a name the case's recording made (macOS's refuse a name that is not
-//! UTF-8); the runner prints how many it met.
+//! Two reasons not to judge are not a failure, each given only where the runner's file system could
+//! not hold the names the case's recording made: [`NAME_REFUSED`] (macOS's refuse a name that is
+//! not UTF-8) and [`NAMES_MERGED`] (macOS's make two names one); the runner prints how many it met.
 //!
 //! Native's answer equals the pinned one as its JSON text does: an object's keys in the same order too
 //! (finding 6128). serde_json keeps the order read (`preserve_order`), but its `Value`s compare
@@ -68,14 +68,23 @@ pub const EESS_TOKEN: &str = "<EESS>";
 
 /// The reason a runner gives, first in its `why`, for a comparison it could not stage because this
 /// file system refuses a name the recording made: the bytes were not UTF-8 and making it failed with
-/// `EILSEQ` (macOS's file systems; Linux's take any bytes). The one reason a decided answer may go
-/// unjudged without failing the runner; any other reason still fails it.
+/// `EILSEQ` (macOS's file systems; Linux's take any bytes). One of the two reasons a decided answer
+/// may go unjudged without failing the runner; any other reason still fails it.
 pub const NAME_REFUSED: &str = "this file system refuses a name that is not UTF-8";
 
-/// Whether `why` is [`NAME_REFUSED`], alone or followed by what was refused.
-fn name_refused(why: &str) -> bool {
-    why.strip_prefix(NAME_REFUSED)
-        .is_some_and(|rest| rest.is_empty() || rest.starts_with(": "))
+/// The other: a name the case wrote is not listed by its own spelling where the runner staged it,
+/// because the file system made it one with another name the recording kept apart (macOS's ignore
+/// case and Unicode normalization: `src/ß` and `src/ss`, `src/api` and `src/Api`), so the staged
+/// project is not the recorded one (finding 6200).
+pub const NAMES_MERGED: &str = "this file system merged two names the case's recording kept apart";
+
+/// The reason `why` is, of [`NAME_REFUSED`] and [`NAMES_MERGED`], alone or followed by what the
+/// file system did; none for any other reason.
+fn file_system_reason(why: &str) -> Option<&'static str> {
+    [NAME_REFUSED, NAMES_MERGED].into_iter().find(|reason| {
+        why.strip_prefix(reason)
+            .is_some_and(|rest| rest.is_empty() || rest.starts_with(": "))
+    })
 }
 
 /// The eess clone the runners read, as its answers name it: `EESS_ROOT`, else the default beside
@@ -211,7 +220,7 @@ impl Decided {
                 continue;
             };
             if let Some(Err(why)) = verdicts.iter().find(|v| v.is_err()) {
-                if !name_refused(why) {
+                if file_system_reason(why).is_none() {
                     problems.push(format!(
                         "  {key} ({record}): DECIDED BUT NOT JUDGED now ({why})"
                     ));
@@ -273,19 +282,24 @@ impl Decided {
                 *by.entry(pin.record.as_str()).or_default() += 1;
             }
         }
-        let refused = self
-            .seen
-            .values()
-            .filter(|s| {
-                s.verdicts
-                    .iter()
-                    .any(|v| v.as_ref().is_err_and(|why| name_refused(why)))
-            })
-            .count();
-        let refused = if refused == 0 {
+        let mut unjudged: BTreeMap<&str, usize> = BTreeMap::new();
+        for seen in self.seen.values() {
+            let reason = seen
+                .verdicts
+                .iter()
+                .find_map(|v| v.as_ref().err().and_then(|why| file_system_reason(why)));
+            if let Some(reason) = reason {
+                *unjudged.entry(reason).or_default() += 1;
+            }
+        }
+        let refused = if unjudged.is_empty() {
             String::new()
         } else {
-            format!(" ({refused} not judged: {NAME_REFUSED})")
+            let each: Vec<String> = unjudged
+                .iter()
+                .map(|(reason, n)| format!("{n} not judged: {reason}"))
+                .collect();
+            format!(" ({})", each.join("; "))
         };
         if by.is_empty() {
             return format!("decided 0 ({} pinned){refused}", self.pins.len());
@@ -463,11 +477,12 @@ fn cut(v: &Value) -> String {
 
 #[cfg(test)]
 mod tests {
-    use super::{Decided, NAME_REFUSED};
+    use super::{Decided, NAME_REFUSED, NAMES_MERGED};
     use serde_json::json;
 
     /// A decided answer not judged fails the runner, unless the reason is that the file system
-    /// refused a name the recording made: that reason exactly, alone or followed by what was refused.
+    /// refused a name the recording made, or merged two it kept apart: that reason exactly, alone
+    /// or followed by what the file system did.
     #[test]
     fn a_decided_answer_goes_unjudged_only_where_the_file_system_refuses_its_name() {
         let root = std::env::temp_dir().join(format!("decided-refused-{}", std::process::id()));
@@ -477,7 +492,9 @@ mod tests {
         let dir = root.join("cases/x");
         std::fs::create_dir_all(&dir).unwrap();
         let pin = json!({ "record": "finding 6075", "cause": "…", "answer": 1 });
-        let keys = ["refused", "alone", "other", "inside", "longer", "judged"];
+        let keys = [
+            "refused", "alone", "merged", "other", "inside", "longer", "judged",
+        ];
         let cases: serde_json::Map<String, serde_json::Value> = keys
             .iter()
             .map(|k| ((*k).to_string(), pin.clone()))
@@ -493,6 +510,8 @@ mod tests {
             format!("{NAME_REFUSED}: /t/d\u{fffd}/in.md: Illegal byte sequence (os error 92)");
         decided.judge("refused", Err(&refused), false, &one);
         decided.judge("alone", Err(NAME_REFUSED), false, &one);
+        let merged = format!("{NAMES_MERGED}: /tmp/eess-locale-FUf2wr/src/ss/odd10.ts");
+        decided.judge("merged", Err(&merged), false, &one);
         decided.judge(
             "other",
             Err("/t/d/in.md: Permission denied (os error 13)"),
@@ -520,7 +539,9 @@ mod tests {
         assert_eq!(problems.lines().count(), 3, "{problems}");
         assert_eq!(
             decided.summary(),
-            format!("decided 6 by record: finding 6075 6 (2 not judged: {NAME_REFUSED})")
+            format!(
+                "decided 7 by record: finding 6075 7 (1 not judged: {NAMES_MERGED}; 2 not judged: {NAME_REFUSED})"
+            )
         );
     }
 
