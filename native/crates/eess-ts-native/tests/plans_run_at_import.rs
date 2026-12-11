@@ -14,6 +14,9 @@
 
 use std::process::Command;
 
+#[path = "../../../conformance/replay/stage_root.rs"]
+mod stage_root;
+
 const PLAN: &str = r#"{
  "file": "selfexec.rules.ts",
  "default": "array",
@@ -25,7 +28,7 @@ const PLAN: &str = r#"{
 
 #[test]
 fn every_command_that_reads_plans_declines_a_rule_file_that_runs_a_rule_at_import() {
-    let dir = std::env::temp_dir().join(format!("eess-ts-runs-at-import-{}", std::process::id()));
+    let dir = stage_root::temp_dir().join(format!("eess-ts-runs-at-import-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let plan = dir.join("selfexec.rules.ts.plan.json");
     std::fs::write(&plan, PLAN).unwrap();

@@ -128,7 +128,8 @@ fn bound(case: &Value, name: &str) -> Verdict {
         .flatten()
         .map(|x| as_plan(x, &mut trees))
         .collect();
-    let scratch = std::env::temp_dir().join(format!("eess-function-cases-{}", std::process::id()));
+    let scratch = rule_support::stage_root::temp_dir()
+        .join(format!("eess-function-cases-{}", std::process::id()));
     let (prefix, tmp) = if trees.is_empty() {
         (String::new(), Vec::new())
     } else {

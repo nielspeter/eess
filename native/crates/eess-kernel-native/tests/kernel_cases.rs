@@ -45,6 +45,8 @@ use serde_json::{Map, Value, json};
 mod known;
 #[path = "../../../conformance/replay/place.rs"]
 mod place;
+#[path = "../../../conformance/replay/stage_root.rs"]
+mod stage_root;
 
 const TOKEN: &str = "<EESS>";
 

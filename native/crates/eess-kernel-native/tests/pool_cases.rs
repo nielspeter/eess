@@ -2,6 +2,9 @@
 //! `tests/eess_pool/record.mjs` from eess-main's packages/core), replayed through their public
 //! functions: the shapes the mutation run found unpinned (finding 5081).
 
+#[path = "../../../conformance/replay/stage_root.rs"]
+mod stage_root;
+
 // In a test module: its helpers unwrap and panic as the tests do (clippy.toml).
 #[cfg(test)]
 mod pool {
@@ -142,8 +145,8 @@ mod pool {
     #[test]
     fn a_diff_git_cannot_give_is_said_and_filters_nothing() {
         for case in eess()["diffs"].as_array().unwrap() {
-            let made =
-                std::env::temp_dir().join(format!("eess-pool-norepo-{}", std::process::id()));
+            let made = crate::stage_root::temp_dir()
+                .join(format!("eess-pool-norepo-{}", std::process::id()));
             let cwd = match case["cwd"].as_str().unwrap() {
                 "(a new temporary folder)" => {
                     std::fs::create_dir_all(&made).unwrap();

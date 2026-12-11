@@ -21,6 +21,8 @@ use serde_json::{Map, Value, json};
 
 #[path = "../../../../conformance/replay/known.rs"]
 pub mod known;
+#[path = "../../../../conformance/replay/stage_root.rs"]
+pub mod stage_root;
 
 pub const TOKEN: &str = "<EESS>";
 
@@ -362,7 +364,7 @@ pub fn run(package: &str, seam: &str, env: &str, judge: &Judge) {
             .map(|p| p.display().to_string())
             .unwrap_or_default()
     });
-    let scratch = std::env::temp_dir().join(format!("eess-rule-cases-{}", std::process::id()));
+    let scratch = stage_root::temp_dir().join(format!("eess-rule-cases-{}", std::process::id()));
     let known: Map<String, Value> = fs::read_to_string(dir.join("known-differences.json"))
         .ok()
         .and_then(|t| serde_json::from_str::<Value>(&t).ok())

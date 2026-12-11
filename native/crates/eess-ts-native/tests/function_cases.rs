@@ -129,7 +129,7 @@ fn generate_baseline(input: &[Value], case: &Value) -> Result<Value, String> {
         .filter(|w| w["op"] == "mkdirSync")
         .filter_map(|w| w["path"].as_str().map(str::to_string))
         .collect();
-    let stage = std::env::temp_dir().join(format!(
+    let stage = stage_root::temp_dir().join(format!(
         "eess-ts-function-cases-baseline-{}-{}",
         std::process::id(),
         case["key"].as_str().unwrap_or_default()
@@ -658,6 +658,8 @@ use serde_json::{Map, Value, json};
 
 #[path = "../../../conformance/replay/known.rs"]
 mod known;
+#[path = "../../../conformance/replay/stage_root.rs"]
+mod stage_root;
 
 const TOKEN: &str = "<EESS>";
 

@@ -18,6 +18,8 @@
     reason = "shared with query_cases.rs; this runner stages no rule plan"
 )]
 mod seam_support;
+#[path = "../../../conformance/replay/stage_root.rs"]
+mod stage_root;
 
 use std::collections::HashMap;
 use std::time::Instant;
@@ -896,7 +898,7 @@ fn element_function_cases() {
     );
     let eess = seam_support::eess_root();
     let scratch =
-        std::env::temp_dir().join(format!("eess-ts-element-cases-{}", std::process::id()));
+        stage_root::temp_dir().join(format!("eess-ts-element-cases-{}", std::process::id()));
     let started = Instant::now();
     std::panic::set_hook(Box::new(|_| {}));
     let mut tally = Tally::new(

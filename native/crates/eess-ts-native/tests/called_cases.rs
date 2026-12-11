@@ -25,6 +25,8 @@ use eess_ts_native::called::{Called, answer, answer_carrying};
 
 #[path = "../../../conformance/replay/known.rs"]
 mod known;
+#[path = "../../../conformance/replay/stage_root.rs"]
+mod stage_root;
 use serde_json::{Value, json};
 
 fn here() -> PathBuf {
@@ -89,7 +91,8 @@ fn untoken_units(value: &mut Value, token: &str, real: &str) {
 fn eess_ts_called_functions_answer_as_stock_eess() {
     let eess = eess_root();
     assert!(!eess.is_empty(), "no eess clone at eess-main (EESS_ROOT)");
-    let scratch = std::env::temp_dir().join(format!("eess-ts-called-cases-{}", std::process::id()));
+    let scratch =
+        stage_root::temp_dir().join(format!("eess-ts-called-cases-{}", std::process::id()));
     std::fs::create_dir_all(&scratch).unwrap();
     let scratch_text = scratch.display().to_string();
     let dir = here().join("../../conformance/cases/ts-called");

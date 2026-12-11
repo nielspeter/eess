@@ -17,6 +17,8 @@
     reason = "shared with element_function_cases.rs; this runner stages no ts-morph project"
 )]
 mod seam_support;
+#[path = "../../../conformance/replay/stage_root.rs"]
+mod stage_root;
 
 use std::collections::HashMap;
 use std::path::Path;
@@ -446,7 +448,8 @@ fn replay(case: &Value, projects: &Value, eess: &str, scratch: &Path, n: usize) 
 fn query_cases() {
     let dir = seam_support::cases_dir("QUERY_CASES", "../../conformance/cases/queries/eess-ts");
     let eess = seam_support::eess_root();
-    let scratch = std::env::temp_dir().join(format!("eess-ts-query-cases-{}", std::process::id()));
+    let scratch =
+        stage_root::temp_dir().join(format!("eess-ts-query-cases-{}", std::process::id()));
     let started = Instant::now();
     std::panic::set_hook(Box::new(|_| {}));
     let mut tally = Tally::new("eess-ts query_cases", seam_support::known(&dir), &dir);

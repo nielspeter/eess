@@ -21,6 +21,8 @@ use serde_json::{Map, Value, json};
 
 #[path = "../../../conformance/replay/known.rs"]
 mod known;
+#[path = "../../../conformance/replay/stage_root.rs"]
+mod stage_root;
 
 const PACKAGE: &str = "eess-gherkin";
 const TOKEN: &str = "<EESS>";
@@ -177,7 +179,7 @@ fn function_cases() {
     let dir = cases_dir();
     let root = eess_root();
     let scratch =
-        std::env::temp_dir().join(format!("eess-gherkin-functions-{}", std::process::id()));
+        stage_root::temp_dir().join(format!("eess-gherkin-functions-{}", std::process::id()));
     let known: Map<String, Value> = fs::read_to_string(dir.join("known-differences.json"))
         .ok()
         .and_then(|t| serde_json::from_str::<Value>(&t).ok())

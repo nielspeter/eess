@@ -43,6 +43,8 @@ use serde_json::{Value, json};
 mod known;
 #[path = "../../../conformance/replay/place.rs"]
 mod place;
+#[path = "../../../conformance/replay/stage_root.rs"]
+mod stage_root;
 
 const FIELDS: [&str; 14] = [
     "rule",
@@ -949,6 +951,68 @@ fn replay(case: &Value, projects: &Value, eess: &str, scratch: &Path, n: usize) 
     }
 }
 
+/// The first field a differing case differs in, recorded and native: what the failure message
+/// names, so that a log alone says what differed (finding 6188).
+fn first_field(reason: &str, detail: &Value) -> String {
+    let at = &detail["at"];
+    let pair = |field: &str, recorded: &Value, native: &Value| {
+        format!("{reason}: `{field}` of finding {at}: recorded {recorded}, native {native}")
+    };
+    if let Some(field) = detail["fields"][0].as_str()
+        && detail.get("recordedFirst").is_some()
+        && detail.get("nativeFirst").is_some()
+    {
+        return pair(
+            field,
+            &detail["recordedFirst"][field],
+            &detail["nativeFirst"][field],
+        );
+    }
+    match reason {
+        "count" => format!(
+            "count: recorded {} finding(s), native {}",
+            detail["recorded"], detail["native"]
+        ),
+        "examined" => pair("examined", &detail["examined"][0], &detail["examined"][1]),
+        "identity" => pair(
+            "identity",
+            &detail["recordedIdentity"],
+            &detail["nativeIdentity"],
+        ),
+        "keys" => pair("keys", &detail["recordedKeys"], &detail["nativeKeys"]),
+        _ => reason.to_string(),
+    }
+}
+
+/// The first write a terminal run differs in, recorded and native (finding 6188).
+fn first_write(detail: &Value) -> String {
+    for stream in ["stdoutWrites", "stderrWrites"] {
+        let (recorded, native) = (
+            detail["recorded"][stream]
+                .as_array()
+                .cloned()
+                .unwrap_or_default(),
+            detail["native"][stream]
+                .as_array()
+                .cloned()
+                .unwrap_or_default(),
+        );
+        if recorded != native {
+            let at = recorded
+                .iter()
+                .zip(&native)
+                .position(|(r, n)| r != n)
+                .unwrap_or(recorded.len().min(native.len()));
+            return format!(
+                "`{stream}` write {at}: recorded {}, native {}",
+                recorded.get(at).unwrap_or(&Value::Null),
+                native.get(at).unwrap_or(&Value::Null)
+            );
+        }
+    }
+    "no write differs".to_string()
+}
+
 #[test]
 fn conformance() {
     let manifest = Path::new(env!("CARGO_MANIFEST_DIR"));
@@ -965,7 +1029,7 @@ fn conformance() {
         .map(|p| p.to_string_lossy().into_owned())
         .unwrap_or_default();
     let only = std::env::var("CONFORMANCE_ONLY").ok();
-    let scratch = std::env::temp_dir().join(format!("eess-conformance-{}", std::process::id()));
+    let scratch = stage_root::temp_dir().join(format!("eess-conformance-{}", std::process::id()));
     let started = Instant::now();
     // A panic in the engine is one case's outcome, not the run's: keep its message off the screen.
     std::panic::set_hook(Box::new(|_| {}));
@@ -1025,6 +1089,9 @@ fn conformance() {
     let mut tally: BTreeMap<&'static str, usize> = BTreeMap::new();
     let mut reasons: BTreeMap<String, usize> = BTreeMap::new();
     let (mut total, mut new_failures, mut known_failures) = (0usize, Vec::new(), 0usize);
+    let strict = std::env::var("CONFORMANCE_STRICT").as_deref() == Ok("1");
+    // What the first failure the run counts differs in, for the failure message (finding 6188).
+    let mut first_difference: Option<String> = None;
     let mut rows: Vec<Value> = Vec::new();
     for name in &names {
         let Ok(text) = std::fs::read_to_string(name) else {
@@ -1066,6 +1133,14 @@ fn conformance() {
                     && !outputs_used.is_decided(&key)
                 {
                     new_failures.push(format!("{key} (what a terminal wrote)"));
+                    if !strict {
+                        first_difference.get_or_insert_with(|| {
+                            format!(
+                                "{key}: what a terminal wrote: {}",
+                                first_write(&run["detail"])
+                            )
+                        });
+                    }
                 }
             }
             if compared.is_none_or(Vec::is_empty) {
@@ -1085,10 +1160,16 @@ fn conformance() {
             match outcome.status {
                 "identical" => {}
                 "different" | "panicked" => {
-                    if known.contains(&key) || known_used.is_decided(&key) {
+                    let listed = known.contains(&key) || known_used.is_decided(&key);
+                    if listed {
                         known_failures += 1;
                     } else {
                         new_failures.push(key.clone());
+                    }
+                    if strict || !listed {
+                        first_difference.get_or_insert_with(|| {
+                            format!("{key}: {}", first_field(&outcome.reason, &outcome.detail))
+                        });
                     }
                 }
                 _ => {
@@ -1137,7 +1218,6 @@ fn conformance() {
     if let Ok(path) = std::env::var("CONFORMANCE_REPORT") {
         std::fs::write(&path, serde_json::to_string(&json!({ "seconds": seconds, "cases": total, "tally": tally, "reasons": reasons, "rows": rows })).unwrap_or_default()).expect("report");
     }
-    let strict = std::env::var("CONFORMANCE_STRICT").as_deref() == Ok("1");
     let failing = if strict {
         count("different") + count("panicked")
     } else {
@@ -1145,13 +1225,14 @@ fn conformance() {
     };
     assert!(
         failing == 0,
-        "{failing} judged case(s) differ from the recorded answer{}; first: {:?}",
+        "{failing} judged case(s) differ from the recorded answer{}; first: {:?}\nthe first difference: {}",
         if strict {
             ""
         } else {
             " and are not in known-differences.json"
         },
-        new_failures.iter().take(10).collect::<Vec<_>>()
+        new_failures.iter().take(10).collect::<Vec<_>>(),
+        first_difference.as_deref().unwrap_or("none")
     );
     known_used.check(only.is_none());
     outputs_used.check(only.is_none());

@@ -23,6 +23,8 @@ mod mention;
 mod re;
 #[path = "md_corpus_reference/receipt.rs"]
 mod receipt;
+#[path = "../../../conformance/replay/stage_root.rs"]
+mod stage_root;
 
 use std::collections::{BTreeSet, HashMap};
 
@@ -102,7 +104,7 @@ fn documents(dir: &std::path::Path) -> Vec<(String, String)> {
 }
 
 fn scratch() -> std::path::PathBuf {
-    let dir = std::env::temp_dir().join(format!("eess-kernel-native-md-{}", std::process::id()));
+    let dir = stage_root::temp_dir().join(format!("eess-kernel-native-md-{}", std::process::id()));
     std::fs::create_dir_all(&dir).expect("scratch");
     dir
 }

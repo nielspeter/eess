@@ -56,8 +56,8 @@ impl Tree {
     /// The tree of `entries`, under a folder of its own named by `key`; `Err` names what could not
     /// be made as the recorder made it (a decline, never a difference).
     pub fn make(entries: &[Value], key: &str) -> Result<Tree, String> {
-        let root =
-            std::env::temp_dir().join(format!("eess-walk-files-{}-{key}", std::process::id()));
+        let root = crate::stage_root::temp_dir()
+            .join(format!("eess-walk-files-{}-{key}", std::process::id()));
         let _ = fs::remove_dir_all(&root);
         fs::create_dir_all(&root).map_err(|e| format!("{}: {e}", root.display()))?;
         let mut tree = Tree {

@@ -23,6 +23,9 @@ use std::process::Command;
 
 use serde_json::{Value, json};
 
+#[path = "../../../conformance/replay/stage_root.rs"]
+mod stage_root;
+
 const FROM: &str = "@nielspeter/eess-ts";
 
 fn here() -> PathBuf {
@@ -116,7 +119,7 @@ fn the_command_line_refuses_a_structural_condition_by_name_and_answers_stock_els
     let eess = eess_root();
     let eess_text = eess.display().to_string();
     let cases = here().join("../../conformance/cases/ts-rule-files");
-    let dir = std::env::temp_dir().join(format!("eess-ts-structural-cli-{}", std::process::id()));
+    let dir = stage_root::temp_dir().join(format!("eess-ts-structural-cli-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let rules = dir.join("case.rules.mjs");
     let plan = dir.join("case.rules.mjs.plan.json");

@@ -30,6 +30,8 @@ use serde_json::{Value, json};
 
 #[path = "../../../conformance/replay/known.rs"]
 mod known;
+#[path = "../../../conformance/replay/stage_root.rs"]
+mod stage_root;
 
 const FIELDS: [&str; 13] = [
     "rule",
@@ -544,7 +546,7 @@ fn element_cases() {
         .map(|p| p.to_string_lossy().into_owned())
         .unwrap_or_default();
     let only = std::env::var("CONFORMANCE_ONLY").ok();
-    let scratch = std::env::temp_dir().join(format!("eess-elements-{}", std::process::id()));
+    let scratch = stage_root::temp_dir().join(format!("eess-elements-{}", std::process::id()));
     let started = Instant::now();
     // A panic in the engine is one case's outcome, not the run's: keep its message off the screen.
     std::panic::set_hook(Box::new(|_| {}));
@@ -683,7 +685,7 @@ fn the_class_conditions_of_the_rule_modules_are_judged() {
         .canonicalize()
         .map(|p| p.to_string_lossy().into_owned())
         .unwrap_or_default();
-    let scratch = std::env::temp_dir().join(format!("eess-elements-2101-{}", std::process::id()));
+    let scratch = stage_root::temp_dir().join(format!("eess-elements-2101-{}", std::process::id()));
     let wanted = [
         "mustMatchName",
         "mustNotEndWith",

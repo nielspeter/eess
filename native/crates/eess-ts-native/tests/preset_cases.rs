@@ -19,6 +19,8 @@
 
 #[expect(dead_code, reason = "shared with the other seam runners")]
 mod seam_support;
+#[path = "../../../conformance/replay/stage_root.rs"]
+mod stage_root;
 
 use std::time::Instant;
 
@@ -228,7 +230,8 @@ fn judge(
 fn preset_cases() {
     let dir = seam_support::cases_dir("PRESET_CASES", "../../conformance/cases/presets/eess-ts");
     let eess = seam_support::eess_root();
-    let scratch = std::env::temp_dir().join(format!("eess-ts-preset-cases-{}", std::process::id()));
+    let scratch =
+        stage_root::temp_dir().join(format!("eess-ts-preset-cases-{}", std::process::id()));
     let started = Instant::now();
     let mut tally = Tally::new("eess-ts preset_cases", seam_support::known(&dir), &dir);
     for file in seam_support::case_files(&dir) {
