@@ -68,6 +68,9 @@ pub struct Session {
     /// What writing a report's member the host holds threw (finding 5759): the report is not
     /// written, and the host throws it after what was written before ([`Session::take_raised`]).
     raised: Option<crate::violation::Thrown>,
+    /// Whether each write is also kept in its stream's whole text (`stdout`, `stderr`): not where
+    /// the session's writes are all that is read of it ([`Session::writes_only`]).
+    streams: bool,
 }
 
 /// How many identities the suppressed-by-comment notice lists.
@@ -90,7 +93,15 @@ impl Session {
             source_text: SourceText::default(),
             carrying: false,
             raised: None,
+            streams: true,
         }
+    }
+
+    /// From now, each write is kept as a write only, not also in its stream's whole text, which
+    /// stays empty: for a host that reads only the writes (the seam's kernel; finding 6184, where a
+    /// report of ten megabytes was held twice).
+    pub fn writes_only(&mut self) {
+        self.streams = false;
     }
 
     /// Writes `report` (made by `write`), or, where making it threw, keeps what it threw
@@ -118,6 +129,21 @@ impl Session {
         if let Some(w) =
             writer.filter(|_| crate::violation::holds_written(violations) || self.keeps_files())
         {
+            w.before(&self.writes_in_order());
+        }
+    }
+
+    /// [`Session::before_report`] of a report whose findings the kernel holds are `made`: the rest
+    /// are a receipt's columns, of which the host holds no member (finding 6184).
+    pub fn before_report_of(
+        &self,
+        made: &[&crate::violation::Violation],
+        writer: Option<&dyn crate::violation::MemberWriter>,
+    ) {
+        let holds = made
+            .iter()
+            .any(|v| crate::violation::holds_written(std::slice::from_ref(*v)));
+        if let Some(w) = writer.filter(|_| holds || self.keeps_files()) {
             w.before(&self.writes_in_order());
         }
     }
@@ -165,13 +191,26 @@ impl Session {
         } else {
             format!("{message}\n")
         };
-        self.stderr.push_str(&line);
+        self.write_stderr_owned(line);
+    }
+
+    /// [`Session::write_stderr`] of a text made for it, not copied first (a report of 100,000
+    /// findings is ten megabytes, finding 6184).
+    pub fn write_stderr_owned(&mut self, mut line: String) {
+        if !line.ends_with('\n') {
+            line.push('\n');
+        }
+        if self.streams {
+            self.stderr.push_str(&line);
+        }
         self.stderr_writes.push(line);
     }
 
     /// One `process.stdout.write(text)`.
     pub fn write_stdout(&mut self, text: &str) {
-        self.stdout.push_str(text);
+        if self.streams {
+            self.stdout.push_str(text);
+        }
         self.stdout_writes.push(text.to_string());
     }
 
@@ -192,6 +231,18 @@ impl Session {
     pub fn writes_in_order(&self) -> Vec<(&'static str, &str)> {
         let stderr = self.stderr_writes.iter().map(|w| ("stderr", w.as_str()));
         let stdout = self.stdout_writes.iter().map(|w| ("stdout", w.as_str()));
+        stderr.chain(stdout).collect()
+    }
+
+    /// Each write, in [`Session::writes_in_order`]'s order, taken: the session holds none after
+    /// (finding 6184: a terminal's answer hands the report on rather than copying it).
+    pub fn take_writes(&mut self) -> Vec<(&'static str, String)> {
+        let stderr = std::mem::take(&mut self.stderr_writes)
+            .into_iter()
+            .map(|w| ("stderr", w));
+        let stdout = std::mem::take(&mut self.stdout_writes)
+            .into_iter()
+            .map(|w| ("stdout", w));
         stderr.chain(stdout).collect()
     }
 

@@ -1660,6 +1660,171 @@ fn a_terminal_asks_for_the_columns_it_reads() {
     assert!(answer.to_string().contains("no host to ask"), "{answer}");
 }
 
+/// A terminal over a receipt's columns, judged on the columns where they lie (`violations()`, and
+/// `check()` with the terminal format and no baseline or diff, finding 6184), answers as the same
+/// terminal over the findings handed whole: the exclusions, every waiver's way (waived, stale,
+/// without a reason, under a rule with no id), all excluded and declared so, the evidence gate's
+/// findings, and texts past ASCII. Each answer also hands its writes beside its line as asked.
+#[test]
+fn a_terminal_judged_on_its_columns_answers_as_on_its_findings() {
+    let schema = schema();
+    let (dir, file, plain) = fixture("kernel-rows");
+    let bare = dir.join("bare.ts");
+    std::fs::write(&bare, "const a = 1\n// eess-exclude my/rule\nconst b = 2\n").unwrap();
+    let found = |lines: u32| -> Vec<Value> {
+        (0..12)
+            .map(|i| {
+                let at = [&file, &plain, &bare][i % 3];
+                let mut f = finding(at, (i as u32 * 2) % lines, &format!("E{i} é😀"));
+                if i % 5 == 0 {
+                    f["ruleId"] = json!("their/rule");
+                    f["docs"] = json!("https://their");
+                }
+                if i % 4 == 0 {
+                    f["codeFrame"] = json!(format!("> {i}"));
+                    f["suggestion"] = json!(f["message"]);
+                }
+                f
+            })
+            .collect()
+    };
+    let rule = |id: bool, exclusions: Value, all: bool| {
+        let mut r = json!({ "reason": "it matters", "suggestion": "fix it", "docs": "https://d",
+            "describe": "a rule", "exclusions": exclusions, "silent": [], "expectAllExcluded": all });
+        if id {
+            r["id"] = json!("my/rule");
+        }
+        r
+    };
+    let examined = json!({ "examined": 12 });
+    let cases = [
+        (
+            "violations",
+            rule(true, json!([]), false),
+            examined.clone(),
+            5,
+        ),
+        (
+            "violations",
+            rule(false, json!([]), false),
+            examined.clone(),
+            5,
+        ),
+        (
+            "violations",
+            rule(
+                true,
+                json!([{ "text": "E1 é😀" }, { "regex": "^Z" }]),
+                false,
+            ),
+            examined.clone(),
+            5,
+        ),
+        (
+            "violations",
+            rule(true, json!([{ "regex": "^E" }]), false),
+            examined.clone(),
+            5,
+        ),
+        (
+            "violations",
+            rule(true, json!([{ "regex": "^E" }]), true),
+            examined.clone(),
+            5,
+        ),
+        ("check", rule(true, json!([]), false), examined.clone(), 5),
+        ("check", rule(true, json!([]), false), examined.clone(), 1),
+        (
+            "check",
+            rule(false, json!([{ "regex": "E1" }]), false),
+            examined.clone(),
+            5,
+        ),
+        (
+            "check",
+            rule(true, json!([{ "regex": "^E" }]), false),
+            examined.clone(),
+            5,
+        ),
+        (
+            "check",
+            rule(true, json!([{ "regex": "^E" }]), true),
+            examined.clone(),
+            5,
+        ),
+        (
+            "check",
+            rule(true, json!([]), false),
+            json!({ "examined": 12, "declaredEmpty": true }),
+            5,
+        ),
+        ("check", rule(true, json!([]), false), Value::Null, 5),
+    ];
+    for (terminal, rule, evidence, lines) in cases {
+        let found = found(lines);
+        let n = found.len();
+        let whole = request(
+            "eess",
+            "terminal",
+            Some(&dir),
+            json!({ "terminal": terminal, "rule": rule,
+            "receipt": { "violations": found, "evidence": evidence } }),
+        );
+        let expected = Engine::new().judge(&whole.to_string());
+        let mut asked = request(
+            "eess",
+            "terminal",
+            Some(&dir),
+            json!({ "terminal": terminal, "rule": rule,
+            "receipt": { "columns": { "n": n }, "ask": true, "evidence": evidence } }),
+        );
+        let columns = |call: String| -> Result<String, String> {
+            let call: Value = serde_json::from_str(&call).unwrap();
+            let all = columns_of(&found);
+            let mut columns = serde_json::Map::new();
+            for (k, v) in all.as_object().unwrap() {
+                if k == "n" || call["names"].as_array().unwrap().contains(&json!(k)) {
+                    columns.insert(k.clone(), v.clone());
+                }
+            }
+            Ok(json!({ "columns": columns }).to_string())
+        };
+        let answer = Engine::new().judge_with(&asked.to_string(), &mut |c| columns(c));
+        assert_eq!(answer, expected, "{terminal} {rule} {evidence} {lines}");
+        // Beside: the same writes, each after the line, named by its length in UTF-16 units.
+        asked["beside"] = json!(true);
+        schema.check("request", &asked).unwrap();
+        let answer: Value = serde_json::from_str(
+            &Engine::new().judge_with(&asked.to_string(), &mut |c| columns(c)),
+        )
+        .unwrap();
+        let stdout = answer["stdout"].as_str().unwrap();
+        let (head, mut tail) = stdout.split_once('\n').unwrap();
+        let mut line: Value = serde_json::from_str(head).unwrap();
+        schema.check("eess-kernel-said", &line).unwrap();
+        for w in line["writes"].as_array_mut().unwrap() {
+            let units = usize::try_from(w[1]["beside"].as_u64().unwrap()).unwrap();
+            let mut taken = 0;
+            let end = tail
+                .char_indices()
+                .find(|(_, c)| {
+                    taken += c.len_utf16();
+                    taken > units
+                })
+                .map_or(tail.len(), |(at, _)| at);
+            w[1] = json!(&tail[..end]);
+            tail = &tail[end..];
+        }
+        assert_eq!(tail, "", "{terminal}");
+        let expected: Value = serde_json::from_str(&expected).unwrap();
+        let expected: Value = serde_json::from_str(expected["stdout"].as_str().unwrap()).unwrap();
+        assert_eq!(
+            line, expected,
+            "beside: {terminal} {rule} {evidence} {lines}"
+        );
+    }
+}
+
 /// Findings as the host hands a receipt's columns: one list per member any finding has, `null`
 /// where a finding has none.
 fn columns_of(found: &[Value]) -> Value {

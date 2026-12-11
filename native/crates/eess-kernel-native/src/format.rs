@@ -1,5 +1,6 @@
 //! `format.ts` and `ansi.ts`: the terminal report.
 use crate::paths;
+use crate::rows::Shown;
 use crate::violation::{MemberWriter, Thrown, Violation, Writing, remedy_repeats_message};
 
 pub struct FormatOptions<'a> {
@@ -58,7 +59,7 @@ fn truthy(text: &Option<String>) -> Option<&str> {
 /// last `file` and the path it is written as, which the findings of one file share.
 fn single(
     out: &mut String,
-    v: &Violation,
+    v: Shown<'_>,
     (index, total): (usize, usize),
     reason: Option<&str>,
     options: &FormatOptions,
@@ -77,17 +78,19 @@ fn single(
     out.push_str("\n\n  ");
     push_wrapped(out, c, 2, 22, "Rule:");
     out.push(' ');
-    match &v.rule_id {
-        Some(id) if *id != v.rule => {
-            let _ = write!(out, "{id} — {}", v.rule);
+    let [rule_id, because, suggestion, docs] = v.stamps();
+    let rule = v.rule();
+    match rule_id {
+        Some(id) if id != rule => {
+            let _ = write!(out, "{id} — {rule}");
         }
-        _ => out.push_str(&v.rule),
+        _ => out.push_str(rule),
     }
     out.push_str("\n\n");
     // Each member as the host's object holds it (finding 5735), one it holds written there, in
     // the template's order (finding 5758): `${v.message}`, `String(v.line)`, `${v.element}`.
     let w = options.writer;
-    let message = v.text_of("message", &v.message, Writing::Template, w)?;
+    let message = v.text("message", Writing::Template, w)?;
     // `v.file ? … : …`: a `file` the host holds that is falsy (`0n`) is no location (finding 5874).
     if v.file_is_falsy() {
         out.push_str("  ");
@@ -95,19 +98,21 @@ fn single(
     } else {
         // `path.relative(cwd, v.file) + ':' + String(v.line)`: a `file` the host holds is read
         // there by the host (finding 5864).
-        let relative = match v.held("file") {
-            Some(_) => v.text_of("file", "", Writing::Relative, w)?,
-            None => match last {
-                Some((file, relative)) if *file == v.file => relative.clone(),
+        let relative = match v {
+            Shown::Found(found) if found.held("file").is_some() => {
+                found.text_of("file", "", Writing::Relative, w)?
+            }
+            _ => match last {
+                Some((file, relative)) if file == v.file() => relative.clone(),
                 _ => {
-                    let relative = paths::relative(options.base, options.cwd, &v.file);
-                    *last = Some((v.file.clone(), relative.clone()));
+                    let relative = paths::relative(options.base, options.cwd, v.file());
+                    *last = Some((v.file().to_string(), relative.clone()));
                     relative
                 }
             },
         };
-        let line = v.text_of("line", &v.line.to_string(), Writing::String, w)?;
-        let element = v.text_of("element", &v.element, Writing::Template, w)?;
+        let line = v.text("line", Writing::String, w)?;
+        let element = v.text("element", Writing::Template, w)?;
         out.push_str("  ");
         out.push_str(&message);
         out.push_str("\n  ");
@@ -125,24 +130,27 @@ fn single(
         out.push(' ');
         out.push_str(&element);
     }
-    if let Some(frame) = truthy(&v.code_frame).filter(|_| options.code_frames) {
+    if let Some(frame) = v
+        .code_frame()
+        .filter(|t| !t.is_empty() && options.code_frames)
+    {
         out.push_str("\n\n");
         out.push_str(frame);
     }
     // `v.because ?? reason`: an empty `because` is kept, and then prints nothing.
-    if let Some(why) = v.because.as_deref().or(reason).filter(|t| !t.is_empty()) {
+    if let Some(why) = because.or(reason).filter(|t| !t.is_empty()) {
         out.push_str("\n  ");
         push_wrapped(out, c, 2, 22, "Why:");
         out.push(' ');
         out.push_str(why);
     }
-    if let Some(fix) = truthy(&v.suggestion).filter(|_| !remedy_repeats_message(v)) {
+    if let Some(fix) = suggestion.filter(|t| !t.is_empty() && !v.remedy_repeats_message()) {
         out.push_str("\n  ");
         push_wrapped(out, c, 2, 22, "Fix:");
         out.push(' ');
         out.push_str(fix);
     }
-    if let Some(docs) = truthy(&v.docs) {
+    if let Some(docs) = docs.filter(|t| !t.is_empty()) {
         out.push_str("\n  ");
         push_wrapped(out, c, 2, 22, "Docs:");
         out.push(' ');
@@ -167,10 +175,24 @@ pub fn format_violations(
     reason: Option<&str>,
     options: &FormatOptions,
 ) -> Result<String, Thrown> {
-    let total = violations.len();
+    format_shown(
+        violations.iter().map(Shown::Found),
+        violations.len(),
+        reason,
+        options,
+    )
+}
+
+/// [`format_violations`] of `total` findings, each read where it lies (finding 6184).
+pub fn format_shown<'a>(
+    shown: impl Iterator<Item = Shown<'a>>,
+    total: usize,
+    reason: Option<&str>,
+    options: &FormatOptions,
+) -> Result<String, Thrown> {
     let mut out = String::new();
     let mut last = None;
-    for (i, v) in violations.iter().enumerate() {
+    for (i, v) in shown.enumerate() {
         if i > 0 {
             out.push_str("\n\n");
         }

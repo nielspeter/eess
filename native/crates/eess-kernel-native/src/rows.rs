@@ -1,0 +1,431 @@
+//! A terminal over a receipt whose findings the host handed as columns (finding 6184): the kernel's
+//! `applyFilters`, `executeCheck` and its report read each finding where its columns hold it, by
+//! its place, and never make a [`Violation`] of it. Each answer is the one the same terminal gives
+//! over the findings made from the columns ([`Columns::violations`]): the filters keep the given
+//! findings in order, stamp each that is left alike, and only append what they make.
+//!
+//! The terminals of the kernel's own flavour ([`Flavor::KERNEL`]) only, with no baseline or diff
+//! and the terminal format; every other is the receipt's findings made and judged as before.
+use std::borrow::Cow;
+
+use crate::collect_result::{Columns, Evidence};
+use crate::filters::{
+    Flavor, Matched, RuleContext, ScannedFiles, Waivable, WaiverSource, excluded_said,
+    read_scanned, refused_waivers, say_no_id, stale_said, stamp_after, undocumented_findings,
+    waived,
+};
+use crate::format::FormatOptions;
+use crate::report::{Gate, evidence_gate};
+use crate::session::Session;
+use crate::violation::{MemberWriter, Thrown, Violation, Writing};
+
+/// A finding of a terminal's list: the `k`-th of the receipt's columns, or one the kernel made.
+pub enum Row {
+    Given(usize),
+    Made(Box<Violation>),
+}
+
+impl Row {
+    /// The finding as a report reads it.
+    pub fn shown<'a>(&'a self, columns: &'a Columns<'a>, stamps: &'a Stamps) -> Shown<'a> {
+        match self {
+            Row::Given(k) => Shown::Row {
+                columns,
+                k: *k,
+                stamps,
+            },
+            Row::Made(v) => Shown::Found(v),
+        }
+    }
+}
+
+/// What the kernel's filters stamp on a finding that has none of it: the rule's id, its reason as
+/// `because`, its remedy and its docs (`stamp_after`).
+pub struct Stamps {
+    pub rule_id: Option<String>,
+    pub because: Option<String>,
+    pub suggestion: Option<String>,
+    pub docs: Option<String>,
+}
+
+impl Stamps {
+    pub fn of(ctx: &RuleContext) -> Self {
+        Stamps {
+            rule_id: ctx.id.clone(),
+            because: ctx.reason.clone(),
+            suggestion: ctx.suggestion.clone(),
+            docs: ctx.docs.clone(),
+        }
+    }
+    /// The `k`-th finding's `ruleId`, `because`, `suggestion` and `docs` (`None` where it has none)
+    /// as stamped: its own, else the rule's.
+    pub fn stamped<'a>(&'a self, columns: &'a Columns<'a>, k: usize) -> [Option<&'a str>; 4] {
+        let [rule_id, because, suggestion, docs] = columns.stamps(k);
+        let or = |own: Option<&'a str>, rule: &'a Option<String>| own.or(rule.as_deref());
+        [
+            or(rule_id, &self.rule_id),
+            or(because, &self.because),
+            or(suggestion, &self.suggestion),
+            or(docs, &self.docs),
+        ]
+    }
+}
+
+/// A finding as a report reads it: one the kernel holds, or the `k`-th of the receipt's columns,
+/// stamped (finding 6184).
+#[derive(Clone, Copy)]
+pub enum Shown<'a> {
+    Found(&'a Violation),
+    Row {
+        columns: &'a Columns<'a>,
+        k: usize,
+        stamps: &'a Stamps,
+    },
+}
+
+impl<'a> Shown<'a> {
+    pub fn rule(&self) -> &'a str {
+        match *self {
+            Shown::Found(v) => &v.rule,
+            Shown::Row { columns, k, .. } => columns.rule_of(k),
+        }
+    }
+    /// `ruleId`, `because`, `suggestion` and `docs`.
+    pub fn stamps(&self) -> [Option<&'a str>; 4] {
+        match *self {
+            Shown::Found(v) => [
+                v.rule_id.as_deref(),
+                v.because.as_deref(),
+                v.suggestion.as_deref(),
+                v.docs.as_deref(),
+            ],
+            Shown::Row { columns, k, stamps } => stamps.stamped(columns, k),
+        }
+    }
+    pub fn file(&self) -> &'a str {
+        match *self {
+            Shown::Found(v) => &v.file,
+            Shown::Row { columns, k, .. } => columns.file_of(k),
+        }
+    }
+    pub fn line(&self) -> u32 {
+        match *self {
+            Shown::Found(v) => v.line,
+            Shown::Row { columns, k, .. } => columns.line_of(k),
+        }
+    }
+    pub fn code_frame(&self) -> Option<&'a str> {
+        match *self {
+            Shown::Found(v) => v.code_frame.as_deref(),
+            Shown::Row { columns, k, .. } => columns.code_frame_of(k),
+        }
+    }
+    /// The place of the member `key` where the host holds it: never, for a row.
+    pub fn held(&self, key: &str) -> Option<u64> {
+        match *self {
+            Shown::Found(v) => v.held(key),
+            Shown::Row { .. } => None,
+        }
+    }
+    /// `!v.file`, as the terminal format reads it ([`Violation::file_is_falsy`]).
+    pub fn file_is_falsy(&self) -> bool {
+        match *self {
+            Shown::Found(v) => v.file_is_falsy(),
+            Shown::Row { columns, k, .. } => columns.file_of(k).is_empty(),
+        }
+    }
+    /// The text a report writes for `element`, `line` or `message` ([`Violation::text_of`]): a
+    /// row's own, where it lies.
+    pub fn text(
+        &self,
+        key: &str,
+        how: Writing,
+        writer: Option<&dyn MemberWriter>,
+    ) -> Result<Cow<'a, str>, Thrown> {
+        match *self {
+            Shown::Found(v) => {
+                let own = match key {
+                    "element" => Cow::Borrowed(v.element.as_str()),
+                    "message" => Cow::Borrowed(v.message.as_str()),
+                    _ => Cow::Owned(v.line.to_string()),
+                };
+                v.text_of(key, &own, how, writer).map(Cow::Owned)
+            }
+            Shown::Row { columns, k, .. } => Ok(match key {
+                "element" => Cow::Borrowed(columns.element_of(k)),
+                "message" => Cow::Borrowed(columns.message_of(k)),
+                _ => Cow::Owned(columns.line_of(k).to_string()),
+            }),
+        }
+    }
+    /// The remedy is the message itself (`remedy_repeats_message`).
+    pub fn remedy_repeats_message(&self) -> bool {
+        match *self {
+            Shown::Found(v) => crate::violation::remedy_repeats_message(v),
+            Shown::Row { columns, k, .. } => self.stamps()[2] == Some(columns.message_of(k)),
+        }
+    }
+}
+
+/// What the kernel's `applyFilters` left of a receipt's columns: the findings in order, each given
+/// one stamped ([`Stamps`]), and whether what is left is still the receipt itself.
+pub struct RowsFiltered {
+    pub kept: Vec<Row>,
+    pub receipt_kept: bool,
+}
+
+impl RowsFiltered {
+    fn ended(receipt_kept: bool) -> Self {
+        RowsFiltered {
+            kept: Vec::new(),
+            receipt_kept,
+        }
+    }
+}
+
+/// `applyFilters(violations, ctx)` of the kernel ([`crate::filters::apply_filters_with`] with
+/// [`Flavor::KERNEL`]) over the receipt's columns, whose findings are plain: none bypasses the
+/// filters, and the host holds none of their members.
+pub fn apply_filters_rows(
+    session: &mut Session,
+    columns: &Columns<'_>,
+    ctx: &RuleContext,
+    source: &mut dyn WaiverSource,
+    writer: Option<&dyn MemberWriter>,
+) -> RowsFiltered {
+    let flavor = Flavor::KERNEL;
+    let mut result: Vec<Row> = (0..columns.len()).map(Row::Given).collect();
+    if !ctx.exclusions.is_empty() {
+        let produced = result.len();
+        let mut matched = Matched::default();
+        result.retain(|r| {
+            let Row::Given(k) = *r else { return true };
+            let texts = [
+                columns.element_of(k),
+                columns.file_of(k),
+                columns.message_of(k),
+            ];
+            match ctx.exclusions.iter().position(|x| x.matches_texts(texts)) {
+                Some(index) => {
+                    matched.matched.insert(index);
+                    false
+                }
+                None => true,
+            }
+        });
+        let emptied = result.is_empty();
+        if let Some(v) = excluded_said(session, ctx, produced, emptied, &matched) {
+            result.push(Row::Made(Box::new(v)));
+        }
+    }
+    let receipt_kept = ctx.exclusions.is_empty();
+    if result.is_empty() {
+        return RowsFiltered {
+            kept: result,
+            receipt_kept,
+        };
+    }
+    // `stamp_after`: each given finding is stamped where it is read ([`Stamps`]).
+    for r in &mut result {
+        if let Row::Made(v) = r {
+            stamp_after(std::slice::from_mut(v), ctx);
+        }
+    }
+    // Each file once, in the order first named: the given findings' (those the exclusions left),
+    // then each the kernel made, which follow them.
+    let mut files = ScannedFiles::default();
+    let given: Vec<&str> = if receipt_kept {
+        columns.files()
+    } else {
+        let mut seen = std::collections::HashSet::new();
+        result
+            .iter()
+            .filter_map(|r| match r {
+                Row::Given(k) => Some(columns.file_of(*k)),
+                Row::Made(_) => None,
+            })
+            .filter(|file| seen.insert(*file))
+            .collect()
+    };
+    for file in given {
+        files.add_file(file);
+    }
+    for r in &result {
+        if let Row::Made(v) = r {
+            files.add(v, flavor);
+        }
+    }
+    let read = read_scanned(session, files.files, ctx, source, (flavor, writer));
+    if session.has_raised() {
+        return RowsFiltered::ended(false);
+    }
+    let mut receipt_kept = receipt_kept;
+    match &ctx.id {
+        Some(rule_id) if !read.comments.is_empty() => {
+            let Some(kept) = waive_rows(session, result, columns, ctx, rule_id, &read, writer)
+            else {
+                return RowsFiltered::ended(false);
+            };
+            result = kept;
+            receipt_kept = false;
+        }
+        Some(_) => {}
+        None => say_no_id(session, ctx, &read.comments, writer),
+    }
+    if session.has_raised() {
+        return RowsFiltered::ended(false);
+    }
+    if let Some(rule_id) = &ctx.id {
+        let made = undocumented_findings(session, rule_id, read.undocumented, (flavor, writer));
+        result.extend(made.into_iter().map(|v| Row::Made(Box::new(v))));
+    }
+    if session.has_raised() {
+        return RowsFiltered::ended(false);
+    }
+    let refused = refused_waivers(session, ctx, read.refusals, writer);
+    result.extend(refused.into_iter().map(|v| Row::Made(Box::new(v))));
+    if session.has_raised() {
+        return RowsFiltered::ended(false);
+    }
+    RowsFiltered {
+        kept: result,
+        receipt_kept,
+    }
+}
+
+/// The waivers of a rule with an id applied to the rows ([`crate::filters`]'s `waive_by_comment`):
+/// what is kept, or `None` where testing or recording a waiver threw.
+fn waive_rows(
+    session: &mut Session,
+    result: Vec<Row>,
+    columns: &Columns<'_>,
+    ctx: &RuleContext,
+    rule_id: &str,
+    read: &crate::filters::Read,
+    writer: Option<&dyn MemberWriter>,
+) -> Option<Vec<Row>> {
+    let flavor = Flavor::KERNEL;
+    let comments = &read.comments;
+    let mut spent = vec![false; comments.len()];
+    let mut kept = Vec::with_capacity(result.len());
+    if let Some(w) = writer {
+        w.before(&session.writes_in_order());
+    }
+    for r in result {
+        let w = match &r {
+            Row::Made(v) if v.bypass_filters => {
+                kept.push(r);
+                continue;
+            }
+            Row::Made(v) => Waivable {
+                rule_id: v.rule_id.as_deref(),
+                file: Cow::Owned(crate::filters::file_key(v)),
+                line: v.line,
+                held_line: v.held("line"),
+                held_file: v.held("file"),
+            },
+            // Stamped: its own id, else the rule's.
+            Row::Given(k) => Waivable {
+                rule_id: columns.stamps(*k)[0].or(ctx.id.as_deref()),
+                file: Cow::Borrowed(columns.file_of(*k)),
+                line: columns.line_of(*k),
+                held_line: None,
+                held_file: None,
+            },
+        };
+        if !waived(session, &w, rule_id, comments, &mut spent, (flavor, writer))? {
+            kept.push(r);
+        }
+    }
+    stale_said(session, rule_id, comments, &spent, writer).then_some(kept)
+}
+
+/// What `executeCheck` threw over the rows: the list its report gated, its first `filtered` being
+/// the filters' (`RuleError`'s violations), its reason, and the receipt's evidence while what was
+/// thrown is still the receipt itself.
+pub struct RowsThrown {
+    pub violations: Vec<Row>,
+    pub reason: Option<String>,
+    pub evidence: Option<Evidence>,
+    /// Thrown by `reportViolations` itself, for an emitter's own finding, rather than the terminal.
+    pub by_report: bool,
+}
+
+/// `executeCheck(violations, ctx, { format: 'terminal' })` ([`crate::terminal::execute_check`])
+/// over the receipt's columns: the filters, then `reportViolations` and the throw.
+pub fn execute_check_rows(
+    session: &mut Session,
+    columns: &Columns<'_>,
+    evidence: Option<Evidence>,
+    ctx: &RuleContext,
+    source: &mut dyn WaiverSource,
+    writer: Option<&dyn MemberWriter>,
+) -> Result<(), RowsThrown> {
+    let filtered = apply_filters_rows(session, columns, ctx, source, writer);
+    // What the filters threw ends the terminal.
+    if session.has_raised() || filtered.kept.is_empty() {
+        return Ok(());
+    }
+    let same = filtered.receipt_kept;
+    let mut list = filtered.kept;
+    let count = list.len();
+    // `collectResult(filtered, { … })`: every part of the evidence but `notRun`.
+    let reported = evidence.clone().map(|e| Evidence {
+        not_run: false,
+        ..e
+    });
+    // `reportViolations`: the evidence gate, which keeps what it is given and only appends, the
+    // report, and its own throw for an emitter's finding.
+    let gated = match evidence_gate(reported.as_ref(), count) {
+        Gate::Kept => reported,
+        Gate::Appended(extra, evidence) => {
+            list.push(Row::Made(Box::new(extra)));
+            Some(evidence)
+        }
+        Gate::Replaced(only, evidence) => {
+            list = vec![Row::Made(Box::new(only))];
+            Some(evidence)
+        }
+    };
+    let stamps = Stamps::of(ctx);
+    session.violations_written += list.len();
+    let made: Vec<&Violation> = list
+        .iter()
+        .filter_map(|r| match r {
+            Row::Made(v) => Some(v.as_ref()),
+            Row::Given(_) => None,
+        })
+        .collect();
+    session.before_report_of(&made, writer);
+    let cwd = session.cwd.clone();
+    let options = FormatOptions::in_folder(&cwd, session.color, writer);
+    let report = crate::format::format_shown(
+        list.iter().map(|r| r.shown(columns, &stamps)),
+        list.len(),
+        ctx.reason.as_deref(),
+        &options,
+    );
+    session.write_made(report, |s, mut text| {
+        // `process.stderr.write(text + '\n')`: one write
+        text.push('\n');
+        s.write_stderr_owned(text);
+    });
+    let by_report = made
+        .iter()
+        .any(|v| v.bypass_filters && crate::emitter::is_emitter_finding(v));
+    if by_report {
+        return Err(RowsThrown {
+            violations: list,
+            reason: ctx.reason.clone(),
+            evidence: gated,
+            by_report,
+        });
+    }
+    list.truncate(count);
+    Err(RowsThrown {
+        violations: list,
+        reason: ctx.reason.clone(),
+        evidence: evidence.filter(|_| same),
+        by_report,
+    })
+}

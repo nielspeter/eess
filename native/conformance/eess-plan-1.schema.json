@@ -599,7 +599,11 @@
             "format": { "$ref": "#/$defs/format" },
             "baseline": { "oneOf": [{ "$ref": "#/$defs/baseline" }, { "$ref": "#/$defs/caller-filter" }] },
             "diff": { "oneOf": [{ "$ref": "#/$defs/diff" }, { "$ref": "#/$defs/caller-filter" }] },
-            "stdoutIsTerminal": { "type": "boolean" }
+            "stdoutIsTerminal": { "type": "boolean" },
+            "beside": {
+              "description": "Each write's text is handed beside the answer line rather than in it (finding 6184): after the line and its line break, one after another, each write's text in the line `{\"beside\": <its length in UTF-16 code units>}`.",
+              "type": "boolean"
+            }
           }
         }
       ]
@@ -882,9 +886,14 @@
       "properties": { "ruleId": { "type": "string" }, "file": { "type": "string" } }
     },
     "write": {
-      "description": "One write a terminal made, in order: the stream, and the text. A host makes each as it was made.",
+      "description": "One write a terminal made, in order: the stream, and the text (where the request asked for it `beside`, its length after the line, finding 6184). A host makes each as it was made.",
       "type": "array",
-      "items": { "type": "string" }
+      "items": {
+        "oneOf": [
+          { "type": "string" },
+          { "type": "object", "required": ["beside"], "additionalProperties": false, "properties": { "beside": { "type": "integer", "minimum": 0 } } }
+        ]
+      }
     },
     "eess-kernel-said": {
       "description": "The stdout line of `terminal`, `finish-preset`, `report` and `write-report`: each write the kernel made, in order; what the terminal returned (`result`) or threw (`threw`, an `ArchRuleError`'s violations and reason, its evidence when what it throws is the receipt itself). A violation is the receipt's own, by index, with the fields the filters stamped on it (`{\"at\", \"set\"?}`), or one the kernel made (`{\"violation\"}`, its object with `keys`, the order its constructor writes its keys in, finding 4357).",

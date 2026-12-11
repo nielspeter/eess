@@ -237,25 +237,26 @@ impl Said {
     /// The answer's text: `{"stdout", "stderr", "exit"}`, or framed, its head, a line break and
     /// `stdout` as it is. Written from the strings themselves, with no JSON value of them made
     /// first (which copied `stdout` once more).
-    fn answer(self, framed: bool) -> String {
-        let mut text = Vec::with_capacity(self.stdout.len() + self.stderr.len() + 48);
-        let written = if framed {
-            self.head(&mut text).map(|()| {
-                text.push(b'\n');
-                text.extend_from_slice(self.stdout.as_bytes());
-            })
+    fn answer(mut self, framed: bool) -> String {
+        if framed {
+            // The head written before `stdout` in place: a terminal's report is ten megabytes
+            // (finding 6184), which a copy would hold twice.
+            let mut head = Vec::with_capacity(self.stderr.len() + 48);
+            if let Ok(Ok(mut head)) = self.head(&mut head).map(|()| String::from_utf8(head)) {
+                head.push('\n');
+                let mut text = std::mem::take(&mut self.stdout);
+                text.insert_str(0, &head);
+                return text;
+            }
         } else {
-            self.whole(&mut text)
-        };
-        match written.map(|()| String::from_utf8(text)) {
-            Ok(Ok(text)) => text,
-            // Neither happens: serde_json writes text into a `Vec` without fail, and what it
-            // writes of text is text. Were it to, the value's own writer answers.
-            Ok(Err(_)) | Err(_) => {
-                json!({ "stdout": self.stdout, "stderr": self.stderr, "exit": self.exit })
-                    .to_string()
+            let mut text = Vec::with_capacity(self.stdout.len() + self.stderr.len() + 48);
+            if let Ok(Ok(text)) = self.whole(&mut text).map(|()| String::from_utf8(text)) {
+                return text;
             }
         }
+        // Neither fails: serde_json writes text into a `Vec` without fail, and what it writes of
+        // text is text. Were it to, the value's own writer answers.
+        json!({ "stdout": self.stdout, "stderr": self.stderr, "exit": self.exit }).to_string()
     }
 
     /// `{"stdout":…,"stderr":…,"exit":…}`, as `json!` writes it (`answers_are_written_as_before`).

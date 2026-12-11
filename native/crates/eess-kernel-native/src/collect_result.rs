@@ -201,12 +201,14 @@ pub fn with_source_empty(loaded_nothing: bool, receipt: CollectResult) -> Collec
 }
 
 /// The columns of a host's answer that hands a receipt's (`{"columns": {…}}`, finding 6184), each
-/// finding read as the [`Violation`] its object reads as ([`Columns::row`]). `Err`: no such answer.
-pub fn columns_answered(text: &str) -> Result<Columns, String> {
+/// finding read as the [`Violation`] its object reads as ([`Columns::row`]), its texts read where
+/// they lie in `text`. `Err`: no such answer.
+pub fn columns_answered(text: &str) -> Result<Columns<'_>, String> {
     #[derive(Deserialize)]
     #[serde(deny_unknown_fields)]
-    struct Answer {
-        columns: Columns,
+    struct Answer<'a> {
+        #[serde(borrow)]
+        columns: Columns<'a>,
     }
     let answer: Answer =
         serde_json::from_str(text).map_err(|e| format!("columns that are not ones: {e}"))?;
@@ -214,19 +216,19 @@ pub fn columns_answered(text: &str) -> Result<Columns, String> {
 }
 
 /// A request read by [`CollectResult::in_request`]: its members but `receipt`, and its receipt.
-struct WithReceipt {
+struct WithReceipt<'a> {
     members: serde_json::Map<String, serde_json::Value>,
-    receipt: Option<Received>,
+    receipt: Option<Received<'a>>,
 }
 
 /// A receipt as a host hands one: its findings as objects (`violations`), each read as a
 /// [`Violation`] is, or as columns (`columns`, finding 6184), and its evidence.
 #[derive(Deserialize)]
-struct Received {
+struct Received<'a> {
     #[serde(default)]
     violations: Option<Vec<Violation>>,
-    #[serde(default)]
-    columns: Option<Columns>,
+    #[serde(default, borrow)]
+    columns: Option<Columns<'a>>,
     #[serde(default)]
     evidence: Option<Evidence>,
     /// Its columns are the host's to hand when the terminal asks (`eess-seam`'s `asked_receipt`):
@@ -235,7 +237,7 @@ struct Received {
     ask: bool,
 }
 
-impl Received {
+impl Received<'_> {
     fn receipt(self) -> Result<CollectResult, String> {
         if self.ask {
             return Err("a receipt whose columns are asked for".to_string());
@@ -262,45 +264,74 @@ impl Received {
 /// a column holds what `JSON.stringify` writes of the member, read as the member is read.
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub struct Columns {
+pub struct Columns<'a> {
     n: usize,
-    #[serde(default)]
-    rule: Column<String>,
-    #[serde(default)]
-    rule_id: Column<String>,
-    #[serde(default)]
-    element: Column<String>,
-    #[serde(default)]
-    file: Column<String>,
+    #[serde(default, borrow)]
+    rule: Column<Text<'a>>,
+    #[serde(default, borrow)]
+    rule_id: Column<Text<'a>>,
+    #[serde(default, borrow)]
+    element: Column<Text<'a>>,
+    #[serde(default, borrow)]
+    file: Column<Text<'a>>,
     #[serde(default)]
     line: Column<u32>,
     #[serde(default)]
     related_files: Column<Vec<String>>,
-    #[serde(default)]
-    message: Column<String>,
-    #[serde(default)]
-    identity: Column<String>,
+    #[serde(default, borrow)]
+    message: Column<Text<'a>>,
+    #[serde(default, borrow)]
+    identity: Column<Text<'a>>,
     #[serde(default)]
     measured: Column<f64>,
-    #[serde(default)]
-    measured_unit: Column<String>,
-    #[serde(default)]
-    because: Column<String>,
-    #[serde(default)]
-    code_frame: Column<String>,
-    #[serde(default)]
-    suggestion: Column<String>,
-    #[serde(default)]
-    docs: Column<String>,
+    #[serde(default, borrow)]
+    measured_unit: Column<Text<'a>>,
+    #[serde(default, borrow)]
+    because: Column<Text<'a>>,
+    #[serde(default, borrow)]
+    code_frame: Column<Text<'a>>,
+    #[serde(default, borrow)]
+    suggestion: Column<Text<'a>>,
+    #[serde(default, borrow)]
+    docs: Column<Text<'a>>,
     #[serde(default)]
     severity: Column<Severity>,
 }
 
-impl Columns {
+/// A text a column holds: where the host's answer wrote it as it is (no escape), read where it
+/// lies there, else copied (finding 6184: 200,000 texts, each made and freed, were a fifth of a
+/// terminal's time in the engine).
+#[derive(Clone)]
+struct Text<'a>(std::borrow::Cow<'a, str>);
+
+impl<'de: 'a, 'a> Deserialize<'de> for Text<'a> {
+    fn deserialize<D: serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        struct Read;
+        impl<'de> serde::de::Visitor<'de> for Read {
+            type Value = std::borrow::Cow<'de, str>;
+            fn expecting(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                f.write_str("a text")
+            }
+            fn visit_borrowed_str<E>(self, text: &'de str) -> Result<Self::Value, E> {
+                Ok(std::borrow::Cow::Borrowed(text))
+            }
+            fn visit_str<E>(self, text: &str) -> Result<Self::Value, E> {
+                Ok(std::borrow::Cow::Owned(text.to_string()))
+            }
+            fn visit_string<E>(self, text: String) -> Result<Self::Value, E> {
+                Ok(std::borrow::Cow::Owned(text))
+            }
+        }
+        d.deserialize_str(Read).map(Text)
+    }
+}
+
+impl Columns<'_> {
     /// How many findings.
     pub fn len(&self) -> usize {
         self.n
     }
+
     pub fn is_empty(&self) -> bool {
         self.n == 0
     }
@@ -334,24 +365,66 @@ impl Columns {
     }
     /// The `k`-th finding (`k` below `n`).
     pub fn row(&self, k: usize) -> Violation {
+        let owned = |c: &Column<Text<'_>>| c.opt(k).map(str::to_string);
         Violation {
-            rule: self.rule.cell(k).unwrap_or_default(),
-            rule_id: self.rule_id.cell(k),
-            element: self.element.cell(k).unwrap_or_default(),
-            file: self.file.cell(k).unwrap_or_default(),
+            rule: self.rule.text(k).to_string(),
+            rule_id: owned(&self.rule_id),
+            element: self.element.text(k).to_string(),
+            file: self.file.text(k).to_string(),
             line: self.line.cell(k).unwrap_or_default(),
             related_files: self.related_files.cell(k),
-            message: self.message.cell(k).unwrap_or_default(),
-            identity: self.identity.cell(k),
+            message: self.message.text(k).to_string(),
+            identity: owned(&self.identity),
             measured: self.measured.cell(k),
-            measured_unit: self.measured_unit.cell(k),
-            because: self.because.cell(k),
-            code_frame: self.code_frame.cell(k),
-            suggestion: self.suggestion.cell(k),
-            docs: self.docs.cell(k),
+            measured_unit: owned(&self.measured_unit),
+            because: owned(&self.because),
+            code_frame: owned(&self.code_frame),
+            suggestion: owned(&self.suggestion),
+            docs: owned(&self.docs),
             severity: self.severity.cell(k),
             ..Violation::default()
         }
+    }
+    /// The `k`-th finding's `rule`, `element`, `file` and `message`, where they lie: `""` where it
+    /// has none, as a [`Violation`] reads it.
+    pub fn rule_of(&self, k: usize) -> &str {
+        self.rule.text(k)
+    }
+    pub fn element_of(&self, k: usize) -> &str {
+        self.element.text(k)
+    }
+    pub fn file_of(&self, k: usize) -> &str {
+        self.file.text(k)
+    }
+    pub fn message_of(&self, k: usize) -> &str {
+        self.message.text(k)
+    }
+    /// The files the findings name, each once, in the order first named (one, where all name the
+    /// same, without reading each).
+    pub fn files(&self) -> Vec<&str> {
+        match &self.file {
+            Column::Each(_) => {
+                let mut seen = std::collections::HashSet::new();
+                let mut files = Vec::new();
+                for k in 0..self.n {
+                    let file = self.file.text(k);
+                    if seen.insert(file) {
+                        files.push(file);
+                    }
+                }
+                files
+            }
+            Column::Absent | Column::All(_) if self.n > 0 => vec![self.file.text(0)],
+            Column::Absent | Column::All(_) => Vec::new(),
+        }
+    }
+    /// The `k`-th finding's `line`: `0` where it has none.
+    pub fn line_of(&self, k: usize) -> u32 {
+        self.line.cell_ref(k).copied().unwrap_or_default()
+    }
+    /// The `k`-th finding's `codeFrame`.
+    pub fn code_frame_of(&self, k: usize) -> Option<&str> {
+        self.code_frame.opt(k)
     }
     /// The findings, in order.
     pub fn violations(&self) -> Vec<Violation> {
@@ -385,9 +458,9 @@ impl Columns {
             fix,
         } = v;
         // A member the filters stamp where it was absent.
-        let stamped = |c: &Column<String>, after: &Option<String>| {
-            c.cell_ref(k)
-                .is_none_or(|before| after.as_ref() == Some(before))
+        let stamped = |c: &Column<Text<'_>>, after: &Option<String>| {
+            c.opt(k)
+                .is_none_or(|before| after.as_deref() == Some(before))
         };
         k < self.n
             && rule == self.rule.text(k)
@@ -397,11 +470,11 @@ impl Columns {
             && *line == self.line.cell_ref(k).copied().unwrap_or_default()
             && related_files.as_ref() == self.related_files.cell_ref(k)
             && message == self.message.text(k)
-            && identity.as_ref() == self.identity.cell_ref(k)
+            && identity.as_deref() == self.identity.opt(k)
             && *measured == self.measured.cell_ref(k).copied()
-            && measured_unit.as_ref() == self.measured_unit.cell_ref(k)
+            && measured_unit.as_deref() == self.measured_unit.opt(k)
             && stamped(&self.because, because)
-            && code_frame.as_ref() == self.code_frame.cell_ref(k)
+            && code_frame.as_deref() == self.code_frame.opt(k)
             && stamped(&self.suggestion, suggestion)
             && stamped(&self.docs, docs)
             && severity.as_ref() == self.severity.cell_ref(k)
@@ -411,20 +484,24 @@ impl Columns {
     }
     /// The members of the `k`-th finding a filter stamps where it has none: `ruleId`, `because`,
     /// `suggestion`, `docs`.
-    pub fn stamps(&self, k: usize) -> [Option<&String>; 4] {
+    pub fn stamps(&self, k: usize) -> [Option<&str>; 4] {
         [
-            self.rule_id.cell_ref(k),
-            self.because.cell_ref(k),
-            self.suggestion.cell_ref(k),
-            self.docs.cell_ref(k),
+            self.rule_id.opt(k),
+            self.because.opt(k),
+            self.suggestion.opt(k),
+            self.docs.opt(k),
         ]
     }
 }
 
-impl Column<String> {
+impl Column<Text<'_>> {
     /// The text of the `k`-th finding: `""` where it has none, as a [`Violation`] reads it.
     fn text(&self, k: usize) -> &str {
-        self.cell_ref(k).map_or("", String::as_str)
+        self.opt(k).unwrap_or("")
+    }
+    /// The text of the `k`-th finding, where it has one.
+    fn opt(&self, k: usize) -> Option<&str> {
+        self.cell_ref(k).map(|t| t.0.as_ref())
     }
 }
 
@@ -446,6 +523,7 @@ impl<T: Clone> Column<T> {
             Column::Absent | Column::All(_) => None,
         }
     }
+
     /// The member of the `k`-th finding.
     fn cell(&self, k: usize) -> Option<T> {
         self.cell_ref(k).cloned()
@@ -497,18 +575,18 @@ impl<'de, T: Deserialize<'de>> Deserialize<'de> for Column<T> {
     }
 }
 
-impl<'de> Deserialize<'de> for WithReceipt {
+impl<'de> Deserialize<'de> for WithReceipt<'de> {
     fn deserialize<D: serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
         struct Members;
         impl<'de> serde::de::Visitor<'de> for Members {
-            type Value = WithReceipt;
+            type Value = WithReceipt<'de>;
             fn expecting(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
                 f.write_str("a request")
             }
             fn visit_map<A: serde::de::MapAccess<'de>>(
                 self,
                 mut members: A,
-            ) -> Result<WithReceipt, A::Error> {
+            ) -> Result<WithReceipt<'de>, A::Error> {
                 let mut read = WithReceipt {
                     members: serde_json::Map::new(),
                     receipt: None,
@@ -677,7 +755,7 @@ mod tests {
                 assert!(!columns.stamped_into(k, &changed), "{changed:?}");
             }
             assert_eq!(
-                columns.stamps(k)[0].cloned(),
+                columns.stamps(k)[0].map(str::to_string),
                 row.rule_id,
                 "the stamps read where they lie"
             );

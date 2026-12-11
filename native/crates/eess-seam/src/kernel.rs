@@ -77,6 +77,7 @@ use eess_kernel::report::{
     OutputFormat, PresetReportOptions, ReportMode, RuleError, finish_preset_with,
     report_violations_with,
 };
+use eess_kernel::rows::{Row, Stamps, apply_filters_rows, execute_check_rows};
 use eess_kernel::session::{EdgeCoverage, UntestedReason};
 use eess_kernel::terminal::{
     ChangedFilter, CheckOptions, KnownFilter, execute_check, execute_warn_receipt,
@@ -109,9 +110,12 @@ impl State {
         run.stdout_is_terminal =
             request.get("stdoutIsTerminal").and_then(Value::as_bool) == Some(true);
         let color = Session::for_invocation(&run).color;
-        let session = self
-            .session
-            .get_or_insert_with(|| Session::new(run.cwd.clone()));
+        // Only its writes are read, each answered as one (`writes`).
+        let session = self.session.get_or_insert_with(|| {
+            let mut session = Session::new(run.cwd.clone());
+            session.writes_only();
+            session
+        });
         session.take_streams();
         session.take_raised();
         session.cwd = run.cwd;
@@ -195,7 +199,16 @@ fn answered(
             let session = state.session(run, request);
             match op {
                 "call" => call(request, session, host)?,
-                "terminal" => terminal(request, receipt, session, host)?,
+                "terminal" => match terminal(request, receipt, session, host)? {
+                    (line, None) => line,
+                    (line, Some(made)) if request.get("beside") == Some(&Value::Bool(true)) => {
+                        return Ok(Said::out(beside(line, session, made)));
+                    }
+                    (mut line, Some(made)) => {
+                        line["writes"] = json!(unmade(&session.writes_in_order(), made).0);
+                        line
+                    }
+                },
                 "finish-preset" => preset(request, session, host)?,
                 "report" => report(request, session, host)?,
                 _ => run_state(request, session, host)?,
@@ -203,6 +216,60 @@ fn answered(
         }
     };
     Ok(Said::out(format!("{line}\n")))
+}
+
+/// A terminal's answer line with the text of each write handed beside it (`"beside": true`, finding
+/// 6184): written after the line and its line break, one after another, each named in the line by
+/// its length in UTF-16 code units (`{"beside": n}`), so a report of ten megabytes is neither
+/// escaped into the line nor read back out of it, nor copied: the answer is written into the
+/// longest write's own text. The writes are the session's, taken, but the first `made` of each
+/// stream, which the host made already (finding 5759).
+fn beside(mut line: Value, session: &mut Session, made: (usize, usize)) -> String {
+    let mut seen = (0, 0);
+    let writes: Vec<(&'static str, String)> = session
+        .take_writes()
+        .into_iter()
+        .filter(|(stream, _)| {
+            let (n, of) = if *stream == "stderr" {
+                (&mut seen.0, made.0)
+            } else {
+                (&mut seen.1, made.1)
+            };
+            *n += 1;
+            *n > of
+        })
+        .collect();
+    let units = |text: &str| -> usize {
+        if text.is_ascii() {
+            text.len()
+        } else {
+            text.chars().map(char::len_utf16).sum()
+        }
+    };
+    line["writes"] = writes
+        .iter()
+        .map(|(stream, text)| json!([stream, { "beside": units(text) }]))
+        .collect();
+    let longest = (0..writes.len()).max_by_key(|&i| writes[i].1.len());
+    let mut before = line.to_string();
+    before.push('\n');
+    let Some(longest) = longest else {
+        return before;
+    };
+    let mut texts = writes.into_iter().map(|(_, text)| text);
+    for text in texts.by_ref().take(longest) {
+        before.push_str(&text);
+    }
+    let Some(mut out) = texts.next() else {
+        return before;
+    };
+    // Room for the answer's own head too, written before it in place (`Said::answer`).
+    out.reserve(before.len() + 256);
+    out.insert_str(0, &before);
+    for text in texts {
+        out.push_str(&text);
+    }
+    out
 }
 
 /// `{"op":"call","function","args"}` (finding 5201): one of the kernel's functions a host exports
@@ -651,18 +718,45 @@ fn members_read(request: &Map<String, Value>) -> Vec<&'static str> {
 /// A receipt whose findings the host holds as plain objects ([`asks_columns`]): the columns of the
 /// members the terminal reads ([`members_read`]), asked of the host (`{"call": "columns", "names"}`,
 /// answered `{"columns": {…}}`, read as [`CollectResult::of_json`] reads a receipt's columns), and
-/// the request's evidence.
-fn asked_receipt(
+/// the request's evidence. The columns' texts lie in the host's answer, `answered`.
+fn asked_receipt<'t>(
+    request: &Map<String, Value>,
+    answered: &'t str,
+) -> Result<(CollectResult, Columns<'t>), String> {
+    let (columns, evidence) = asked_columns(request, answered)?;
+    let violations = columns.violations();
+    Ok((
+        CollectResult {
+            violations,
+            evidence,
+        },
+        columns,
+    ))
+}
+
+/// The host's answer to the terminal's ask for its receipt's columns ([`asked_receipt`]).
+fn columns_asked(
     request: &Map<String, Value>,
     host: Option<&mut HostFn<'_>>,
-) -> Result<(CollectResult, Columns), String> {
+) -> Result<String, String> {
+    request["receipt"]["columns"]["n"]
+        .as_u64()
+        .ok_or("a receipt whose columns are asked, and no count of its findings")?;
+    let host = host.ok_or("a receipt whose columns are asked, and no host to ask")?;
+    host(json!({ "call": "columns", "names": members_read(request) }).to_string())
+}
+
+/// [`asked_receipt`]'s columns, read where they lie in the host's answer, and evidence; the
+/// findings not made of them.
+fn asked_columns<'t>(
+    request: &Map<String, Value>,
+    answered: &'t str,
+) -> Result<(Columns<'t>, Option<eess_kernel::collect_result::Evidence>), String> {
     let given = &request["receipt"];
     let n = given["columns"]["n"]
         .as_u64()
         .ok_or("a receipt whose columns are asked, and no count of its findings")?;
-    let host = host.ok_or("a receipt whose columns are asked, and no host to ask")?;
-    let text = host(json!({ "call": "columns", "names": members_read(request) }).to_string())?;
-    let columns = eess_kernel::collect_result::columns_answered(&text)?;
+    let columns = eess_kernel::collect_result::columns_answered(answered)?;
     let count = columns.len();
     if u64::try_from(count).ok() != Some(n) {
         return Err(format!(
@@ -676,25 +770,18 @@ fn asked_receipt(
                 .map_err(|e| format!("a receipt that is not one: {e}"))?,
         ),
     };
-    let violations = columns.violations();
-    Ok((
-        CollectResult {
-            violations,
-            evidence,
-        },
-        columns,
-    ))
+    Ok((columns, evidence))
 }
 
 /// The findings a terminal was handed, as it keeps them to name the kept ones among: a copy of the
 /// receipt's, or the columns the host handed (finding 6184: a copy of 100,000 findings was most of
 /// a terminal's memory).
-enum Handed {
+enum Handed<'t> {
     Found(Vec<Violation>),
-    Rows(Box<Columns>),
+    Rows(Box<Columns<'t>>),
 }
 
-impl Handed {
+impl Handed<'_> {
     fn given(&self) -> Given<'_> {
         match self {
             Handed::Found(found) => Given::Found(found),
@@ -707,7 +794,7 @@ impl Handed {
 #[derive(Clone, Copy)]
 enum Given<'g> {
     Found(&'g [Violation]),
-    Rows(&'g Columns),
+    Rows(&'g Columns<'g>),
 }
 
 impl Given<'_> {
@@ -725,14 +812,14 @@ impl Given<'_> {
         }
     }
     /// The `k`-th finding's `ruleId`, `because`, `suggestion` and `docs`.
-    fn stamps(&self, k: usize) -> [Option<&String>; 4] {
+    fn stamps(&self, k: usize) -> [Option<&str>; 4] {
         match self {
             Given::Found(found) => found.get(k).map_or([None; 4], |g| {
                 [
-                    g.rule_id.as_ref(),
-                    g.because.as_ref(),
-                    g.suggestion.as_ref(),
-                    g.docs.as_ref(),
+                    g.rule_id.as_deref(),
+                    g.because.as_deref(),
+                    g.suggestion.as_deref(),
+                    g.docs.as_deref(),
                 ]
             }),
             Given::Rows(columns) => columns.stamps(k),
@@ -967,8 +1054,28 @@ fn sources_of(
     given: &[Violation],
     host: Option<&mut HostFn<'_>>,
 ) -> Result<Map<String, Value>, String> {
+    let mut files: Vec<&str> = Vec::new();
+    for v in given {
+        let held = v
+            .written
+            .as_ref()
+            .is_some_and(|w| w.member("file").is_some());
+        if !held && !files.contains(&v.file.as_str()) {
+            files.push(&v.file);
+        }
+    }
+    sources_of_files(request, files, host)
+}
+
+/// [`sources_of`] the files the findings name, none of them one the host holds: each once, in the
+/// order first named.
+fn sources_of_files(
+    request: &Map<String, Value>,
+    files: Vec<&str>,
+    host: Option<&mut HostFn<'_>>,
+) -> Result<Map<String, Value>, String> {
     match request.get("registry") {
-        Some(slot) => claimed_sources(slot, given, host),
+        Some(slot) => claimed_sources(slot, files, host),
         None => Ok(request
             .get("sources")
             .and_then(Value::as_object)
@@ -985,23 +1092,13 @@ fn sources_of(
 /// `{"call": "sourceTexts", "wanted": [[root, key]…]}` → `{"texts": [<text> | null…]}`.
 fn claimed_sources(
     slot: &Value,
-    given: &[Violation],
+    files: Vec<&str>,
     host: Option<&mut HostFn<'_>>,
 ) -> Result<Map<String, Value>, String> {
     use eess_kernel::source_roots::{Lookup, SourceText};
     let registry = SourceText {
         slot: decided::slot_of(slot)?,
     };
-    let mut files: Vec<&str> = Vec::new();
-    for v in given {
-        let held = v
-            .written
-            .as_ref()
-            .is_some_and(|w| w.member("file").is_some());
-        if !held && !files.contains(&v.file.as_str()) {
-            files.push(&v.file);
-        }
-    }
     // Which texts the lookups read, then each read once: by the registry's own where it holds them.
     let mut wanted: Vec<(String, String)> = Vec::new();
     let held_texts = slot.get("claimed").is_some();
@@ -1323,22 +1420,28 @@ fn terminal(
     read: Option<CollectResult>,
     session: &mut Session,
     host: Option<&mut HostFn<'_>>,
-) -> Result<Value, String> {
+) -> Result<(Value, Option<(usize, usize)>), String> {
     if let Some(raised) = not_a_path(request)? {
-        return Ok(raised);
+        return Ok((raised, None));
     }
     let looked = held_lookups(request)?;
     let request = looked.as_ref().unwrap_or(request);
     let mut host = host;
+    if read.is_none() && asks_columns(request) && by_rows(request)? {
+        return terminal_rows(request, session, host);
+    }
     // The findings as they were handed, which the answer names the kept ones among: the columns the
     // host handed, or a copy of the receipt's findings.
+    // The host's answer of the columns asked for, where their texts lie.
+    let answered: String;
     let (receipt, given) = match read {
         Some(receipt) => {
             let given = Handed::Found(receipt.violations.clone());
             (receipt, given)
         }
         None if asks_columns(request) => {
-            let (receipt, columns) = asked_receipt(request, host.as_deref_mut())?;
+            answered = columns_asked(request, host.as_deref_mut())?;
+            let (receipt, columns) = asked_receipt(request, &answered)?;
             (receipt, Handed::Rows(Box::new(columns)))
         }
         None => {
@@ -1422,12 +1525,12 @@ fn terminal(
         }
         _ => "terminal",
     };
-    let mut line = ended_line(session, given, ended, callers.ended())?;
+    let (mut line, made) = ended_line(session, given, ended, callers.ended())?;
     let check = request.get("terminal").and_then(Value::as_str) == Some("check");
     if let (true, Some(threw)) = (check, line["threw"].as_object_mut()) {
         threw.insert("from".to_string(), json!(from));
     }
-    Ok(line)
+    Ok((line, Some(made)))
 }
 
 /// `finishPreset(receipt, { report, expectEmpty, format, reason })`. The report mode is read by the
@@ -1484,7 +1587,9 @@ fn reported(
     let given = receipt.violations.clone();
     let writer = Callers::writing(host, Given::Found(&given));
     let ended = report(session, receipt, &writer);
-    ended_line(session, Given::Found(&given), ended, writer.ended())
+    let (mut line, made) = ended_line(session, Given::Found(&given), ended, writer.ended())?;
+    line["writes"] = json!(unmade(&session.writes_in_order(), made).0);
+    Ok(line)
 }
 
 /// Edge coverage as a host hands it over: `[{"rule", "subjects", "edges", "reason"}…]`.
@@ -1633,21 +1738,21 @@ fn ended_line(
     given: Given<'_>,
     ended: Result<CollectResult, RuleError>,
     (failed, made): (Option<String>, (usize, usize)),
-) -> Result<Value, String> {
+) -> Result<(Value, (usize, usize)), String> {
     if let Some(failed) = failed {
         return Err(failed);
     }
     let raised = session.take_raised();
-    let mut line = match &raised {
+    let line = match &raised {
         Some(t) => json!({
             "writes": [], "result": null, "threw": null,
             "raise": { "name": t.name, "message": t.message },
         }),
-        None => said(session, given, ended),
+        None => said(given, ended),
     };
-    // The writes the host made already, before it wrote a member (finding 5759), are not made again.
-    line["writes"] = json!(unmade(&session.writes_in_order(), made).0);
-    Ok(line)
+    // Its writes are the session's but those the host made already, before it wrote a member
+    // (finding 5759), which are not made again: written into the line where it is answered.
+    Ok((line, made))
 }
 
 /// `writes` (`(stream, text)`, in order) but the first `made` of each stream (stderr, stdout), which
@@ -1673,8 +1778,8 @@ fn unmade<T: Clone>(
     (left, seen)
 }
 
-/// What a terminal did, as the answer line says it.
-fn said(session: &Session, given: Given<'_>, ended: Result<CollectResult, RuleError>) -> Value {
+/// What a terminal did, as the answer line says it, its writes not yet in it.
+fn said(given: Given<'_>, ended: Result<CollectResult, RuleError>) -> Value {
     let (result, threw) = match ended {
         Ok(result) => (
             json!({ "violations": refs(given, &result.violations), "evidence": result.evidence }),
@@ -1685,7 +1790,7 @@ fn said(session: &Session, given: Given<'_>, ended: Result<CollectResult, RuleEr
             json!({ "violations": refs(given, &error.violations), "reason": error.reason, "evidence": error.evidence }),
         ),
     };
-    json!({ "writes": session.writes_in_order(), "result": result, "threw": threw })
+    json!({ "writes": [], "result": result, "threw": threw })
 }
 
 /// Each violation of `out` as the receipt's own (`{"at", "set"?}`) or as one the kernel made. The
@@ -1739,16 +1844,153 @@ fn refs(given: Given<'_>, out: &[Violation]) -> Vec<Value> {
             // a `file` the host holds named by its place (a refusal's, finding 5874).
             None => {
                 close(run.take(), &mut refs);
-                let mut made = eess_kernel::violation::host_answer(v);
-                if let (Some(at), Some(o)) = (v.held("file"), made.as_object_mut()) {
-                    o.insert("file".to_string(), json!({ "$member": { "held": at } }));
-                }
-                refs.push(json!({ "violation": made }));
+                refs.push(made_ref(v));
             }
         }
     }
     close(run, &mut refs);
     refs
+}
+
+/// A finding the kernel made, as an answer names it: its object, its keys in its constructor's
+/// order (finding 4357); a `file` the host holds named by its place (a refusal's, finding 5874).
+fn made_ref(v: &Violation) -> Value {
+    let mut made = eess_kernel::violation::host_answer(v);
+    if let (Some(at), Some(o)) = (v.held("file"), made.as_object_mut()) {
+        o.insert("file".to_string(), json!({ "$member": { "held": at } }));
+    }
+    json!({ "violation": made })
+}
+
+/// The rows of a terminal over a receipt's columns as the answer names them ([`refs`]): each run of
+/// the receipt's own, one after another and stamped alike, as one, and each the kernel made as its
+/// object. A given finding left by the filters is stamped where it has none of the rule's stamps.
+fn row_refs(columns: &Columns, stamps: &Stamps, rows: &[Row]) -> Vec<Value> {
+    const KEYS: [&str; 4] = ["ruleId", "because", "suggestion", "docs"];
+    let rule = [
+        &stamps.rule_id,
+        &stamps.because,
+        &stamps.suggestion,
+        &stamps.docs,
+    ];
+    let mut refs = Vec::new();
+    // The open run: its first place, the place after its last, and which stamps each took.
+    let mut run: Option<(usize, usize, [bool; 4])> = None;
+    let close = |run: Option<(usize, usize, [bool; 4])>, refs: &mut Vec<Value>| {
+        if let Some((at, to, set)) = run {
+            let mut r = Map::new();
+            r.insert("at".to_string(), json!(at));
+            if to > at + 1 {
+                r.insert("to".to_string(), json!(to));
+            }
+            let mut stamped = Map::new();
+            for (i, key) in KEYS.iter().enumerate() {
+                if let (true, Some(value)) = (set[i], rule[i]) {
+                    stamped.insert((*key).to_string(), json!(value));
+                }
+            }
+            if !stamped.is_empty() {
+                r.insert("set".to_string(), Value::Object(stamped));
+            }
+            refs.push(Value::Object(r));
+        }
+    };
+    for row in rows {
+        match row {
+            Row::Given(k) => {
+                let own = columns.stamps(*k);
+                let set: [bool; 4] = std::array::from_fn(|i| own[i].is_none() && rule[i].is_some());
+                run = match run {
+                    Some((at, to, same)) if to == *k && same == set => Some((at, to + 1, same)),
+                    other => {
+                        close(other, &mut refs);
+                        Some((*k, *k + 1, set))
+                    }
+                };
+            }
+            Row::Made(v) => {
+                close(run.take(), &mut refs);
+                refs.push(made_ref(v));
+            }
+        }
+    }
+    close(run, &mut refs);
+    refs
+}
+
+/// Whether a terminal over a receipt's columns is judged on them where they lie (finding 6184):
+/// `violations()`, and `check()` with the terminal format and no baseline or diff. Every other
+/// terminal is judged over the findings made of them.
+fn by_rows(request: &Map<String, Value>) -> Result<bool, String> {
+    let none = |key: &str| request.get(key).is_none_or(Value::is_null);
+    Ok(none("baseline")
+        && none("diff")
+        && match request.get("terminal").and_then(Value::as_str) {
+            Some("violations") => true,
+            Some("check") => format_of(request)? == OutputFormat::Terminal,
+            _ => false,
+        })
+}
+
+/// `violations()` or `check()` over a receipt whose findings the host handed as columns, judged on
+/// the columns ([`eess_kernel::rows`]): the answer line [`terminal`] gives over the findings made of
+/// them.
+fn terminal_rows(
+    request: &Map<String, Value>,
+    session: &mut Session,
+    host: Option<&mut HostFn<'_>>,
+) -> Result<(Value, Option<(usize, usize)>), String> {
+    let mut host = host;
+    let answered = columns_asked(request, host.as_deref_mut())?;
+    let (columns, evidence) = asked_columns(request, &answered)?;
+    let ctx = context_of(request.get("rule").unwrap_or(&Value::Null))?;
+    let sources = sources_of_files(request, columns.files(), host.as_deref_mut())?;
+    let mut waivers = GivenWaivers {
+        given: &sources,
+        disk: DiskWaivers::default(),
+    };
+    let callers = Callers::writing(host, Given::Rows(&columns));
+    let stamps = Stamps::of(&ctx);
+    let check = request.get("terminal").and_then(Value::as_str) == Some("check");
+    let (result, threw) = if check {
+        match execute_check_rows(
+            session,
+            &columns,
+            evidence,
+            &ctx,
+            &mut waivers,
+            Some(&callers),
+        ) {
+            Ok(()) => (json!({ "violations": [], "evidence": null }), Value::Null),
+            Err(thrown) => (
+                Value::Null,
+                json!({
+                    "violations": row_refs(&columns, &stamps, &thrown.violations),
+                    "reason": thrown.reason,
+                    "evidence": thrown.evidence,
+                    "from": if thrown.by_report { "report" } else { "terminal" },
+                }),
+            ),
+        }
+    } else {
+        let filtered = apply_filters_rows(session, &columns, &ctx, &mut waivers, Some(&callers));
+        (
+            json!({ "violations": row_refs(&columns, &stamps, &filtered.kept), "evidence": evidence }),
+            Value::Null,
+        )
+    };
+    let (failed, made) = callers.ended();
+    if let Some(failed) = failed {
+        return Err(failed);
+    }
+    let line = match session.take_raised() {
+        Some(t) => json!({
+            "writes": [], "result": null, "threw": null,
+            "raise": { "name": t.name, "message": t.message },
+        }),
+        None => json!({ "writes": [], "result": result, "threw": threw }),
+    };
+    Ok((line, Some(made)))
 }
 
 /// `is` is `was` with, at most, the fields the kernel stamps where they were absent.

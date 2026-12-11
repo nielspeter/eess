@@ -47,6 +47,7 @@ pub mod picomatch;
 pub mod pool;
 pub mod recorded_rule;
 pub mod report;
+pub mod rows;
 pub mod session;
 pub mod source_roots;
 pub mod terminal;

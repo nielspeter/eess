@@ -47,19 +47,29 @@ impl Exclusion {
             ("file", v.file.as_str()),
             ("message", v.message.as_str()),
         ] {
-            let held = v.held(key).is_some();
             let hit = match self {
-                Exclusion::Text(text) => !held && own == text,
-                Exclusion::Pattern { regex, .. } if held => {
+                _ if v.held(key).is_none() => self.hits(own),
+                Exclusion::Text(_) => false,
+                Exclusion::Pattern { regex, .. } => {
                     regex.test(&v.text_of(key, own, Writing::Template, writer)?)
                 }
-                Exclusion::Pattern { regex, .. } => regex.test(own),
             };
             if hit {
                 return Ok(true);
             }
         }
         Ok(false)
+    }
+    /// [`Exclusion::matches`] of a finding's `element`, `file` and `message` where none is held.
+    pub(crate) fn matches_texts(&self, texts: [&str; 3]) -> bool {
+        texts.into_iter().any(|own| self.hits(own))
+    }
+    /// Whether a member of the finding's own is this text, or one the pattern matches.
+    fn hits(&self, own: &str) -> bool {
+        match self {
+            Exclusion::Text(text) => own == text,
+            Exclusion::Pattern { regex, .. } => regex.test(own),
+        }
     }
     fn display(&self) -> &str {
         match self {
@@ -359,7 +369,7 @@ fn stamp_first(result: &mut [Violation], ctx: &RuleContext) {
 
 /// The kernel's stamp, after the exclusions: in place, and only what the finding lacks and the
 /// rule has; a key the object lacks is added after its own.
-fn stamp_after(result: &mut [Violation], ctx: &RuleContext) {
+pub(crate) fn stamp_after(result: &mut [Violation], ctx: &RuleContext) {
     for v in result {
         if v.rule_id.is_none() && ctx.id.is_some() {
             v.rule_id = ctx.id.clone();
@@ -459,17 +469,54 @@ fn exclude(
         session.raise(thrown);
         return;
     }
+    let matched = Matched {
+        matched,
+        refused,
+        cycle_edges,
+    };
+    result.extend(excluded_said(
+        session,
+        ctx,
+        produced,
+        result.is_empty(),
+        &matched,
+    ));
+}
+
+/// Which of a rule's exclusions matched a finding, matched a configuration finding they cannot
+/// exclude, and absorbed which cycle edges.
+#[derive(Default)]
+pub(crate) struct Matched {
+    pub matched: HashSet<usize>,
+    pub refused: HashSet<usize>,
+    pub cycle_edges: Vec<(usize, BTreeSet<Vec<u16>>)>,
+}
+
+/// What `.excluding()` says once its findings are tested: the finding that every finding the rule
+/// produced was excluded (`emptied`, eess bug 0233), unless declared, and each exclusion's notice.
+pub(crate) fn excluded_said(
+    session: &mut Session,
+    ctx: &RuleContext,
+    produced: usize,
+    emptied: bool,
+    matched: &Matched,
+) -> Option<Violation> {
+    let Matched {
+        matched,
+        refused,
+        cycle_edges,
+    } = matched;
     // Every finding the rule produced was excluded (eess bug 0233): unless declared, a finding.
     // A configuration finding left beside them already fails the rule by name.
-    if produced > 0 && !ctx.expect_all_excluded && result.is_empty() {
+    let all_excluded = (produced > 0 && !ctx.expect_all_excluded && emptied).then(|| {
         let facts = crate::vacuity::RuleFacts {
             rule: ctx.describe.as_deref(),
             id: ctx.id.as_deref(),
             class_name: "",
             reason: ctx.reason.as_deref(),
         };
-        result.push(crate::vacuity::all_excluded_violation(&facts, produced));
-    }
+        crate::vacuity::all_excluded_violation(&facts, produced)
+    });
     let rule_id = ctx.id.as_deref().unwrap_or("unnamed");
     for (index, pattern) in ctx.exclusions.iter().enumerate() {
         let shown = pattern.display();
@@ -491,12 +538,13 @@ fn exclude(
             ));
         }
     }
+    all_excluded
 }
 
 /// A file the waiver scan reads: the finding's own, one the host holds and reads (findings 5863,
 /// 5864), one whose lookup throws (finding 5850), or one the host holds under a registry that
 /// cannot be read (finding 5874).
-enum Scanned<'v> {
+pub(crate) enum Scanned<'v> {
     File(&'v str),
     Held(u64),
     Throws(&'v Thrown),
@@ -518,7 +566,7 @@ pub fn held_file_place(file: &str) -> Option<u64> {
 }
 
 /// The file a finding names, as a comment's file is compared with it: a held one by its place.
-fn file_key(v: &Violation) -> String {
+pub(crate) fn file_key(v: &Violation) -> String {
     v.held("file")
         .map_or_else(|| v.file.clone(), held_file_name)
 }
@@ -538,7 +586,7 @@ fn file_written(
     w.text(at, Writing::Template)
 }
 
-fn no_host() -> Thrown {
+pub(crate) fn no_host() -> Thrown {
     Thrown {
         name: "Error".into(),
         message: "eess-native: a finding's file the host holds, and no host to read it".into(),
@@ -573,12 +621,12 @@ fn parse_held(w: &dyn MemberWriter, at: u64, text: &str) -> Result<ParseResult, 
 }
 
 /// What the files the findings name hold of waivers, read once each in the order first named.
-struct Read {
-    comments: Vec<ExclusionComment>,
+pub(crate) struct Read {
+    pub comments: Vec<ExclusionComment>,
     /// The waivers with no reason, for a rule with an id: each becomes a finding.
-    undocumented: Vec<ExclusionWarning>,
+    pub undocumented: Vec<ExclusionWarning>,
     /// The claimed files whose registered text could not be consulted: `(file, cause, remedy)`.
-    refusals: Vec<(String, String, String)>,
+    pub refusals: Vec<(String, String, String)>,
 }
 
 /// Each file's waivers, from its registered text or the disk; what is wrong with them is said on
@@ -594,29 +642,59 @@ fn read_waivers(
     // stock's `Set` keeps one object once): where looking it up throws (finding 5850), the scan
     // throws there; where no source-text registry exists, the host reads it from the disk there,
     // whatever that throws discarded (finding 5864).
-    let mut files: Vec<Scanned<'_>> = Vec::new();
-    let mut seen: HashSet<&str> = HashSet::new();
-    let mut seen_held: HashSet<u64> = HashSet::new();
+    let mut files = ScannedFiles::default();
     for v in result {
+        files.add(v, flavor);
+    }
+    read_scanned(session, files.files, ctx, source, (flavor, writer))
+}
+
+/// The files the waiver scan reads, each once, in the order the findings first name them.
+#[derive(Default)]
+pub(crate) struct ScannedFiles<'v> {
+    pub files: Vec<Scanned<'v>>,
+    seen: HashSet<&'v str>,
+    seen_held: HashSet<u64>,
+}
+
+impl<'v> ScannedFiles<'v> {
+    /// The file `v` names, where it is not named already.
+    pub fn add(&mut self, v: &'v Violation, flavor: Flavor) {
         let held = v
             .written
             .as_ref()
             .and_then(|w| w.member("file"))
             .and_then(|m| m.held.map(|at| (at, m)));
         if let Some(thrown) = v.file_lookup_throws().filter(|_| flavor.reads_registry) {
-            files.push(Scanned::Throws(thrown));
+            self.files.push(Scanned::Throws(thrown));
         } else if let Some((at, member)) = held {
             let refused = member.refused.as_ref().filter(|_| flavor.reads_registry);
-            if (member.disk || refused.is_some()) && seen_held.insert(at) {
-                files.push(match refused {
+            if (member.disk || refused.is_some()) && self.seen_held.insert(at) {
+                self.files.push(match refused {
                     Some(unreadable) => Scanned::Refused(at, unreadable),
                     None => Scanned::Held(at),
                 });
             }
-        } else if seen.insert(v.file.as_str()) {
-            files.push(Scanned::File(v.file.as_str()));
+        } else {
+            self.add_file(&v.file);
         }
     }
+    /// A file of the finding's own, where it is not named already.
+    pub fn add_file(&mut self, file: &'v str) {
+        if self.seen.insert(file) {
+            self.files.push(Scanned::File(file));
+        }
+    }
+}
+
+/// Each of `files`' waivers, from its registered text or the disk ([`read_waivers`]).
+pub(crate) fn read_scanned(
+    session: &mut Session,
+    files: Vec<Scanned<'_>>,
+    ctx: &RuleContext,
+    source: &mut dyn WaiverSource,
+    (flavor, writer): (Flavor, Option<&dyn MemberWriter>),
+) -> Read {
     let mut read = Read {
         comments: Vec::new(),
         undocumented: Vec::new(),
@@ -723,7 +801,7 @@ fn waive_by_comment(
 ) -> (Vec<Violation>, Vec<Violation>) {
     let mut spent = vec![false; comments.len()];
     let mut kept = Vec::with_capacity(result.len());
-    let mut waived = Vec::new();
+    let mut waived_ones = Vec::new();
     if let Some(w) = writer {
         w.before(&session.writes_in_order());
     }
@@ -732,97 +810,145 @@ fn waive_by_comment(
             kept.push(v);
             continue;
         }
-        // `comment.ruleId === ruleId && comment.file === violation.file &&
-        // commentCoversViolation(comment, violation.line)`.
-        let file = file_key(&v);
-        let covers = |c: &ExclusionComment| -> Result<bool, Thrown> {
-            let same = v
-                .rule_id
-                .as_deref()
-                .is_some_and(|id| !id.is_empty() && c.rule_id == id)
-                && c.file == file;
-            match (same, v.held("line"), c.end_line) {
-                (false, _, _) => Ok(false),
-                (true, None, _) => Ok(comment_covers(c, v.line)),
-                // `violationLine === comment.line + 1` never holds of a value the host holds.
-                (true, Some(_), _) if !c.is_block => Ok(false),
-                (true, Some(_), None) => Ok(false),
-                (true, Some(at), Some(end)) => writer.ok_or_else(no_host)?.within(at, c.line, end),
-            }
+        let w = Waivable {
+            rule_id: v.rule_id.as_deref(),
+            file: std::borrow::Cow::Owned(file_key(&v)),
+            line: v.line,
+            held_line: v.held("line"),
+            held_file: v.held("file"),
         };
-        // `isExcludedByComment(v, allComments)`, then each comment again (`spent`).
-        let mut excluded = false;
-        let mut tested = Ok(());
-        for c in comments {
+        match waived(session, &w, rule_id, comments, &mut spent, (flavor, writer)) {
+            Some(true) => waived_ones.push(v),
+            Some(false) => kept.push(v),
+            None => return (Vec::new(), Vec::new()),
+        }
+    }
+    if !stale_said(session, rule_id, comments, &spent, writer) {
+        return (Vec::new(), Vec::new());
+    }
+    (kept, waived_ones)
+}
+
+/// What the waivers read of a finding that does not bypass the filters: its `ruleId`, the file it
+/// names (a held one by its place, [`file_key`]), its `line`, and the places of its `line` and
+/// `file` where the host holds them.
+pub(crate) struct Waivable<'a> {
+    pub rule_id: Option<&'a str>,
+    pub file: std::borrow::Cow<'a, str>,
+    pub line: u32,
+    pub held_line: Option<u64>,
+    pub held_file: Option<u64>,
+}
+
+/// Whether a waiver of `comments` waives the finding `w` (each comment that covers it then
+/// `spent`), the waiver recorded as a comment suppression; `None`: testing or recording it threw,
+/// which ends the terminal ([`Session::raise`]).
+pub(crate) fn waived(
+    session: &mut Session,
+    w: &Waivable,
+    rule_id: &str,
+    comments: &[ExclusionComment],
+    spent: &mut [bool],
+    (flavor, writer): (Flavor, Option<&dyn MemberWriter>),
+) -> Option<bool> {
+    // `comment.ruleId === ruleId && comment.file === violation.file &&
+    // commentCoversViolation(comment, violation.line)`.
+    let covers = |c: &ExclusionComment| -> Result<bool, Thrown> {
+        let same = w
+            .rule_id
+            .is_some_and(|id| !id.is_empty() && c.rule_id == id)
+            && c.file == w.file;
+        match (same, w.held_line, c.end_line) {
+            (false, _, _) => Ok(false),
+            (true, None, _) => Ok(comment_covers(c, w.line)),
+            // `violationLine === comment.line + 1` never holds of a value the host holds.
+            (true, Some(_), _) if !c.is_block => Ok(false),
+            (true, Some(_), None) => Ok(false),
+            (true, Some(at), Some(end)) => writer.ok_or_else(no_host)?.within(at, c.line, end),
+        }
+    };
+    // `isExcludedByComment(v, allComments)`, then each comment again (`spent`).
+    let mut excluded = false;
+    let mut tested = Ok(());
+    for c in comments {
+        match covers(c) {
+            Ok(true) => {
+                excluded = true;
+                break;
+            }
+            Ok(false) => {}
+            Err(thrown) => {
+                tested = Err(thrown);
+                break;
+            }
+        }
+    }
+    if excluded {
+        for (k, c) in comments.iter().enumerate() {
             match covers(c) {
-                Ok(true) => {
-                    excluded = true;
-                    break;
-                }
-                Ok(false) => {}
+                Ok(hit) => spent[k] |= hit,
                 Err(thrown) => {
                     tested = Err(thrown);
                     break;
                 }
             }
         }
-        if excluded {
-            for (k, c) in comments.iter().enumerate() {
-                match covers(c) {
-                    Ok(hit) => spent[k] |= hit,
-                    Err(thrown) => {
-                        tested = Err(thrown);
-                        break;
-                    }
-                }
-            }
-        }
-        if let Err(thrown) = tested {
-            session.raise(thrown);
-            return (Vec::new(), Vec::new());
-        }
-        if excluded {
-            // The dialect's copy records the finding's own id; the kernel's the rule's.
-            let recorded = if flavor.stamp_first {
-                v.rule_id.as_deref().unwrap_or(rule_id)
-            } else {
-                rule_id
-            };
-            // A `file` the host holds is kept by the host under its number, as stock keeps the
-            // caller's value among the run's suppressions (finding 5887).
-            let recorded_file = match v.held("file") {
-                Some(at) => {
-                    let kept = session.next_kept();
-                    if let Err(thrown) = writer.ok_or_else(no_host).and_then(|w| w.keep(at, kept)) {
-                        session.raise(thrown);
-                        return (Vec::new(), Vec::new());
-                    }
-                    crate::session::kept_file_name(kept)
-                }
-                None => file,
-            };
-            session.record_comment_suppression(recorded, &recorded_file);
-            waived.push(v);
-        } else {
-            kept.push(v);
-        }
     }
+    if let Err(thrown) = tested {
+        session.raise(thrown);
+        return None;
+    }
+    if !excluded {
+        return Some(false);
+    }
+    // The dialect's copy records the finding's own id; the kernel's the rule's.
+    let recorded = if flavor.stamp_first {
+        w.rule_id.unwrap_or(rule_id)
+    } else {
+        rule_id
+    };
+    // A `file` the host holds is kept by the host under its number, as stock keeps the caller's
+    // value among the run's suppressions (finding 5887).
+    let recorded_file = match w.held_file {
+        Some(at) => {
+            let kept = session.next_kept();
+            if let Err(thrown) = writer.ok_or_else(no_host).and_then(|w| w.keep(at, kept)) {
+                session.raise(thrown);
+                return None;
+            }
+            std::borrow::Cow::Owned(crate::session::kept_file_name(kept))
+        }
+        None => w.file.clone(),
+    };
+    session.record_comment_suppression(recorded, &recorded_file);
+    Some(true)
+}
+
+/// Each of the rule's waivers that waived nothing, said to be stale; `false`: writing the file of
+/// one threw, which ends the terminal ([`Session::raise`]).
+pub(crate) fn stale_said(
+    session: &mut Session,
+    rule_id: &str,
+    comments: &[ExclusionComment],
+    spent: &[bool],
+    writer: Option<&dyn MemberWriter>,
+) -> bool {
     for (k, c) in comments.iter().enumerate() {
         if c.rule_id == rule_id && !spent[k] {
             match file_written(session, writer, &c.file) {
                 Ok(file) => session.write_stderr(&stale_comment_notice(rule_id, &file, c.line)),
                 Err(thrown) => {
                     session.raise(thrown);
-                    return (Vec::new(), Vec::new());
+                    return false;
                 }
             }
         }
     }
-    (kept, waived)
+    true
 }
 
 /// A rule with no id found waivers: none can apply to it, which is said once per file.
-fn say_no_id(
+pub(crate) fn say_no_id(
     session: &mut Session,
     ctx: &RuleContext,
     comments: &[ExclusionComment],
@@ -873,7 +999,7 @@ fn say_no_id(
 /// applies, and this takes the waived finding's place. One in a `file` the host holds writes it
 /// where its element reads it (`${ruleId}@${warning.file}:…`), and its `file` is the caller's value
 /// (finding 5887); what writing it throws ends it there.
-fn undocumented_findings(
+pub(crate) fn undocumented_findings(
     session: &mut Session,
     rule_id: &str,
     undocumented: Vec<ExclusionWarning>,
@@ -915,7 +1041,7 @@ fn undocumented_findings(
 /// The finding for each claimed file whose waivers were not read (ADR-024). A `file` the host holds
 /// is written where its `element` and `message` read it, and is the finding's `file` (finding 5874);
 /// what writing it throws ends it there.
-fn refused_waivers(
+pub(crate) fn refused_waivers(
     session: &mut Session,
     ctx: &RuleContext,
     refusals: Vec<(String, String, String)>,

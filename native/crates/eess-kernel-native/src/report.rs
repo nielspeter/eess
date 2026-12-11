@@ -155,19 +155,32 @@ pub fn unknown_override_line(key: &str, available: &str) -> String {
 
 /// `withEvidenceGate` (ADR-014): the one place a verdict becomes a pass, and only on evidence.
 pub fn with_evidence_gate(result: CollectResult) -> CollectResult {
-    let Some(evidence) = result.evidence.clone() else {
-        let mut violations = result.violations;
-        violations.push(no_receipt_violation());
-        return CollectResult::new(violations, Evidence::examined(0));
-    };
-    let count = result.len();
-    let with = |extra: Violation, evidence: Evidence| {
-        let mut violations = result.violations.clone();
-        violations.push(extra);
-        CollectResult::new(violations, evidence)
+    match evidence_gate(result.evidence.as_ref(), result.len()) {
+        Gate::Kept => result,
+        Gate::Appended(extra, evidence) => {
+            let mut violations = result.violations;
+            violations.push(extra);
+            CollectResult::new(violations, evidence)
+        }
+        Gate::Replaced(only, evidence) => CollectResult::new(vec![only], evidence),
+    }
+}
+
+/// What the evidence gate does with a receipt of `count` findings and this evidence (`None`: a bare
+/// array): keeps it, appends a finding with new evidence, or has only that finding (finding 6184:
+/// decided without the findings, which it keeps in order and only appends to).
+pub enum Gate {
+    Kept,
+    Appended(Violation, Evidence),
+    Replaced(Violation, Evidence),
+}
+
+pub fn evidence_gate(evidence: Option<&Evidence>, count: usize) -> Gate {
+    let Some(evidence) = evidence else {
+        return Gate::Appended(no_receipt_violation(), Evidence::examined(0));
     };
     if evidence.declared_empty && evidence.examined > 0 {
-        return with(
+        return Gate::Appended(
             expired_declaration_violation(evidence.examined),
             Evidence {
                 examined: evidence.examined,
@@ -177,7 +190,7 @@ pub fn with_evidence_gate(result: CollectResult) -> CollectResult {
         );
     }
     if evidence.not_run && (evidence.examined > 0 || count > 0) {
-        return with(
+        return Gate::Appended(
             contradictory_evidence_violation(evidence.examined, count, Flag::NotRun),
             Evidence {
                 examined: evidence.examined,
@@ -187,16 +200,16 @@ pub fn with_evidence_gate(result: CollectResult) -> CollectResult {
         );
     }
     if evidence.source_empty && evidence.examined > 0 {
-        return with(
+        return Gate::Appended(
             contradictory_evidence_violation(evidence.examined, count, Flag::SourceEmpty),
             Evidence::examined(evidence.examined),
         );
     }
     if count > 0 || evidence.examined > 0 {
-        return result;
+        return Gate::Kept;
     }
     if evidence.source_empty {
-        return with(
+        return Gate::Appended(
             source_empty_violation(),
             Evidence {
                 examined: evidence.examined,
@@ -209,10 +222,10 @@ pub fn with_evidence_gate(result: CollectResult) -> CollectResult {
         );
     }
     if evidence.declared_empty || evidence.not_run {
-        return result;
+        return Gate::Kept;
     }
-    CollectResult::new(
-        vec![pass_without_evidence_violation()],
+    Gate::Replaced(
+        pass_without_evidence_violation(),
         Evidence::examined(evidence.examined),
     )
 }
