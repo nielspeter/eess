@@ -6,12 +6,24 @@
 // with uncommitted changes (git status not empty) is refused, with a message. What eess's own
 // commands write to ignored paths (node_modules, dist) is not part of `git status`.
 import { execFileSync } from 'node:child_process'
-import { mkdirSync, realpathSync } from 'node:fs'
+import { existsSync, mkdirSync, realpathSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { isAbsolute, join, resolve } from 'node:path'
 
 export const REPO = resolve(import.meta.dirname, '../..')
-export const EESS_ROOT = resolve(process.env.EESS_ROOT ?? resolve(REPO, 'native/eess-stock'))
+/**
+ * The eess clone a runner reads: `arg`, else `EESS_ROOT`, else `native/eess-stock`, named by its real
+ * path. The clone is usually a link (`native/README.md`, "Running the cases"); a path climbing out
+ * of it, written relative to the link rather than to where a process's working directory really is,
+ * would name another place, and an answer naming the real path would not match its token (finding
+ * 6185). The Rust runners canonicalise it the same way (`replay/runs.rs`, `replay/decided.rs`).
+ */
+export function eessRoot(arg = process.env.EESS_ROOT) {
+  const root = resolve(arg ?? resolve(REPO, 'native/eess-stock'))
+  return existsSync(root) ? realpathSync(root) : root
+}
+
+export const EESS_ROOT = eessRoot()
 
 /**
  * The runners' scratch folder, outside the repository, whose corpus gate (eess's `check:corpus`)

@@ -24,7 +24,7 @@
 import { appendFileSync, existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { cpus, loadavg } from 'node:os'
-import { EESS_ROOT, eessPin, scratch } from '../eess-root.mjs'
+import { eessPin, eessRoot, scratch } from '../eess-root.mjs'
 import { RECORDED, SCHEMA, judge, keyMismatches, pool, rulesDir, runEnv } from '../record/ts-rule-files-lib.mjs'
 import { decided } from './decided.mjs'
 
@@ -34,7 +34,7 @@ if (treeArg === undefined) {
   process.exit(2)
 }
 const tree = resolve(treeArg)
-const eess = resolve(eessArg ?? EESS_ROOT)
+const eess = eessRoot(eessArg)
 const cli = join(tree, 'packages', 'ts', 'dist', 'cli', 'bin.js')
 const width = Number(process.env.WIDTH ?? 6)
 const work = resolve(process.env.WORK ?? join(scratch(), 'rule-files'))

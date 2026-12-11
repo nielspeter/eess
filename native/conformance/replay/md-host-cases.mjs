@@ -12,7 +12,7 @@
 // `replay/md-host-cases.mjs` (finding 6127), whose answer must be the pinned one.
 import { existsSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
-import { EESS_ROOT } from '../eess-root.mjs'
+import { eessRoot } from '../eess-root.mjs'
 import { answersOf, packageAt, scenarios } from '../record/md-host-scenarios.mjs'
 import { decided } from './decided.mjs'
 
@@ -27,7 +27,7 @@ const recorded = JSON.parse(readFileSync(join(CASES, 'eess-md.json'), 'utf8'))
 const knownPath = join(CASES, 'known-differences.json')
 const listed = existsSync(knownPath) ? JSON.parse(readFileSync(knownPath, 'utf8')) : {}
 const pinned = decided(CASES, ['replay/md-host-cases.mjs'])
-const answers = await answersOf(await packageAt(resolve(pkgArg)), resolve(eessArg ?? EESS_ROOT))
+const answers = await answersOf(await packageAt(resolve(pkgArg)), eessRoot(eessArg))
 
 const out = { identical: 0, decided: 0, different: [], known: [], unreplayed: [] }
 for (const c of recorded.cases) {

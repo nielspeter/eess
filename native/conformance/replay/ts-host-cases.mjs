@@ -31,7 +31,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { createRequire } from 'node:module'
-import { EESS_ROOT } from '../eess-root.mjs'
+import { eessRoot } from '../eess-root.mjs'
 import { decided } from './decided.mjs'
 
 const [pkgArg, eessArg] = process.argv.slice(2)
@@ -40,7 +40,7 @@ if (pkgArg === undefined) {
   process.exit(2)
 }
 const PKG = resolve(pkgArg)
-const EESS = resolve(eessArg ?? EESS_ROOT)
+const EESS = eessRoot(eessArg)
 const CASES = resolve(import.meta.dirname, '../cases')
 const started = performance.now()
 
