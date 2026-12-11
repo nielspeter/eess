@@ -1427,7 +1427,7 @@ fn terminal(
     let looked = held_lookups(request)?;
     let request = looked.as_ref().unwrap_or(request);
     let mut host = host;
-    if read.is_none() && asks_columns(request) && by_rows(request)? {
+    if read.is_none() && asks_columns(request) && by_rows(request) {
         return terminal_rows(request, session, host);
     }
     // The findings as they were handed, which the answer names the kept ones among: the columns the
@@ -1921,15 +1921,17 @@ fn row_refs(columns: &Columns, stamps: &Stamps, rows: &[Row]) -> Vec<Value> {
 /// Whether a terminal over a receipt's columns is judged on them where they lie (finding 6184):
 /// `violations()`, and `check()` with the terminal format and no baseline or diff. Every other
 /// terminal is judged over the findings made of them.
-fn by_rows(request: &Map<String, Value>) -> Result<bool, String> {
+fn by_rows(request: &Map<String, Value>) -> bool {
     let none = |key: &str| request.get(key).is_none_or(Value::is_null);
-    Ok(none("baseline")
+    // A format that is no format is refused where the findings are made, in its place.
+    let format = format_of(request).ok();
+    none("baseline")
         && none("diff")
         && match request.get("terminal").and_then(Value::as_str) {
-            Some("violations") => true,
-            Some("check") => format_of(request)? == OutputFormat::Terminal,
+            Some("violations") => format.is_some(),
+            Some("check") => format == Some(OutputFormat::Terminal),
             _ => false,
-        })
+        }
 }
 
 /// `violations()` or `check()` over a receipt whose findings the host handed as columns, judged on

@@ -1823,6 +1823,34 @@ fn a_terminal_judged_on_its_columns_answers_as_on_its_findings() {
             "beside: {terminal} {rule} {evidence} {lines}"
         );
     }
+    // A terminal the columns are not judged where they lie for (another format, or none that is
+    // one) is judged over the findings made of them, and answers as over the findings handed whole.
+    for (terminal, format) in [("violations", "nope"), ("check", "nope"), ("check", "json")] {
+        let found = found(5);
+        let rule = rule(true, json!([]), false);
+        let body = |receipt: Value| {
+            request(
+                "eess",
+                "terminal",
+                Some(&dir),
+                json!({ "terminal": terminal, "rule": rule, "format": format, "receipt": receipt }),
+            )
+        };
+        let whole = body(json!({ "violations": found, "evidence": examined }));
+        let asked =
+            body(json!({ "columns": { "n": found.len() }, "ask": true, "evidence": examined }));
+        let mut calls = 0;
+        let answer = Engine::new().judge_with(&asked.to_string(), &mut |_| {
+            calls += 1;
+            Ok(json!({ "columns": columns_of(&found) }).to_string())
+        });
+        assert_eq!(
+            answer,
+            Engine::new().judge(&whole.to_string()),
+            "{terminal} {format}"
+        );
+        assert_eq!(calls, 1, "the columns asked for once: {terminal} {format}");
+    }
 }
 
 /// Findings as the host hands a receipt's columns: one list per member any finding has, `null`
