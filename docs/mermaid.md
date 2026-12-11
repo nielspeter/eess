@@ -2,7 +2,7 @@
 
 Architecture testing for **Mermaid class diagrams** — the Mermaid dialect of the [eess](/) family. It runs on the same shared kernel as `eess-ts`, so it speaks the same fluent `.that().should().check()` DSL.
 
-A class diagram in your repo is a specification of intended structure. `eess-mermaid` treats it as executable: parse the `.mmd`, then assert rules over its classes, stereotypes, and relationships — and the diagram itself is validated for internal consistency (valid class references, stereotypes, relationships) via a Langium grammar.
+A class diagram in your repo is a specification of intended structure. `eess-mermaid` treats it as executable: parse the `.mmd`, then assert rules over its classes, stereotypes, and relationships — and the diagram itself is validated for internal consistency (valid class references, stereotypes, relationships) by eess-mermaid's own grammar, which eess's native engine parses.
 
 > Formerly published as `@nielspeter/mermaidunit`.
 

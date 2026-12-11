@@ -182,18 +182,19 @@ Leave `root` unset. A record that holds a waiver directive reads like any other:
 rule, and the corpus no longer refuses the directive.
 
 The cost depends on whether the texts are new to the process. eess-md keeps a per-process memo of
-parsed texts, and a board that reads another branch reads texts it has not seen. Measured 2026-11-06
-by [plan 0632](../work/plans/completed/0632-a-text-corpus-honours-its-waivers.md)'s build review, Node 24.22, over the 597 `.md` files under this repository's `work/`
-(records, boards and indexes), with the options in the example above:
+parsed texts, and a board that reads another branch reads texts it has not seen. Measured 2026-12-11
+on eess's native engine (the library `npm run build` makes), Node 24.22, over the 652 `.md` files git
+lists under this repository's `work/` (records, boards and indexes), with the options in the example
+above, by [plan 0632](../work/plans/completed/0632-a-text-corpus-honours-its-waivers.md)'s method:
+the files read into memory before timing, three runs, a new process each:
 
 | what                                   | first read (texts new to the process) | repeat read (texts seen before)     |
 | -------------------------------------- | ------------------------------------- | ----------------------------------- |
-| one corpus over all 597                | 4.5–4.8 s to build                    | about 0.6 s to build                |
-| reading every document's field         | 0.41–0.50 s                           | the same: the memo does not help it |
-| a corpus per record, reading one field | about 8.5 ms a record                 | about 1.7 ms a record               |
+| one corpus over all 652                | 0.69–0.72 s to build                  | about 0.28 s to build               |
+| reading every document's field         | 0.28–0.32 s                           | the same: the memo does not help it |
+| a corpus per record, reading one field | about 2.5 ms a record                 | about 1.25 ms a record              |
 
-So the first read of a large board costs seconds, not fractions of one; the parse is most of it
-([plan 0632](../work/plans/completed/0632-a-text-corpus-honours-its-waivers.md)).
+So the first read of a large board costs most of a second; the parse is most of it.
 
 ## What it checks
 
@@ -338,7 +339,7 @@ within its line (`broken fragment: "./a.ts#L40" — "#L40" is past the end of sr
 blockquote or a list item too) plus the HTML anchors its renderer keeps. They come from
 the **anchor rule** of the renderer that publishes the linking document, passed as
 `LinkResolveOptions.anchorRule`; the default, `githubAnchors`, is github.com's: heading ids
-from `github-slugger` (lowercased, punctuation removed, a repeated heading numbered
+as `github-slugger` makes them (lowercased, punctuation removed, a repeated heading numbered
 `-1`, `-2`), each also reached as `user-content-…`, and `id` or `name` on an `<a>`. A
 heading's text is its text and inline code, without raw HTML, an image's alt or a break.
 The comparison is exact after percent-decoding, letter case included, and the finding
@@ -970,8 +971,8 @@ shows every row below.
   and one on each side (a table row as a table of that one row); the fixes kept are then checked
   together over the whole document, and when that fails each is added in turn, at one more parse
   of the document per fix. The cost grows with the number of fixes, not with the corpus: over
-  eess's 580 documents, 4,427 fixes took 12 s against 0.45 s for `beLinked()` alone, and a corpus
-  with no plain mention left pays nothing;
+  eess's 580 documents, 4,427 fixes took 12 s against 0.45 s for `beLinked()` alone (measured on the
+  TypeScript engine before 1.0), and a corpus with no plain mention left pays nothing;
 - its target cannot be written: a `|` when the mention sits in a table cell, a `<`, `>`, `\` or
   line break, a `#` or `?` in a path, or a path that is absolute or climbs out of the repository. A
   space or a parenthesis is kept by writing the destination in `<…>`;

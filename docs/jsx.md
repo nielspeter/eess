@@ -24,7 +24,7 @@ eess-ts scans every `JsxElement` and `JsxSelfClosingElement` in `.tsx`/`.jsx` fi
 | `getAttributeNames()` | `string[]`                            | All named attributes (skips spread)               |
 | `hasChildren()`       | `boolean`                             | `true` for `JsxElement`, `false` for self-closing |
 | `getSourceFile()`     | `SourceFile`                          | Containing file                                   |
-| `getNode()`           | `JsxElement \| JsxSelfClosingElement` | Underlying ts-morph node                          |
+| `getNode()`           | `JsxElement \| JsxSelfClosingElement` | eess's view of the node (ts-morph type)           |
 
 ### Tag Classification
 

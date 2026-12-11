@@ -36,6 +36,12 @@ classes(p)
   .check()
 ```
 
+Your function receives eess's view of each node, typed as ts-morph's (`ClassDeclaration` here). The
+native engine reads the project, and the view answers ts-morph's methods from that reading; a type
+read (`getType()`, `getSymbol()`, `getBaseClass()`, `getReturnType()`) is answered by TypeScript's
+own checker. A method the view does not answer fails the rule with an error naming it, even when
+your function catches the error: it is never guessed.
+
 ### Parameterized Predicates
 
 Create factory functions for reusable predicates:
@@ -153,7 +159,7 @@ The `createViolation()` helper creates an `ArchViolation` with all the context n
 
 ```typescript
 createViolation(
-  node, // ts-morph Node -- used for file, line, code frame
+  node, // the node your function was handed -- used for file, line, code frame
   message, // Human-readable description of the violation
   context, // ConditionContext passed to the condition's evaluate function
 )

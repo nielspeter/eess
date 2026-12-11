@@ -44,7 +44,7 @@ import { project } from '@nielspeter/eess-ts'
 const p = project('tsconfig.json')
 ```
 
-The project is loaded once using [ts-morph](https://ts-morph.com/) and cached per path. Subsequent calls to `project('tsconfig.json')` return the same instance. This means multiple rules in the same test file share the same loaded project -- no duplicate parsing.
+The project is read by eess's native engine and cached per path. Subsequent calls to `project('tsconfig.json')` return the same instance. This means multiple rules in the same test file share the same loaded project -- no duplicate parsing. eess makes a [ts-morph](https://ts-morph.com/) `Project` only when it needs one, as when your code reads `_project`.
 
 ### Monorepo: `workspace()`
 

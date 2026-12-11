@@ -47,7 +47,8 @@ decision and the code can no longer disagree in silence.
 ## Try it in five minutes — and see it go red
 
 Don't take a green run on faith; the whole point is a gate that can fail. In
-any TypeScript project (Node >= 24):
+any TypeScript project (Node >= 24, on Linux on x64 or arm64 with glibc, or macOS on arm64:
+[The native library](/getting-started#the-native-library)):
 
 ```bash
 npm install -D @nielspeter/eess-ts

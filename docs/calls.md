@@ -20,7 +20,7 @@ eess-ts scans every `CallExpression` in the project and wraps it in an `ArchCall
 | `getMethodName()` | `string \| undefined` | `"get"`                                  |
 | `getArguments()`  | `Node[]`              | `['/users', handler]`                    |
 | `getSourceFile()` | `SourceFile`          | the containing file                      |
-| `getNode()`       | `CallExpression`      | underlying ts-morph node                 |
+| `getNode()`       | `CallExpression`      | eess's view of the node (ts-morph type)  |
 
 For bare calls like `handleError(...)`, `getObjectName()` returns `undefined` and `getMethodName()` returns `"handleError"`.
 
