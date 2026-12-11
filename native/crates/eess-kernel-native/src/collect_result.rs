@@ -55,6 +55,26 @@ impl CollectResult {
             evidence: Some(evidence),
         }
     }
+    /// The receipt `value` holds, read where it lies (`serde_json::from_value` takes it whole, so a
+    /// caller that keeps it copies it first: tens of megabytes for a rule of many findings,
+    /// finding 6184).
+    pub fn of_json(value: &serde_json::Value) -> Result<Self, serde_json::Error> {
+        Self::deserialize(value)
+    }
+    /// A request's members, its `receipt` read straight into a receipt rather than into a `Value`
+    /// (finding 6184: a receipt of 100,000 findings read into `Value`s, each an `IndexMap`, took
+    /// most of a terminal's time and memory). Every other member is read as `serde_json` reads a
+    /// request's, in order. `None` where `text` is not such a request, holds no receipt or two, its
+    /// receipt is not one, or one of its findings bypasses the filters (which the terminal reads as
+    /// the host wrote it): such a request is read as any is.
+    pub fn in_request(text: &str) -> Option<(serde_json::Map<String, serde_json::Value>, Self)> {
+        let read: WithReceipt = serde_json::from_str(text).ok()?;
+        let receipt = read.receipt?;
+        if receipt.violations.iter().any(|v| v.bypass_filters) {
+            return None;
+        }
+        Some((read.members, receipt))
+    }
     /// A hand-assembled array: no receipt.
     pub fn bare(violations: Vec<Violation>) -> Self {
         Self {
@@ -177,6 +197,48 @@ pub fn with_source_empty(loaded_nothing: bool, receipt: CollectResult) -> Collec
     ])
 }
 
+/// A request read by [`CollectResult::in_request`]: its members but `receipt`, and its receipt.
+struct WithReceipt {
+    members: serde_json::Map<String, serde_json::Value>,
+    receipt: Option<CollectResult>,
+}
+
+impl<'de> Deserialize<'de> for WithReceipt {
+    fn deserialize<D: serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        struct Members;
+        impl<'de> serde::de::Visitor<'de> for Members {
+            type Value = WithReceipt;
+            fn expecting(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                f.write_str("a request")
+            }
+            fn visit_map<A: serde::de::MapAccess<'de>>(
+                self,
+                mut members: A,
+            ) -> Result<WithReceipt, A::Error> {
+                let mut read = WithReceipt {
+                    members: serde_json::Map::new(),
+                    receipt: None,
+                };
+                while let Some(key) = members.next_key::<String>()? {
+                    if key == "receipt" {
+                        if read.receipt.is_some() {
+                            return Err(serde::de::Error::custom("a request with two receipts"));
+                        }
+                        read.receipt = Some(members.next_value()?);
+                    } else {
+                        // As `serde_json`'s own reading of an object: a key given twice keeps its
+                        // place and takes its last value.
+                        let value = members.next_value()?;
+                        read.members.insert(key, value);
+                    }
+                }
+                Ok(read)
+            }
+        }
+        d.deserialize_map(Members)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -201,5 +263,41 @@ mod tests {
             CollectResult::bare(Vec::new()).flat_json(),
             serde_json::json!({ "violations": [] })
         );
+    }
+
+    /// A request's receipt read straight into one is the receipt read from its `Value`, and every
+    /// other member is read as `serde_json` reads it, in order, a key given twice included
+    /// (finding 6184); a request this does not read that way is left to be read as any is.
+    #[test]
+    fn a_receipt_read_in_its_request_is_the_receipt_read_from_its_value() {
+        let text = r#"{"version":"eess-plan/1","op":"terminal","env":{"A":"1"},"op":"terminal",
+            "receipt":{"violations":[{"rule":"r","element":"e","file":"","line":3,"message":"m",
+            "ruleId":"x/y","extra":{"deep":[1,{"a":null}]}},{"rule":"r","element":"f","file":"a.ts",
+            "line":0,"message":"n","severity":"warn"}],"evidence":{"examined":2,"undecided":1}},
+            "rule":{"describe":"d"}}"#;
+        let whole: serde_json::Value = serde_json::from_str(text).unwrap();
+        let mut members = whole.as_object().unwrap().clone();
+        let receipt = members.remove("receipt").unwrap();
+        let (read, typed) = CollectResult::in_request(text).unwrap();
+        assert_eq!(read, members);
+        assert_eq!(
+            read.keys().collect::<Vec<_>>(),
+            ["version", "op", "env", "rule"]
+        );
+        assert_eq!(typed, CollectResult::of_json(&receipt).unwrap());
+        for refused in [
+            r#"{"op":"terminal"}"#,
+            r#"[1]"#,
+            r#"{"receipt":{"violations":[]},"receipt":{"violations":[]}}"#,
+            r#"{"receipt":{"violations":[{"rule":"r","bypassFilters":true}]}}"#,
+            r#"{"receipt":{"violations":[{"rule":"r","element":{"$member":{"held":0}}}]}}"#,
+            r#"{"receipt":{"violations":[{"rule":"r","rule":"s"}]}}"#,
+            r#"{"receipt":{"violations":[{"rule":"r","line":-1}]}}"#,
+        ] {
+            assert!(
+                CollectResult::in_request(refused).is_none(),
+                "read straight: {refused}"
+            );
+        }
     }
 }

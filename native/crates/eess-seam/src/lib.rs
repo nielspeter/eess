@@ -610,21 +610,21 @@ impl Engine {
                 Err(caught) => Err(caught),
                 Ok(Read::Answered(answer)) => Ok(answer),
                 Ok(Read::Envelope(envelope, carried)) => match self.place(&envelope) {
-                    Place::Here => quiet::guarded(|| kept.answer(envelope, carried, host)),
+                    Place::Here => quiet::guarded(|| kept.answer(envelope, carried, None, host)),
                     Place::HereAsking(pool) => {
                         let mut trimmed = host.map(trim::before_large_calls);
                         let host = trimmed.as_mut().map(|h| h as &mut HostFn<'_>);
                         eess_kernel::pool::judging_in(pool, || {
-                            quiet::guarded(|| kept.answer(envelope, carried, host))
+                            quiet::guarded(|| kept.answer(envelope, carried, None, host))
                         })
                     }
                     Place::Pool(pool) => match host {
                         Some(host) => relay::judged_in(pool, host, |asked: &mut HostFn<'_>| {
-                            quiet::guarded(|| kept.answer(envelope, carried, Some(asked)))
+                            quiet::guarded(|| kept.answer(envelope, carried, None, Some(asked)))
                         }),
-                        None => {
-                            pool.install(|| quiet::guarded(|| kept.answer(envelope, carried, None)))
-                        }
+                        None => pool.install(|| {
+                            quiet::guarded(|| kept.answer(envelope, carried, None, None))
+                        }),
                     },
                 },
             }
@@ -807,9 +807,13 @@ impl Kept {
     /// (`eess_kernel::carried`, finding 5401), answered where its dialect carries such texts, and
     /// its answer written with each as `\udXXX` again, which the host's `JSON.parse` reads back.
     fn dispatch(&mut self, request: &str, host: Option<&mut HostFn<'_>>) -> String {
+        // A kernel terminal of many plain findings: its receipt read straight into one (finding 6184).
+        if let Some((envelope, receipt)) = kernel::plain_terminal(request) {
+            return self.answer(envelope, false, Some(receipt), host);
+        }
         match Kept::read(request) {
             Read::Answered(answer) => answer,
-            Read::Envelope(envelope, carried) => self.answer(envelope, carried, host),
+            Read::Envelope(envelope, carried) => self.answer(envelope, carried, None, host),
         }
     }
 
@@ -850,13 +854,15 @@ impl Kept {
     }
 
     /// A request read answered; `carried`: its texts carry stand-ins, written back in its answer.
+    /// `receipt`: the request's receipt, read already ([`kernel::plain_terminal`]).
     fn answer(
         &mut self,
         envelope: Map<String, Value>,
         carried: bool,
+        receipt: Option<eess_kernel::collect_result::CollectResult>,
         host: Option<&mut HostFn<'_>>,
     ) -> String {
-        let answer = self.dispatch_read(envelope, carried, host);
+        let answer = self.dispatch_read(envelope, carried, receipt, host);
         if carried {
             eess_kernel::carried::json_escaped(&answer).into_owned()
         } else {
@@ -869,6 +875,7 @@ impl Kept {
         &mut self,
         envelope: Map<String, Value>,
         carried: bool,
+        receipt: Option<eess_kernel::collect_result::CollectResult>,
         host: Option<&mut HostFn<'_>>,
     ) -> String {
         let version = envelope.get("version").and_then(Value::as_str);
@@ -907,7 +914,7 @@ impl Kept {
             ));
         }
         let answered: Option<Result<Said, Refused>> = match dialect.as_str() {
-            "eess" => kernel::answer(op, &envelope, &mut self.kernel, run, host),
+            "eess" => kernel::answer(op, &envelope, receipt, &mut self.kernel, run, host),
             #[cfg(feature = "ts")]
             "eess-ts" => ts::answer(op, &envelope, &mut self.ts, run, host, carried),
             #[cfg(feature = "md")]

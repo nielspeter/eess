@@ -44,11 +44,15 @@ use crate::vacuity::{
     expired_expect_empty_violation, unmet_expect_non_empty_violation, zero_examined_violation,
     zero_loaded_source_violation,
 };
-use crate::violation::{Violation, from_host, host_answer, written_keys};
+use crate::violation::{Violation, from_host, host_answer, member_keys, written_keys};
 
 /// The host the caller's functions are called back on: one JSON value in, one out (`Err`: the host
 /// could not answer).
 pub type Host<'a> = dyn FnMut(Value) -> Result<Value, String> + 'a;
+
+/// [`Host`], its answer the text the host wrote, which the kernel reads ([`judge_read`]): a call
+/// that returns findings is read straight into them (finding 6184).
+pub type HostText<'a> = dyn FnMut(Value) -> Result<String, String> + 'a;
 
 /// Why a rule was not judged: refused by name, or a function the caller wrote threw.
 #[derive(Debug)]
@@ -79,13 +83,98 @@ impl Found {
 }
 
 struct Asker<'h, 'a> {
-    host: &'h mut Host<'a>,
+    host: &'h mut HostText<'a>,
     returned: usize,
 }
 
+/// A host's answer to a call that returns findings (`evaluate`, `collect`): read straight into its
+/// findings where it is plainly a list of them with their keys, or as any answer is read.
+enum FindingsAnswer {
+    Read {
+        violations: Vec<Violation>,
+        keys: Vec<Vec<String>>,
+        evidence: Option<Value>,
+    },
+    Value(Value),
+}
+
+impl FindingsAnswer {
+    fn evidence(&self) -> Option<&Value> {
+        match self {
+            FindingsAnswer::Read { evidence, .. } => evidence.as_ref(),
+            FindingsAnswer::Value(answer) => answer.get("evidence"),
+        }
+    }
+}
+
+/// An answer of findings as the host writes one: every finding with the keys of its object, and no
+/// `threw`. Read straight from the text, a finding costs no `Value` of its own (finding 6184: 100,000
+/// findings read into `Value`s, each an `IndexMap`, took most of a rule's time and memory). An answer
+/// this does not read (a member the host holds, a finding without its keys, a key given twice) is
+/// read as any answer is, so what is read is the same.
+#[derive(serde::Deserialize)]
+struct PlainFindings {
+    violations: Vec<Violation>,
+    keys: Vec<Vec<String>>,
+    #[serde(default)]
+    evidence: Option<Value>,
+    #[serde(default, deserialize_with = "present")]
+    threw: Option<Value>,
+}
+
+/// A member that is there, `null` included, as `Some`.
+fn present<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Option<Value>, D::Error> {
+    <Value as serde::Deserialize>::deserialize(d).map(Some)
+}
+
 impl Asker<'_, '_> {
+    /// The host's answer to `call`, read: an answer that is not JSON is one the host could not give,
+    /// and a `threw` stops the rule.
     fn ask(&mut self, call: Value) -> Result<Value, Stopped> {
-        crate::recorded_rule::ask(self.host, call)
+        let text = (self.host)(call).map_err(Stopped::Refused)?;
+        Self::answer_of(&text)
+    }
+
+    fn answer_of(text: &str) -> Result<Value, Stopped> {
+        let answer: Value = serde_json::from_str(text)
+            .map_err(|e| refused(format!("the host's answer is not JSON: {e}")))?;
+        if let Some(threw) = answer.get("threw") {
+            return Err(Stopped::Threw(threw.as_str().unwrap_or("").to_string()));
+        }
+        Ok(answer)
+    }
+
+    /// [`Asker::ask`] of a call that returns findings.
+    fn ask_findings(&mut self, call: Value) -> Result<FindingsAnswer, Stopped> {
+        let text = (self.host)(call).map_err(Stopped::Refused)?;
+        match serde_json::from_str::<PlainFindings>(&text) {
+            Ok(plain) if plain.threw.is_none() && plain.keys.len() >= plain.violations.len() => {
+                Ok(FindingsAnswer::Read {
+                    violations: plain.violations,
+                    keys: plain.keys,
+                    evidence: plain.evidence,
+                })
+            }
+            _ => Self::answer_of(&text).map(FindingsAnswer::Value),
+        }
+    }
+
+    /// The findings of a host's answer, each numbered in the order returned.
+    fn findings_of(&mut self, answer: FindingsAnswer) -> Result<Vec<Found>, Stopped> {
+        match answer {
+            FindingsAnswer::Value(answer) => self.findings(&answer),
+            FindingsAnswer::Read {
+                violations, keys, ..
+            } => {
+                let mut out = Vec::with_capacity(violations.len());
+                for (mut violation, keys) in violations.into_iter().zip(keys) {
+                    violation.keys = Some(member_keys(keys.iter().map(String::as_str)));
+                    out.push(Found::Host(self.returned, violation));
+                    self.returned += 1;
+                }
+                Ok(out)
+            }
+        }
     }
 
     /// `values`, one per element asked.
@@ -391,15 +480,21 @@ fn collect_rule(
         out.extend(unread);
         return Ok(receipt(out, examined, n));
     }
-    let mut violations = Vec::new();
+    let mut violations: Vec<Found> = Vec::new();
     for fn_at in 0..condition_names.len() {
-        let answer = asker.ask(json!({
+        let answer = asker.ask_findings(json!({
             "call": "evaluate",
             "fn": fn_at,
             "elements": index_list(&filtered),
             "context": context.json(),
         }))?;
-        violations.extend(asker.findings(&answer)?);
+        // The first condition's findings are the list itself, not copied into an empty one.
+        let found = asker.findings_of(answer)?;
+        if violations.is_empty() {
+            violations = found;
+        } else {
+            violations.extend(found);
+        }
     }
     let fresh = undecided_violations(&undecided, &context, &violations);
     let n = fresh.len();
@@ -487,8 +582,8 @@ fn asserts_nothing(
 
 /// An overridden `collectViolations()`, called back whole: its findings and its evidence.
 fn collect_host(asker: &mut Asker<'_, '_>) -> Result<Collected, Stopped> {
-    let answer = asker.ask(json!({ "call": "collect" }))?;
-    let evidence: Evidence = match answer.get("evidence") {
+    let answer = asker.ask_findings(json!({ "call": "collect" }))?;
+    let evidence: Evidence = match answer.evidence() {
         Some(e) if e.get("examined").is_some_and(Value::is_number) => {
             serde_json::from_value(e.clone()).map_err(|e| refused(e.to_string()))?
         }
@@ -498,7 +593,7 @@ fn collect_host(asker: &mut Asker<'_, '_>) -> Result<Collected, Stopped> {
             ));
         }
     };
-    Ok((asker.findings(&answer)?, evidence))
+    Ok((asker.findings_of(answer)?, evidence))
 }
 
 /// One side of a correspondence.
@@ -974,6 +1069,14 @@ fn evidenced(
 /// could not be judged, `refuseUndecided`'s configuration error (`{"subject", "message"}`). With
 /// `"collect": true`, what `collectViolations()` collects, with no evidence gate.
 pub fn judge(plan: &Value, host: &mut Host<'_>) -> Value {
+    judge_read(plan, &mut |call| {
+        host(call).map(|answer| answer.to_string())
+    })
+}
+
+/// [`judge`], the host's answers its texts, which the kernel reads: a call that returns findings is
+/// read straight into them (finding 6184).
+pub fn judge_read(plan: &Value, host: &mut HostText<'_>) -> Value {
     let mut asker = Asker { host, returned: 0 };
     if plan.get("select").and_then(Value::as_bool) == Some(true) {
         return match partition(plan, &mut asker) {
@@ -1792,5 +1895,88 @@ mod tests {
             ["class \"B\" has no matching table\n  add a table for element 1"],
             "{said}"
         );
+    }
+
+    /// The findings a host's answer holds, read straight from its text where it is plainly a list
+    /// of them with their keys, are the findings read from its `Value`, numbered alike; any other
+    /// answer is read from its `Value` (finding 6184).
+    #[test]
+    fn a_hosts_findings_read_from_its_text_are_those_read_from_its_value() {
+        let answers = [
+            // Plain: read straight.
+            r#"{"violations":[{"rule":"r","element":"a","file":"","line":1,"message":"m","ruleId":"x/y"},
+                {"rule":"r","element":"b","file":"b.ts","line":0,"message":"n","extra":[[1]]}],
+                "keys":[["rule","element","file","line","message","ruleId"],["message","rule","nope"]],
+                "evidence":{"examined":2}}"#,
+            // One that bypasses the filters: read straight too, as a host's finding is read alike.
+            r#"{"violations":[{"rule":"r","bypassFilters":true}],"keys":[["rule","bypassFilters"]]}"#,
+            // No keys, fewer keys, a key that is no text, a member the host holds, a key twice, a
+            // line that is no line, no list: read from the `Value`.
+            r#"{"violations":[{"rule":"r","element":"a","line":2}]}"#,
+            r#"{"violations":[{"rule":"r"},{"rule":"s"}],"keys":[["rule"]]}"#,
+            r#"{"violations":[{"rule":"r"}],"keys":[["rule",3]]}"#,
+            r#"{"violations":[{"rule":"r","element":{"$member":{"held":0}}}],"keys":[["rule","element"]]}"#,
+            r#"{"violations":[{"rule":"r","rule":"s"}],"keys":[["rule"]]}"#,
+            r#"{"violations":[{"rule":"r","line":-1}],"keys":[["rule","line"]]}"#,
+            r#"{"violations":3,"keys":[]}"#,
+            r#"{"keys":[]}"#,
+        ];
+        let read = |answer: &str| -> Result<Read, String> {
+            let mut host = |_: Value| Ok(answer.to_string());
+            let mut asker = Asker {
+                host: &mut host,
+                returned: 3,
+            };
+            let said = asker
+                .ask_findings(json!({ "call": "evaluate" }))
+                .map_err(|e| format!("{e:?}"))?;
+            let evidence = said.evidence().cloned();
+            let found = asker.findings_of(said).map_err(|e| format!("{e:?}"))?;
+            Ok((found.into_iter().map(numbered).collect(), evidence))
+        };
+        let from_value = |answer: &str| -> Result<Read, String> {
+            let value: Value = serde_json::from_str(answer).map_err(|e| e.to_string())?;
+            let mut host = |_: Value| Ok(String::new());
+            let mut asker = Asker {
+                host: &mut host,
+                returned: 3,
+            };
+            let found = asker.findings(&value).map_err(|e| format!("{e:?}"))?;
+            Ok((
+                found.into_iter().map(numbered).collect(),
+                value.get("evidence").cloned(),
+            ))
+        };
+        let straight = |answer: &str| {
+            let mut host = |_: Value| Ok(answer.to_string());
+            let mut asker = Asker {
+                host: &mut host,
+                returned: 0,
+            };
+            matches!(
+                asker.ask_findings(json!({ "call": "evaluate" })),
+                Ok(FindingsAnswer::Read { .. })
+            )
+        };
+        for (i, answer) in answers.iter().enumerate() {
+            assert_eq!(read(answer), from_value(answer), "{answer}");
+            assert_eq!(straight(answer), i < 2, "read straight: {answer}");
+        }
+        let (found, _) = read(answers[0]).unwrap();
+        assert_eq!(found[1].1.keys, Some(vec!["message", "rule"]));
+        assert_eq!([found[0].0, found[1].0], [3, 4]);
+        // A throw is a throw, however the rest reads.
+        let threw = read(r#"{"violations":[],"keys":[],"threw":"no"}"#);
+        assert_eq!(threw, Err("Threw(\"no\")".to_string()));
+    }
+
+    /// The findings an answer was read into, numbered, and its evidence; or why it was not read.
+    type Read = (Vec<(usize, Violation)>, Option<Value>);
+
+    fn numbered(found: Found) -> (usize, Violation) {
+        match found {
+            Found::Host(at, v) => (at, v),
+            Found::Made(v) => (usize::MAX, v),
+        }
     }
 }

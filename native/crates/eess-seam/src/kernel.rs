@@ -122,6 +122,7 @@ impl State {
 pub fn answer(
     op: &str,
     request: &Map<String, Value>,
+    receipt: Option<CollectResult>,
     state: &mut State,
     run: Option<&Invocation>,
     host: Option<&mut HostFn<'_>>,
@@ -141,13 +142,14 @@ pub fn answer(
     ) {
         return None;
     }
-    Some(answered(op, request, state, run, host))
+    Some(answered(op, request, receipt, state, run, host))
 }
 
 /// One of the kernel's operations: its answer line.
 fn answered(
     op: &str,
     request: &Map<String, Value>,
+    receipt: Option<CollectResult>,
     state: &mut State,
     run: Option<&Invocation>,
     host: Option<&mut HostFn<'_>>,
@@ -192,7 +194,7 @@ fn answered(
             let session = state.session(run, request);
             match op {
                 "call" => call(request, session, host)?,
-                "terminal" => terminal(request, session, host)?,
+                "terminal" => terminal(request, receipt, session, host)?,
                 "finish-preset" => preset(request, session, host)?,
                 "report" => report(request, session, host)?,
                 _ => run_state(request, session, host)?,
@@ -483,7 +485,11 @@ fn excluded_by_comment(function: &str, args: &[Value]) -> Result<Value, String> 
 fn rule(request: &Map<String, Value>, host: Option<&mut HostFn<'_>>) -> Value {
     let plan = request.get("plan").unwrap_or(&Value::Null);
     match host {
-        Some(host) => eess_kernel::host_rule::judge(plan, &mut json_host(host)),
+        // The host's answers are handed over as their texts: one of findings is read straight
+        // into them (finding 6184).
+        Some(host) => {
+            eess_kernel::host_rule::judge_read(plan, &mut |call: Value| host(call.to_string()))
+        }
         None => eess_kernel::host_rule::judge(plan, &mut |_| {
             Err("a function the caller wrote, and no host to call it on".to_string())
         }),
@@ -526,6 +532,69 @@ fn apply_fixes(request: &Map<String, Value>, cwd: &str) -> Result<Value, String>
     )
 }
 
+/// A request of [`MANY_BYTES`] or more whose JSON holds a kernel terminal of plain findings, read
+/// with its receipt read straight into one (finding 6184: a receipt of 100,000 findings read into
+/// `Value`s first took most of a terminal's time and memory). `None`: read as any request is. A
+/// finding whose members the host holds or writes as it wrote them (`$member`, `bypassFilters`,
+/// [`receipt_of`]) is read as before, and so is a request nested more than [`SHALLOW`] deep, where
+/// `serde_json`'s depth limit, which reading a `Value` meets and skipping a member does not, could
+/// tell the two readings apart, and one whose texts carry stand-ins for lone halves of surrogate
+/// pairs. What is read is the same: every member but the receipt is read as a `Value`, and the
+/// receipt as [`receipt_of`] reads one that holds only plain findings.
+pub(crate) fn plain_terminal(text: &str) -> Option<(Map<String, Value>, CollectResult)> {
+    let head = &text.as_bytes()[..text.len().min(4096)];
+    let has = |needle: &[u8]| head.windows(needle.len()).any(|w| w == needle);
+    if text.len() < MANY_BYTES
+        || !has(br#""dialect":"eess","#)
+        || !has(br#""op":"terminal""#)
+        || text.contains("\"$member\"")
+        || text.contains("bypassFilters")
+        || deeper_than(text, SHALLOW)
+        || !matches!(eess_kernel::carried::request(text), Ok(None))
+    {
+        return None;
+    }
+    let (members, receipt) = CollectResult::in_request(text)?;
+    let is = |key: &str, value: &str| members.get(key).and_then(Value::as_str) == Some(value);
+    (is("dialect", "eess") && is("op", "terminal")).then_some((members, receipt))
+}
+
+/// The size of a request from which a terminal's receipt is read straight into one
+/// ([`plain_terminal`]): a smaller one costs little either way.
+const MANY_BYTES: usize = 64 * 1024;
+
+/// How deep a request read by [`plain_terminal`] may nest: far below `serde_json`'s limit of 128.
+const SHALLOW: usize = 64;
+
+/// Whether `json` nests its arrays and objects more than `limit` deep (what its strings hold aside).
+fn deeper_than(json: &str, limit: usize) -> bool {
+    let (mut depth, mut in_string, mut escaped) = (0usize, false, false);
+    for &b in json.as_bytes() {
+        if in_string {
+            if escaped {
+                escaped = false;
+            } else if b == b'\\' {
+                escaped = true;
+            } else if b == b'"' {
+                in_string = false;
+            }
+        } else {
+            match b {
+                b'"' => in_string = true,
+                b'{' | b'[' => {
+                    depth += 1;
+                    if depth > limit {
+                        return true;
+                    }
+                }
+                b'}' | b']' => depth = depth.saturating_sub(1),
+                _ => {}
+            }
+        }
+    }
+    false
+}
+
 /// The receipt a request hands over. A finding about what a predicate could not judge
 /// (`bypassFilters`) may carry its cause's members as the caller wrote them (findings 5711, 5735):
 /// a member that is not text (a line, for `line`) is read as a template literal writes it, which
@@ -534,10 +603,24 @@ fn apply_fixes(request: &Map<String, Value>, cwd: &str) -> Result<Value, String>
 /// carry a member the host holds (`{"$member"}`, a hand-written condition's, finding 5863), which
 /// the host writes where the filters and the report read it.
 fn receipt_of(request: &Map<String, Value>) -> Result<CollectResult, String> {
-    let mut given = request
-        .get("receipt")
-        .ok_or("a request with no receipt")?
-        .clone();
+    let given = request.get("receipt").ok_or("a request with no receipt")?;
+    let rewritten = |v: &Value| {
+        v["bypassFilters"] == true
+            || ["element", "file", "line", "message"]
+                .iter()
+                .any(|k| v.get(*k).is_some_and(|m| m.get("$member").is_some()))
+    };
+    // A receipt none of whose findings is read as written is read where it lies, not copied first:
+    // a rule of many findings hands a receipt of tens of megabytes (finding 6184).
+    if !given
+        .get("violations")
+        .and_then(Value::as_array)
+        .is_some_and(|list| list.iter().any(rewritten))
+    {
+        return CollectResult::of_json(given)
+            .map_err(|e| format!("a receipt that is not one: {e}"));
+    }
+    let mut given = given.clone();
     let mut written = Vec::new();
     let found = given
         .get_mut("violations")
@@ -545,10 +628,7 @@ fn receipt_of(request: &Map<String, Value>) -> Result<CollectResult, String> {
         .into_iter()
         .flatten();
     for (i, v) in found.enumerate() {
-        let holds = ["element", "file", "line", "message"]
-            .iter()
-            .any(|k| v.get(*k).is_some_and(|m| m.get("$member").is_some()));
-        if v["bypassFilters"] != true && !holds {
+        if !rewritten(v) {
             continue;
         }
         let Some(o) = v.as_object_mut() else { continue };
@@ -841,10 +921,11 @@ const PROBE: &str = "\u{0}eess-native: no file";
 fn held_lookups(request: &Map<String, Value>) -> Result<Option<Map<String, Value>>, String> {
     use eess_kernel::source_roots::{Lookup, Slot, SourceText};
     let held = |v: &Value| v["file"]["$member"].get("isAbsolute").is_some();
-    let list = |r: &Map<String, Value>| r.get("receipt").and_then(|r| r.get("violations")).cloned();
-    if !list(request)
-        .and_then(|l| l.as_array().map(|l| l.iter().any(held)))
-        .unwrap_or(false)
+    if !request
+        .get("receipt")
+        .and_then(|r| r.get("violations"))
+        .and_then(Value::as_array)
+        .is_some_and(|l| l.iter().any(held))
     {
         return Ok(None);
     }
@@ -1091,8 +1172,10 @@ fn kept_of(said: &Value, list: &[Violation]) -> Result<(Vec<Violation>, bool), S
 }
 
 /// `TerminalBuilder.violations()`, `.check(options)` or `.warn(options)` over an evidenced receipt.
+/// `read`: the request's receipt, read already ([`plain_terminal`]).
 fn terminal(
     request: &Map<String, Value>,
+    read: Option<CollectResult>,
     session: &mut Session,
     host: Option<&mut HostFn<'_>>,
 ) -> Result<Value, String> {
@@ -1101,7 +1184,10 @@ fn terminal(
     }
     let looked = held_lookups(request)?;
     let request = looked.as_ref().unwrap_or(request);
-    let receipt = receipt_of(request)?;
+    let receipt = match read {
+        Some(receipt) => receipt,
+        None => receipt_of(request)?,
+    };
     let given = receipt.violations.clone();
     let ctx = context_of(request.get("rule").unwrap_or(&Value::Null))?;
     let mut host = host;
@@ -1488,18 +1574,104 @@ fn refs(given: &[Violation], out: &[Violation]) -> Vec<Value> {
 
 /// `is` is `was` with, at most, the fields the kernel stamps where they were absent.
 fn stamped_from(was: &Violation, is: &Violation) -> bool {
-    let mut unstamped = is.clone();
-    // The keys a stamp adds are how the object is written, not what the finding says.
-    unstamped.keys.clone_from(&was.keys);
-    for (field, before) in [
-        (&mut unstamped.rule_id, &was.rule_id),
-        (&mut unstamped.because, &was.because),
-        (&mut unstamped.suggestion, &was.suggestion),
-        (&mut unstamped.docs, &was.docs),
-    ] {
-        if before.is_none() {
-            *field = None;
+    // Compared field by field, not on a copy of `is` (finding 6184): every field is named, so a
+    // field added to `Violation` is a compile error here until it is compared.
+    let Violation {
+        rule,
+        rule_id,
+        element,
+        file,
+        line,
+        related_files,
+        message,
+        identity,
+        measured,
+        measured_unit,
+        because,
+        code_frame,
+        suggestion,
+        docs,
+        severity,
+        bypass_filters,
+        // The keys a stamp adds are how the object is written, not what the finding says.
+        keys: _,
+        written,
+        fix,
+    } = is;
+    // A field the kernel stamps where it was absent.
+    let stamped =
+        |before: &Option<String>, after: &Option<String>| before.is_none() || before == after;
+    *rule == was.rule
+        && stamped(&was.rule_id, rule_id)
+        && *element == was.element
+        && *file == was.file
+        && *line == was.line
+        && *related_files == was.related_files
+        && *message == was.message
+        && *identity == was.identity
+        && *measured == was.measured
+        && *measured_unit == was.measured_unit
+        && stamped(&was.because, because)
+        && *code_frame == was.code_frame
+        && stamped(&was.suggestion, suggestion)
+        && stamped(&was.docs, docs)
+        && *severity == was.severity
+        && *bypass_filters == was.bypass_filters
+        && *written == was.written
+        && *fix == was.fix
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A request of [`MANY_BYTES`] or more naming the kernel's terminal near its start, whose
+    /// findings are plain, is read straight ([`plain_terminal`]); a small one, one whose findings
+    /// a host holds members of or that bypass the filters, one nested deeper than [`SHALLOW`],
+    /// another dialect's or another operation's, or one whose texts carry stand-ins, is not.
+    #[test]
+    fn only_a_large_terminal_of_plain_findings_is_read_straight() {
+        let request = |findings: usize, finding: &str, extra: &str| {
+            let list = vec![finding; findings].join(",");
+            format!(
+                r#"{{"version":"eess-plan/1","dialect":"eess","op":"terminal","cwd":"/",{extra}"terminal":"violations","receipt":{{"violations":[{list}],"evidence":{{"examined":1}}}}}}"#
+            )
+        };
+        let plain = r#"{"rule":"r","element":"e","file":"","line":0,"message":"m"}"#;
+        let read = request(2000, plain, "");
+        assert!(read.len() >= MANY_BYTES);
+        let (members, receipt) = plain_terminal(&read).unwrap();
+        assert!(!members.contains_key("receipt"));
+        assert_eq!(receipt.violations.len(), 2000);
+        let deep = format!(
+            r#""deep":{}0{},"#,
+            "[".repeat(SHALLOW + 1),
+            "]".repeat(SHALLOW + 1)
+        );
+        for (not, why) in [
+            (request(10, plain, ""), "small"),
+            (
+                request(2000, r#"{"rule":"r","element":{"$member":{"held":0}}}"#, ""),
+                "a held member",
+            ),
+            (
+                request(2000, r#"{"rule":"r","bypassFilters":true}"#, ""),
+                "bypasses the filters",
+            ),
+            (request(2000, plain, &deep), "deep"),
+            (
+                read.replace(r#""dialect":"eess","#, r#""dialect":"eess-ts","#),
+                "another dialect",
+            ),
+            (
+                read.replace(r#""op":"terminal""#, r#""op":"report""#),
+                "another operation",
+            ),
+            (request(2000, plain, r#""lone":"\ud800","#), "a stand-in"),
+        ] {
+            assert!(plain_terminal(&not).is_none(), "read straight: {why}");
         }
+        assert!(!deeper_than(r#"{"a":"[[[[[[","b":[[1]]}"#, 3));
+        assert!(deeper_than(r#"{"a":"\"","b":[[[1]]]}"#, 3));
     }
-    &unstamped == was
 }

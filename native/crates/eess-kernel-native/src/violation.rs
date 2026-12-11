@@ -578,7 +578,8 @@ const MEMBERS: [&str; 16] = [
 /// (`keys`; absent, the object's own keys): the object the host made, which a test runner prints
 /// (finding 4501). A key that is not an `ArchViolation` member is not carried.
 pub fn from_host(object: &Value, keys: Option<&Value>) -> Result<Violation, String> {
-    let mut v: Violation = serde_json::from_value(object.clone())
+    // Read where it lies, not copied first (finding 6184).
+    let mut v = Violation::deserialize(object)
         .map_err(|e| format!("a finding the host returned is not one: {e}"))?;
     let names: Vec<String> = match keys.and_then(Value::as_array) {
         Some(keys) => keys
@@ -590,13 +591,16 @@ pub fn from_host(object: &Value, keys: Option<&Value>) -> Result<Violation, Stri
             .map(|o| o.keys().cloned().collect())
             .unwrap_or_default(),
     };
-    v.keys = Some(
-        names
-            .iter()
-            .filter_map(|n| MEMBERS.iter().find(|m| **m == n.as_str()).copied())
-            .collect(),
-    );
+    v.keys = Some(member_keys(names.iter().map(String::as_str)));
     Ok(v)
+}
+
+/// The `ArchViolation` members among `names`, in their order: the keys a host's finding is written
+/// with ([`from_host`]).
+pub fn member_keys<'n>(names: impl Iterator<Item = &'n str>) -> Vec<&'static str> {
+    names
+        .filter_map(|n| MEMBERS.iter().find(|m| **m == n).copied())
+        .collect()
 }
 
 /// `UNSUPPRESSABLE` (`unsuppressable.ts`)

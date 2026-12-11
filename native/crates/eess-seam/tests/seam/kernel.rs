@@ -1481,3 +1481,60 @@ fn the_callers_pairings_are_judged_with_their_functions_called_back() {
         assert_eq!(said["value"], text, "{said}");
     }
 }
+
+/// A terminal of many findings (finding 6184), its receipt read straight into one where its request
+/// names the kernel's terminal near its start, is answered as when every member is read as a
+/// `Value` first (the same request with `op` written last): `violations`, `check` and `warn`, over
+/// waivers, exclusions, a stale pattern, stamped metadata and both severities.
+#[test]
+fn a_terminal_of_many_findings_is_answered_as_when_read_whole() {
+    let (dir, file, plain) = fixture("kernel-many");
+    let found: Vec<Value> = (0..1500)
+        .map(|i| {
+            let mut f = finding(
+                if i % 3 == 0 { &plain } else { &file },
+                i % 5,
+                &format!("E{i}"),
+            );
+            if i % 7 == 0 {
+                f["ruleId"] = json!("their/rule");
+            }
+            if i % 11 == 0 {
+                f["severity"] = json!("warn");
+            }
+            f
+        })
+        .collect();
+    let rule = json!({ "id": "my/rule", "reason": "it matters", "docs": "https://d",
+        "exclusions": [{ "text": "E10" }, { "regex": "^E2\\d$", "flags": "" }, { "regex": "^Z", "flags": "" }],
+        "silent": [] });
+    for terminal in ["violations", "check", "warn"] {
+        let body = json!({ "terminal": terminal, "receipt": { "violations": found,
+            "evidence": { "examined": 1500 } }, "rule": rule });
+        let straight = request("eess", "terminal", Some(&dir), body);
+        let mut whole = straight.clone();
+        let fields = whole.as_object_mut().unwrap();
+        let op = fields.shift_remove("op").unwrap();
+        fields.insert("op".into(), op);
+        let text = straight.to_string();
+        assert!(
+            text.len() > 64 * 1024 && text[..200].contains(r#""op":"terminal""#),
+            "a request the terminal reads straight"
+        );
+        let (one, two) = (Engine::new(), Engine::new());
+        let answer = one.judge(&text);
+        assert_eq!(answer, two.judge(&whole.to_string()), "{terminal}");
+        let said: Value = serde_json::from_str(&answer).unwrap();
+        let line: Value = serde_json::from_str(said["stdout"].as_str().unwrap()).unwrap();
+        // `warn` writes the report and throws nothing it can soften.
+        let (part, at_least) = match terminal {
+            "violations" => (&line["result"]["violations"], 1000),
+            "check" => (&line["threw"]["violations"], 1000),
+            _ => (&line["writes"], 2),
+        };
+        assert!(
+            part.as_array().is_some_and(|v| v.len() >= at_least),
+            "{terminal}: {part}"
+        );
+    }
+}
