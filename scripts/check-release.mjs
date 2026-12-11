@@ -150,8 +150,27 @@ function packagesAt(ref) {
   return out
 }
 
+// A package built from files outside its directory: the binding ships the library
+// compiled from `native/`, so a change to the engine's sources, its vendored
+// crates or the files that pin its build is a change to the binding and needs a
+// changeset naming it (RELEASING.md). The cases, the ratchets and the CI scripts
+// under `native/` ship nothing.
+const BUILT_FROM = {
+  '@nielspeter/eess-binding': [
+    'native/crates/',
+    'native/vendor/',
+    'native/Cargo.toml',
+    'native/Cargo.lock',
+    'native/rust-toolchain.toml',
+  ],
+}
+
 const byName = new Map()
 for (const p of [...packagesAt(mergeBase), ...packagesInTree()]) byName.set(p.name, p)
+for (const [name, sources] of Object.entries(BUILT_FROM)) {
+  const p = byName.get(name)
+  if (p !== undefined) byName.set(name, { ...p, sources })
+}
 const workspacePackages = [...byName.values()].sort((a, b) => a.name.localeCompare(b.name))
 
 // --- the declarations -------------------------------------------------------

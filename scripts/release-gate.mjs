@@ -74,15 +74,20 @@ import parseChangeset from '@changesets/parse'
  * why `packages/md/tests/**` counts as a change to `@nielspeter/eess-md`: it is
  * not an oversight, it is the author's call to declare.
  *
+ * A package built from files outside its directory owns them too (`sources`,
+ * repo-relative prefixes): `@nielspeter/eess-binding` ships the library
+ * compiled from `native/`, so an engine change is a change to it.
+ *
  * @param {readonly string[]} changedFiles repo-relative POSIX paths
- * @param {readonly {name: string, dir: string}[]} packages workspace packages
+ * @param {readonly {name: string, dir: string, sources?: readonly string[]}[]} packages workspace packages
  * @returns {{name: string, dir: string}[]} owners, unique, sorted by name
  */
 export function packagesTouchedBy(changedFiles, packages) {
   const hit = new Map()
   for (const file of changedFiles) {
     for (const pkg of packages) {
-      if (file.startsWith(`${pkg.dir}/`)) hit.set(pkg.name, pkg)
+      const owns = [`${pkg.dir}/`, ...(pkg.sources ?? [])]
+      if (owns.some((prefix) => file.startsWith(prefix))) hit.set(pkg.name, pkg)
     }
   }
   return [...hit.values()].sort((a, b) => a.name.localeCompare(b.name))

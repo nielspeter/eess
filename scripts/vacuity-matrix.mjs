@@ -314,11 +314,18 @@ function familyScopeDir() {
     dir = parent
   }
 }
-// Every installed family package except the kernel and eess-ts, which the halves above probe. Listed
-// from the scope directory, so a new dialect is enumerated without anyone naming it.
+// Every installed family package except the kernel and eess-ts, which the halves above probe, and
+// the binding, the native engine's library, which builds no rule (its loader's functions take and
+// give plan text). Listed from the scope directory, so a new dialect is enumerated without anyone
+// naming it.
 const SIBLING_PACKAGES = readdirSync(familyScopeDir())
   .map((d) => `@nielspeter/${d}`)
-  .filter((name) => name !== '@nielspeter/eess' && name !== '@nielspeter/eess-ts')
+  .filter(
+    (name) =>
+      name !== '@nielspeter/eess' &&
+      name !== '@nielspeter/eess-ts' &&
+      name !== '@nielspeter/eess-binding',
+  )
   .sort()
 /**
  * A package's own package.json, found the way Node finds the package: the nearest

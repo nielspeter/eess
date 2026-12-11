@@ -243,6 +243,7 @@ import {
   mkdirSync,
   mkdtempSync,
   copyFileSync,
+  existsSync,
 } from 'node:fs'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
@@ -726,7 +727,7 @@ const MERMAID_MUTANTS = 'EESS_MERMAID_NATIVE_SABOTAGE'
 /**
  * The library of eess's native engines with the non-vacuity rows' engine mutants
  * (`nonvacuity-mutants`, finding 4850), which the library that ships does not hold: built once per
- * run from the Cargo workspace `EESS_NATIVE_WORKSPACE` names (into `CARGO_TARGET_DIR`, or its
+ * run from the Cargo workspace `EESS_NATIVE_WORKSPACE` names, else this repository's `native/` (into `CARGO_TARGET_DIR`, or its
  * `target`), in the `binding-quick` profile (it unwinds, as the loader requires), and copied beside
  * itself as a `.node` file Node loads. Throws when it cannot be built or is not that library, so every
  * row it serves fails by that reason.
@@ -734,10 +735,11 @@ const MERMAID_MUTANTS = 'EESS_MERMAID_NATIVE_SABOTAGE'
 let mutantLibraryPath
 function mutantLibrary() {
   if (mutantLibraryPath !== undefined) return mutantLibraryPath
-  const workspace = process.env.EESS_NATIVE_WORKSPACE
-  if (workspace === undefined || workspace === '') {
+  // This repository's own `native/` unless the environment names another workspace.
+  const workspace = process.env.EESS_NATIVE_WORKSPACE || join(repoRoot, 'native')
+  if (!existsSync(join(workspace, 'Cargo.toml'))) {
     throw new Error(
-      "the engine mutants are in a library of their own: set EESS_NATIVE_WORKSPACE to the Cargo workspace of eess's native engines, which this row builds it from",
+      `the engine mutants are in a library of their own, built from eess's native engines: no Cargo workspace at ${workspace} (EESS_NATIVE_WORKSPACE names another)`,
     )
   }
   const args = [

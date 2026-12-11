@@ -82,6 +82,36 @@ const branch = ({ g }) => g('checkout', '-q', '-b', 'feature')
 
 const E2E = [
   [
+    // The binding is built from `native/`, outside its package directory: an
+    // engine change with no changeset ships a new library under an old version.
+    'an engine change under native/ needs a changeset naming the binding',
+    ({ write, g, pkg }) => {
+      write('packages/binding/package.json', pkg('@nielspeter/eess-binding'))
+      write('native/crates/engine/src/lib.rs', 'pub fn a() {}\n')
+      g('add', '-A')
+      g('commit', '-qm', 'the binding and its engine')
+      branch({ g })
+      write('native/crates/engine/src/lib.rs', 'pub fn a() -> u8 { 1 }\n')
+    },
+    1,
+    ['release/changed-package-needs-changeset', '@nielspeter/eess-binding'],
+  ],
+  [
+    // And only the engine: the cases beside it ship nothing.
+    'a change to the recorded cases under native/ needs no changeset',
+    ({ write, g, pkg }) => {
+      write('packages/binding/package.json', pkg('@nielspeter/eess-binding'))
+      write('native/conformance/cases/a.json', '{}\n')
+      g('add', '-A')
+      g('commit', '-qm', 'the binding and a case')
+      branch({ g })
+      write('native/conformance/cases/a.json', '{"a":1}\n')
+    },
+    0,
+    [],
+    ['@nielspeter/eess-binding'],
+  ],
+  [
     'an UNCOMMITTED change is seen even when the base is HEAD',
     ({ write }) => {
       // No branch, no commit: merge-base === HEAD. An earlier version

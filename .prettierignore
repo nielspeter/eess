@@ -7,6 +7,10 @@ packages/md/tests/fixtures/
 scripts/nonvacuity/
 reports/
 
+# The native engine (native/): Rust, formatted by rustfmt, its recorded cases (91 MB of JSON, data
+# as recorded) and its vendored crates, which are not ours.
+native/
+
 # Fixture data whose LAYOUT is the property under test.
 # `packages/ts/tests/core/module-edges-forms.test.ts` asserts the line number of
 # every import/export form in this file, including that a statement's line differs
@@ -29,3 +33,6 @@ work/fold-audit-2026-08-19.md
 work/spikes/0001-eess-over-ts-archunit/README.md
 work/spikes/0001-eess-over-ts-archunit/CONCLUSION.md
 work/bugs/fixed/0198-no-migration-path-from-ts-archunit.md
+
+# The binding's generated notices (packages/binding/scripts/notices.mjs --check holds them).
+packages/binding/THIRD-PARTY-NOTICES.md
