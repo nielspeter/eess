@@ -39,6 +39,8 @@ use eess_ts_native::check::checker;
 use eess_ts_native::{eval, held, project, reader, rest, tsconfig, unused};
 use serde_json::{Value, json};
 
+#[path = "../../../conformance/replay/case_fold.rs"]
+mod case_fold;
 #[path = "../../../conformance/replay/known.rs"]
 mod known;
 #[path = "../../../conformance/replay/place.rs"]
@@ -580,6 +582,49 @@ fn held_in_memory(body: &Value, home: &str, prefix: &str, roots: &[String]) -> V
     })
 }
 
+/// Every path staging writes for the carried projects, as staged (`<EESS>` read as the stage's
+/// home): what it writes below, in the same groups.
+fn written_paths(carried: &[&Value], projects: &Value, beside: bool) -> Vec<String> {
+    let mut paths: Vec<String> = Vec::new();
+    for reference in carried {
+        let body = &projects[reference["id"].as_str().unwrap_or_default()];
+        let names = |group: &str| -> Vec<String> {
+            body[group]
+                .as_object()
+                .into_iter()
+                .flatten()
+                .map(|(path, _)| path.clone())
+                .collect()
+        };
+        if beside {
+            paths.extend(
+                body["held"]["onDisk"]
+                    .as_array()
+                    .into_iter()
+                    .flatten()
+                    .filter_map(Value::as_str)
+                    .map(str::to_string),
+            );
+        } else {
+            paths.extend(names("extra"));
+            paths.extend(names("files"));
+            if !body["tsconfig"].is_null() {
+                paths.extend(body["tsconfigPath"].as_str().map(str::to_string));
+            }
+        }
+        paths.extend(
+            body["dirs"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .filter_map(Value::as_str)
+                .map(str::to_string),
+        );
+        paths.extend(names("links"));
+    }
+    paths.iter().map(|p| p.replace(TOKEN, STAGED)).collect()
+}
+
 struct Replayed {
     status: &'static str,
     reason: String,
@@ -589,7 +634,14 @@ struct Replayed {
     answer: Value,
 }
 
-fn replay(case: &Value, projects: &Value, eess: &str, scratch: &Path, n: usize) -> Replayed {
+fn replay(
+    case: &Value,
+    projects: &Value,
+    eess: &str,
+    scratch: &Path,
+    folds_case: bool,
+    n: usize,
+) -> Replayed {
     let decline = |status: &'static str, reason: &str| Replayed {
         status,
         reason: reason.to_string(),
@@ -664,6 +716,23 @@ fn replay(case: &Value, projects: &Value, eess: &str, scratch: &Path, n: usize) 
             "not-replayed",
             "the rule spans a project on disk and a project carried by the case",
         );
+    }
+    // On a file system that folds case, two paths of the project that differ only in case are one,
+    // and the staged project is not the recorded one (finding 6200).
+    if staged
+        && folds_case
+        && let Some((one, other)) = case_fold::case_variants(
+            written_paths(&carried, projects, beside)
+                .iter()
+                .map(String::as_str),
+        )
+    {
+        return Replayed {
+            status: "not-replayed",
+            reason: "the case's project holds two paths that differ only in case, and this file system folds case (finding 6200)".to_string(),
+            detail: json!([one, other]),
+            answer: Value::Null,
+        };
     }
     let (root, home) = if staged {
         (scratch.join(format!("c{n}")), STAGED.to_string())
@@ -1030,6 +1099,8 @@ fn conformance() {
         .unwrap_or_default();
     let only = std::env::var("CONFORMANCE_ONLY").ok();
     let scratch = stage_root::temp_dir().join(format!("eess-conformance-{}", std::process::id()));
+    // Whether the stage folds case, as macOS's default file system does (finding 6200).
+    let folds_case = case_fold::folds_case(&scratch).expect("probe the stage for case folding");
     let started = Instant::now();
     // A panic in the engine is one case's outcome, not the run's: keep its message off the screen.
     std::panic::set_hook(Box::new(|_| {}));
@@ -1113,7 +1184,7 @@ fn conformance() {
                 rows.push(json!({ "key": key, "file": file, "test": case["tests"][0], "status": "retired", "reason": retired_reason }));
                 continue;
             }
-            let outcome = replay(case, &doc["projects"], &eess, &scratch, total);
+            let outcome = replay(case, &doc["projects"], &eess, &scratch, folds_case, total);
             *tally.entry(outcome.status).or_default() += 1;
             let compared = outcome.detail["runs"].as_array();
             for run in compared.into_iter().flatten() {
