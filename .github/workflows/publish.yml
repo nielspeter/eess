@@ -2,7 +2,7 @@ name: Publish to npm
 
 # Publishes all workspace packages on a version tag, via npm OIDC **trusted
 # publishing** (no NPM_TOKEN) with build provenance — the same mechanism the
-# sibling ts-archunit repo uses, adapted for this monorepo's six packages.
+# sibling ts-archunit repo uses, adapted for this monorepo's packages.
 #
 # Release flow:
 #   npm run changeset          # record what changed
@@ -10,20 +10,38 @@ name: Publish to npm
 #   git commit -am "release: vX.Y.Z" && git tag vX.Y.Z && git push --follow-tags
 # The tag push triggers this workflow.
 #
-# One-time npm setup (per package): on npmjs.com add a Trusted Publisher →
-#   GitHub owner/repo: nielspeter/eess · Workflow: publish.yml · Environment: (blank)
+# The native library (ADR-025 clause 16): `native-platforms` builds it on every platform and checks
+# what it built (smoke, conformance) in this run; `publish` waits on all of it and publishes those
+# very files, each with a build-provenance attestation, as one package per claimed platform
+# (`@nielspeter/eess-binding-<platform>`), then `@nielspeter/eess-binding`, which names them, then
+# the six packages. It runs in the environment `release`, whose required reviewer is the release's
+# "go".
+#
+# One-time npm setup (per package, the four binding packages included): on npmjs.com add a Trusted
+# Publisher → GitHub owner/repo: nielspeter/eess · Workflow: publish.yml · Environment: release
 
 on:
   push:
     tags:
       - 'v*'
 
+permissions:
+  contents: read
+
 jobs:
+  native-platforms:
+    uses: ./.github/workflows/native-platforms.yml
+    with:
+      conformance-linux-x64: true
+
   publish:
+    needs: native-platforms
     runs-on: ubuntu-latest
+    environment: release
     permissions:
       contents: write # create the GitHub Release
       id-token: write # OIDC trusted publishing + provenance (no token)
+      attestations: write # build-provenance attestations of the libraries
     steps:
       - uses: actions/checkout@v6
 
@@ -32,6 +50,9 @@ jobs:
           node-version: 24
           cache: npm
           registry-url: https://registry.npmjs.org
+
+      # The suites below judge through the library, built here for this runner.
+      - uses: ./.github/actions/library
 
       - run: npm ci
 
@@ -45,13 +66,53 @@ jobs:
       - run: npm run format:check
       - run: npm run test
 
-      # Publish in dependency order so an internal dep range never 404s:
-      # kernel first, then the dialects on it, then cross-validate last.
+      # The claimed platforms' libraries, as native-platforms built and checked them; darwin-x64 is
+      # built and checked, never published.
+      - uses: actions/download-artifact@v5
+        with:
+          pattern: native-*
+          path: artifact
+      - name: The claimed platforms' libraries
+        run: |
+          mkdir -p dist/node
+          for target in $(node -p "require('./packages/binding/package.json').napi.targets.join(' ')"); do
+            platform=$(node -e "const [a,,o,abi]=process.argv[1].split('-'); const c=a==='x86_64'?'x64':a==='aarch64'?'arm64':a; console.log(o==='darwin'?'darwin-'+c:o+'-'+c+(abi?'-'+abi:''))" "$target")
+            cp "artifact/native-$platform/packages/binding/eess-binding.$platform.node" dist/node/
+          done
+          ls -l dist/node
+      - name: Attest every library file (the bytes npm will serve)
+        uses: actions/attest-build-provenance@v3
+        with:
+          subject-path: dist/node/*.node
+      # One package per claimed platform (napi's `npm/<platform>` folders, made here, never
+      # committed), each with the library, eess's LICENSE and the crates' THIRD-PARTY-NOTICES.md;
+      # and the binding's `optionalDependencies` naming them at its version: the committed
+      # package.json names none, so `npm ci` never asks npm for an unpublished package.
+      - name: The platform packages, and the binding naming them
+        working-directory: packages/binding
+        run: |
+          npx --yes -p @napi-rs/cli@3.11.1 napi create-npm-dirs --npm-dir npm
+          npx --yes -p @napi-rs/cli@3.11.1 napi artifacts --output-dir "$GITHUB_WORKSPACE/dist/node" --npm-dir npm
+          node scripts/platform-packages.mjs
+
+      # Publish in dependency order so an internal dep range never 404s: the
+      # platform libraries, the binding that names them, the kernel (which pins
+      # the binding), then the dialects on it, then cross-validate last.
       - name: Publish to npm (trusted publishing + provenance)
         env:
           NPM_CONFIG_PROVENANCE: 'true'
         run: |
-          for pkg in core ts md mermaid gherkin crossvalidate; do
+          for dir in packages/binding/npm/*/; do
+            name=$(node -p "require('./$dir/package.json').name")
+            version=$(node -p "require('./$dir/package.json').version")
+            if npm view "$name@$version" version >/dev/null 2>&1; then
+              echo "· $name@$version already on npm — skipping"
+            else
+              echo "→ publishing $name@$version"
+              npm publish "./$dir" --provenance --access public
+            fi
+          done
+          for pkg in binding core ts md mermaid gherkin crossvalidate; do
             name=$(node -p "require('./packages/$pkg/package.json').name")
             version=$(node -p "require('./packages/$pkg/package.json').version")
             if npm view "$name@$version" version >/dev/null 2>&1; then

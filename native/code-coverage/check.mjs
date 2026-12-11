@@ -1,4 +1,4 @@
-// The coverage ratchet: merged coverage (Rust tests plus the comparison harness) per crate against
+// The coverage ratchet: the tests view's coverage (the crates' own tests) per crate against
 // code-coverage/baseline.json.
 //   node code-coverage/check.mjs <summary.per-crate.json> <baseline.json>
 // Fails (exit 1) when a crate's line or function coverage is more than 0.1 percentage points below its

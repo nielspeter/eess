@@ -20,16 +20,16 @@
 # The curated lints are passed on the command line, not set in [workspace.lints]: the gate's
 # `-D warnings` stays as it is, and this counts what it would otherwise fail on. Thresholds: clippy.toml.
 # Needs: cargo-deny and cargo-mutants (cargo install --locked cargo-deny cargo-mutants), and jscpd in
-# .harness-data/tools (npm install --prefix .harness-data/tools --ignore-scripts jscpd@5.4.3).
-# Output: .harness-data/code-quality/ (lints.json, lints.txt, duplication.json, duplication.txt, jscpd/,
-# mutants/). Build: .harness-data/quality-target.
+# native/target/tools (npm install --prefix native/target/tools --ignore-scripts jscpd@5.4.3; CI's
+# native-lint job does). Output: native/target/code-quality/ (lints.json, lints.txt, duplication.json,
+# duplication.txt, jscpd/, mutants/). Build: CARGO_TARGET_DIR, else native/target.
 set -euo pipefail
 H="$(cd "$(dirname "$0")/.." && pwd)"
-REPO="$(cd "$H/../.." && pwd)"
+REPO="$(cd "$H/.." && pwd)"
 export PATH="$HOME/.cargo/bin:$PATH"
-export CARGO_TARGET_DIR="${QUALITY_TARGET:-$REPO/.harness-data/quality-target}"
-OUT="${QUALITY_OUT:-$REPO/.harness-data/code-quality}"
-JSCPD="${JSCPD:-$REPO/.harness-data/tools/node_modules/.bin/jscpd}"
+export CARGO_TARGET_DIR="${QUALITY_TARGET:-${CARGO_TARGET_DIR:-$H/target}}"
+OUT="${QUALITY_OUT:-$H/target/code-quality}"
+JSCPD="${JSCPD:-$H/target/tools/node_modules/.bin/jscpd}"
 LINTS=(
   too_many_lines cognitive_complexity
   cast_possible_truncation cast_sign_loss cast_possible_wrap cast_lossless
@@ -50,7 +50,7 @@ lints() {
 }
 dup() {
   local s=$(date +%s)
-  [ -x "$JSCPD" ] || { echo "dup: no jscpd at $JSCPD (npm install --prefix $REPO/.harness-data/tools --ignore-scripts jscpd@5.4.3)"; exit 1; }
+  [ -x "$JSCPD" ] || { echo "dup: no jscpd at $JSCPD (npm install --prefix $H/target/tools --ignore-scripts jscpd@5.4.3)"; exit 1; }
   rm -rf "$OUT/jscpd"
   # jscpd's defaults, stated: a clone is at least 50 tokens and 5 lines, of the same text.
   "$JSCPD" --format rust --min-tokens 50 --min-lines 5 --ignore '**/vendor/**,**/target/**' --absolute \
@@ -60,7 +60,7 @@ dup() {
   elapsed "dup" $s
 }
 # mutants [cargo-mutants args]: cargo-mutants edits the files it mutates, and the tests read
-# proto/conformance, eess-main and the repository root by relative paths, so it runs in place in a
+# native/conformance, native/eess-stock and the repository root by relative paths, so it runs in place in a
 # snapshot of HEAD laid out like the repository (never in this tree, never in cargo-mutants' copy of the
 # workspace alone). Uncommitted changes are not in the snapshot, unless MUTANTS_FROM=worktree: then
 # the files git does not ignore, as they are in this tree (named <rev>-worktree). A `--shard i/n` run gets a snapshot of
@@ -85,16 +85,16 @@ mutants() {
   fi
   mkdir -p "$snap"
   # Expanded now: at exit the function's locals are gone.
-  trap "rm -rf '$snap/target' '$snap/proto' '$snap/tools' '$snap/eess-main' '$snap/.harness-data'" EXIT
+  trap "rm -rf '$snap/target' '$snap/native'" EXIT
   trap 'exit 130' INT TERM HUP
-  rm -rf "$snap/proto" "$snap/tools"
+  rm -rf "$snap/native"
   if [ "${MUTANTS_FROM:-HEAD}" = worktree ]; then
-    (cd "$REPO" && git ls-files -z --cached --others --exclude-standard native proto/conformance tools \
+    (cd "$REPO" && git ls-files -z --cached --others --exclude-standard native \
       | tar --null --ignore-failed-read -T - -c) | tar -x -m -C "$snap"
   else
-    git -C "$REPO" archive HEAD native proto/conformance tools | tar -x -m -C "$snap"
+    git -C "$REPO" archive HEAD native | tar -x -m -C "$snap"
   fi
-  ln -sfn "$REPO/eess-main" "$snap/eess-main"
+  ln -sfn "$H/eess-stock" "$snap/native/eess-stock"
   (cd "$snap/native" && CARGO_TARGET_DIR="$snap/target" cargo mutants --config "$H/.cargo/mutants.toml" --in-place --output "$snap" "$@") || status=$?
   echo "mutants: $snap/mutants.out (missed.txt, caught.txt, timeout.txt, unviable.txt); the snapshot and build folder are deleted on exit"
   elapsed "mutants ($rev, $tag)" $s

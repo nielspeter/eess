@@ -4,31 +4,27 @@
     "functions": 84.1
   },
   "eess-gherkin-native": {
-    "lines": 100.0,
-    "functions": 100.0
+    "lines": 99.8,
+    "functions": 100
   },
   "eess-kernel-native": {
-    "lines": 98.3,
-    "functions": 98.2
+    "lines": 93.9,
+    "functions": 94.4
   },
   "eess-md-native": {
-    "lines": 91.2,
-    "functions": 92.3
+    "lines": 86.5,
+    "functions": 86.8
   },
   "eess-mermaid-native": {
     "lines": 97.7,
-    "functions": 99.3
-  },
-  "eess-ts-native": {
-    "lines": 94.7,
-    "functions": 95.8
+    "functions": 99.4
   },
   "eess-seam": {
-    "lines": 97.1,
-    "functions": 97.1
+    "lines": 78.4,
+    "functions": 83.8
   },
-  "eess-seam-node": {
-    "lines": 73.3,
-    "functions": 63.1
+  "eess-ts-native": {
+    "lines": 92.5,
+    "functions": 94.3
   }
 }

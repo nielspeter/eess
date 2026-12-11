@@ -1,0 +1,48 @@
+name: eess's native library
+description: >
+  The library of eess's native engines for this runner (packages/binding/eess-binding.<platform>.node),
+  built from native/ by `node packages/binding/scripts/build.mjs`, or restored from the cache of the
+  same sources: a pull request that changes the engine tests the engine it changes, one that does
+  not takes the library its sources build (about 20 s). After it, EESS_BINDING_PREBUILT=1, so
+  `npm run build` checks the library and builds the TypeScript. Node must be set up before it.
+inputs:
+  profile:
+    description: The Cargo profile (binding-quick for a pull request; binding for what is published).
+    default: binding-quick
+runs:
+  using: composite
+  steps:
+    - id: key
+      name: The library's sources
+      shell: bash
+      run: |
+        echo "key=library-${{ runner.os }}-${{ runner.arch }}-${{ inputs.profile }}-${{ hashFiles('native/crates/**', 'native/vendor/**', 'native/Cargo.toml', 'native/Cargo.lock', 'native/rust-toolchain.toml', 'packages/binding/package.json', 'packages/binding/scripts/build.mjs') }}" >> "$GITHUB_OUTPUT"
+    - id: cache
+      uses: actions/cache/restore@v4
+      with:
+        path: packages/binding/eess-binding.*.node
+        key: ${{ steps.key.outputs.key }}
+    - if: steps.cache.outputs.cache-hit != 'true'
+      name: Rust, as native/rust-toolchain.toml pins it
+      shell: bash
+      working-directory: native
+      run: rustup toolchain install && rustc --version
+    # Built outside the checkout: eess's corpus gates index every file under the repository (as
+    # stock eess does, `node_modules` and a few others left out), and a Rust target folder there
+    # would be read as this repository's files.
+    - if: steps.cache.outputs.cache-hit != 'true'
+      name: Build the library (${{ inputs.profile }})
+      shell: bash
+      env:
+        CARGO_TARGET_DIR: ${{ runner.temp }}/eess-library-target
+      run: node packages/binding/scripts/build.mjs --profile ${{ inputs.profile }}
+    - if: steps.cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v4
+      with:
+        path: packages/binding/eess-binding.*.node
+        key: ${{ steps.key.outputs.key }}
+    - name: The library loads, unwinds and reports the package's version
+      shell: bash
+      run: |
+        EESS_BINDING_PREBUILT=1 node packages/binding/scripts/build.mjs
+        echo "EESS_BINDING_PREBUILT=1" >> "$GITHUB_ENV"

@@ -34,6 +34,12 @@ jobs:
         with:
           node-version: 24
           cache: npm
+      # The native library every package judges through (built from native/, or the cached build of
+      # the same sources); `npm run build` then checks it and builds the TypeScript.
+      - uses: ./.github/actions/library
+      # The diff-aware tests now ask the engine, which asks git for `main...HEAD` as a contributor's
+      # clone answers it; a pull request's checkout has `origin/main` only.
+      - run: git branch --force main origin/main
       - run: npm ci
       # Build first: dialects typecheck and test against the kernel's built
       # declarations (@nielspeter/eess resolves to packages/core/dist).
@@ -138,6 +144,12 @@ jobs:
         with:
           node-version: 24
           cache: npm
+      - uses: ./.github/actions/library
+      # The engine rows build a library of their own, with the engine mutants (from native/), into a
+      # target folder outside the checkout: the corpus rows index every file under it.
+      - name: Rust, as native/rust-toolchain.toml pins it
+        working-directory: native
+        run: rustup toolchain install && echo "CARGO_TARGET_DIR=$RUNNER_TEMP/eess-mutants-target" >> "$GITHUB_ENV"
       - run: npm ci
       - run: npm run build
       - run: npm rebuild
@@ -199,7 +211,215 @@ jobs:
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version-file: .bun-version
+      - uses: ./.github/actions/library
       - run: npm ci
       - run: npm run build
       - run: npm run check:bun-load
       - run: npm run check:bun-load -- --self-test
+
+  # --- The native engine (native/, packages/binding) ------------------------------------------
+  #
+  # Which parts of the tree the pull request changes, for the native jobs below. They are filtered
+  # by a job-level `if:` on these outputs, never by `paths:`: a job its `if:` skips counts as passed
+  # for a required check, while a workflow `paths:` skips leaves the check pending and the pull
+  # request unmergeable. `test`, `nonvacuity` and `bun-load` are never filtered (spike 0631).
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      native: ${{ steps.diff.outputs.native }}
+      packages: ${{ steps.diff.outputs.packages }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - id: diff
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          changed=$(git diff --name-only "$BASE"...HEAD)
+          if grep -qE '^(native/|packages/binding/|\.github/)' <<< "$changed"; then native=true; else native=false; fi
+          if grep -qE '^packages/' <<< "$changed"; then packages=true; else packages=false; fi
+          echo "native=$native" >> "$GITHUB_OUTPUT"
+          echo "packages=$packages" >> "$GITHUB_OUTPUT"
+          echo "native/ or the binding changed: $native; packages/ changed: $packages"
+
+  # The Rust gates: formatting, clippy with warnings denied (the denied lints are in
+  # native/Cargo.toml), the quality ratchet against its baseline, cargo-deny's licence policy, and the
+  # binding's third-party notices against the lockfile.
+  native-lint:
+    needs: changes
+    if: needs.changes.outputs.native == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - uses: ./.github/actions/rust
+        with:
+          cache-key: native-lint
+      - name: rustfmt
+        working-directory: native
+        run: cargo fmt --check --all
+      - name: clippy, warnings denied
+        working-directory: native
+        run: cargo clippy --offline --locked --workspace --all-targets -- -D warnings
+      - name: jscpd, for the duplication count
+        run: npm install --prefix native/target/tools --ignore-scripts --no-audit --no-fund jscpd@5.4.3
+      - name: The quality ratchet (curated lints, duplicated lines) against its baseline
+        working-directory: native
+        run: code-quality/run.sh report && code-quality/run.sh check
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-deny@0.22.3
+      - name: Licences against deny.toml's allow-list, duplicate versions reported
+        working-directory: native
+        run: code-quality/run.sh deny
+      - name: The binding's third-party notices are what native/Cargo.lock gives
+        run: node packages/binding/scripts/notices.mjs --check
+
+  # The crates' tests, the recorded cases among them, in three groups by crate. The gate mutations
+  # (726 real gate runs) are their own job below.
+  native-test:
+    needs: changes
+    if: needs.changes.outputs.native == 'true'
+    name: native-test (${{ matrix.name }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: ts
+            crates: -p eess-ts-native
+          - name: md kernel gherkin mermaid
+            crates: -p eess-md-native -p eess-kernel-native -p eess-gherkin-native -p eess-mermaid-native
+          - name: seam crossvalidate
+            crates: -p eess-seam -p eess-seam-node -p eess-seam-python -p eess-crossvalidate-native
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: ./.github/actions/stock
+      - uses: ./.github/actions/rust
+        with:
+          cache-key: native-test
+      - name: cargo test ${{ matrix.crates }}
+        working-directory: native
+        run: >-
+          cargo test --offline --locked ${{ matrix.crates }} --
+          --skip corpus_gate_on_every_recorded_mutation
+          --skip ledger_gate_on_every_recorded_mutation
+          --skip crossval_gate_on_every_recorded_mutation
+
+  # The gates eess-md-native and eess-crossvalidate-native port, run on every recorded mutation of
+  # eess's own corpus, ledger and cross-validation (the cases under native/conformance/cases/gates).
+  gate-mutations:
+    needs: changes
+    if: needs.changes.outputs.native == 'true'
+    name: gate-mutations (${{ matrix.crate }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        crate: [eess-md-native, eess-crossvalidate-native]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - uses: ./.github/actions/stock
+      - uses: ./.github/actions/rust
+        with:
+          cache-key: gate-mutations
+      - working-directory: native
+        run: cargo test --offline --locked -p ${{ matrix.crate }} --test gate_mutations
+
+  # Stock's recorded answers replayed through this tree's own packages and library: the rule files
+  # (the longest), then the host's ts and md answers, the kernel's predicate text and eess-mermaid's
+  # command-line tests.
+  host-replays:
+    needs: changes
+    if: needs.changes.outputs.native == 'true' || needs.changes.outputs.packages == 'true'
+    name: host-replays (${{ matrix.part }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [rule-files, host]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - uses: ./.github/actions/stock
+      - uses: ./.github/actions/library
+      - run: npm ci
+      - run: npm run build
+      - run: npm rebuild
+      - name: The rule-file replay
+        if: matrix.part == 'rule-files'
+        env:
+          CASE_TIMEOUT_MS: '300000'
+        run: node native/conformance/replay/ts-rule-files.mjs "$PWD" "$EESS_ROOT"
+      - name: The host replays (ts, md, the kernel's predicate text) and eess-mermaid's command-line tests
+        if: matrix.part == 'host'
+        run: |
+          node native/conformance/replay/ts-host-cases.mjs packages/ts "$EESS_ROOT"
+          node native/conformance/replay/md-host-cases.mjs packages/md "$EESS_ROOT" < /dev/null
+          node native/conformance/replay/kernel-predicates.mjs packages/core
+          node native/conformance/replay/mermaid-cli-tests.mjs "$PWD"
+
+  # Line and function coverage of the crates' shipped code by their tests, per crate, against
+  # native/code-coverage/baseline.json (a drop of more than 0.1 points fails).
+  coverage:
+    needs: changes
+    if: needs.changes.outputs.native == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: ./.github/actions/stock
+      - uses: ./.github/actions/rust
+        with:
+          cache-key: coverage
+      - name: llvm-tools
+        working-directory: native
+        run: rustup component add llvm-tools
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-llvm-cov@0.9.2
+      - working-directory: native
+        run: code-coverage/run.sh tests && code-coverage/run.sh report && code-coverage/run.sh check
+
+  # The library on every platform built (the binding profile), loaded and judged on a clean runner
+  # of each at the lowest and highest Node, and the cases replayed on the platforms not above.
+  native-platforms:
+    needs: changes
+    if: needs.changes.outputs.native == 'true'
+    uses: ./.github/workflows/native-platforms.yml
+    with:
+      conformance-linux-x64: false

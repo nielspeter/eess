@@ -1,44 +1,36 @@
 #!/usr/bin/env bash
-# Coverage of the native code: every Rust test, and the comparison harness on instrumented binaries.
-#   code-coverage/run.sh tests            every Rust test (lib, bins, tests; not examples), instrumented (2 min)
-#   code-coverage/run.sh harness [parts]  harness/run-all.sh [parts] on the instrumented binaries
-#                                         (default parts: about 11 minutes; `slow`, the mutation runs: 40)
-#   code-coverage/run.sh replays          the Node replays of stock's recorded answers (ts and md host cases,
-#                                         the md ones again with counts on, eess-mermaid's command-line
-#                                         tests, the rule-file replay) through the library built
-#                                         instrumented (8 min)
-#   code-coverage/run.sh report           per-crate summary of each view collected: tests, harness, replays,
-#                                         merged (tests + default parts + replays; the view the check reads),
-#                                         and with other parts run (slow): harness-every, merged-every
-#   code-coverage/run.sh all [parts]      tests, harness, replays, report
-#   code-coverage/run.sh check            the ratchet: the last report's merged view against baseline.json
-#                                         (run `all` first: tests and harness from one build)
-#   code-coverage/run.sh clean            forget the profiles and the instrumented build
-# One build serves both: `cargo llvm-cov show-env`, profile `quick` (release without the whole-program
-# pass), so the harness runs optimised binaries and the tests and the harness share every object file.
-# The harness takes its binaries from EESS_NATIVE_BIN_DIR. Its outputs ($X/out) are moved to
-# $OUT/<set>-out (harness-out, harness-slow-out) and the outputs of the last ordinary run are put back.
-# The replays (finding 5945) load the library eess-seam-node, built instrumented in the profile
-# binding-quick (quick, unwinding: the loader refuses a library that aborts on a panic) and named by
-# EESS_BINDING_PATH, in a tree proto/host-glue/assemble.sh makes ($OUT/assembled/eess; COVERAGE_TREE names
-# another). The report finds objects in the profile `quick` only, so the library is hard-linked there.
+# Coverage of the native code by its tests (and, beside it, by eess's own host replays).
+#   code-coverage/run.sh tests     every Rust test (lib, bins, tests; not examples), instrumented
+#   code-coverage/run.sh replays   the Node replays of stock's recorded answers (ts and md host cases,
+#                                  the md ones again with counts on, eess-mermaid's command-line tests,
+#                                  the rule-file replay) through the library built instrumented, in
+#                                  this repository's own built packages (npm ci and npm run build first)
+#   code-coverage/run.sh report    per-crate summary of each view collected: tests, replays, merged
+#   code-coverage/run.sh check     the ratchet: the last report's tests view against baseline.json
+#                                  (taken in eess from the tests view; the lab's comparison harness,
+#                                  whose view the lab's baseline merged in, stayed in the lab)
+#   code-coverage/run.sh clean     forget the profiles and the instrumented build
+# One build: `cargo llvm-cov show-env`, profile `quick` (release without the whole-program pass).
+# The replays load the library eess-seam-node, built instrumented in the profile binding-quick and named
+# by EESS_BINDING_PATH. The report finds objects in the profile `quick` only, so the library is
+# hard-linked there.
 #
 # Shipped code only (finding 5995), as the lint ratchet counts: vendored code, tests/ and examples/ folders
 # are left out of the report (IGNORE), and the code of the #[cfg(test)] modules under src/ is taken out of
 # its lcov (code-coverage/shipped.mjs: an inline module's lines and the functions that start in it, found
 # from the source; an out-of-line one's files). A line counts once; a function by the line it starts on.
 #
-# Needs: rustup component llvm-tools, and cargo-llvm-cov (cargo install cargo-llvm-cov --locked).
-# Output: .harness-data/coverage/{tests,harness,replays,merged}/ (all.lcov, shipped.lcov, test-code.txt,
+# Needs: rustup component llvm-tools, and cargo-llvm-cov (cargo install cargo-llvm-cov --locked), and the
+# stock tree the tests read (native/eess-stock, EESS_ROOT).
+# Output: native/target/coverage/{tests,replays,merged}/ (all.lcov, shipped.lcov, test-code.txt,
 # summary.txt, summary.per-crate.json, top-uncovered.txt; merged/html, which shows all code).
-# Build and profiles: .harness-data/coverage-target.
+# Build and profiles: COVERAGE_TARGET, else CARGO_TARGET_DIR, else native/target.
 set -euo pipefail
 H="$(cd "$(dirname "$0")/.." && pwd)"
-REPO="$(cd "$H/../.." && pwd)"
+REPO="$(cd "$H/.." && pwd)"
 export PATH="$HOME/.cargo/bin:$PATH"
-export CARGO_TARGET_DIR="${COVERAGE_TARGET:-$REPO/.harness-data/coverage-target}"
-OUT="${COVERAGE_OUT:-$REPO/.harness-data/coverage}"
-X=${EESS_NATIVE_SCRATCH:-$REPO/.harness-data/eess-native}
+export CARGO_TARGET_DIR="${COVERAGE_TARGET:-${CARGO_TARGET_DIR:-$H/target}}"
+OUT="${COVERAGE_OUT:-$H/target/coverage}"
 PROFILE=quick
 # The host binding crates (eess-seam-node, eess-seam-python) are left out: they are glue that forwards
 # strings, tested from Node and Python by the seam's smoke and identity checks, and `--lib` would build
@@ -46,17 +38,12 @@ PROFILE=quick
 WORKSPACE="--workspace --exclude eess-seam-node --exclude eess-seam-python"
 PROF="$CARGO_TARGET_DIR/profiles"
 IGNORE='(vendor/|/tests/|/examples/|\.cargo/registry)'
-mkdir -p "$OUT" "$PROF/tests" "$PROF/harness"
+mkdir -p "$OUT" "$PROF/tests"
 cd "$H"
 elapsed() { echo "$1: $(( $(date +%s) - $2 )) s, load $(cut -d' ' -f1-3 /proc/loadavg)"; }
 LIB=$CARGO_TARGET_DIR/binding-quick/libeess_seam_node.so
-# The instrumented environment, in a subshell only: the harness itself must not build with it.
+# The instrumented environment, in a subshell only.
 instrumented() { ( eval "$(cargo llvm-cov show-env --export-prefix 2>/dev/null)"; "$@" ); }
-build() {
-  local s=$(date +%s)
-  instrumented cargo build --offline --profile $PROFILE $WORKSPACE --bins
-  elapsed "instrumented build ($PROFILE)" $s
-}
 # view <name> <profile sets...>: one report over the profiles of the named sets, through cargo llvm-cov
 # (which merges every *.profraw at the top of the target directory and finds the objects itself).
 view() {
@@ -82,39 +69,19 @@ tests() {
   instrumented env LLVM_PROFILE_FILE="$PROF/tests/tests-%p-%m.profraw" cargo test --offline --profile $PROFILE $WORKSPACE --lib --bins --tests
   elapsed "coverage tests" $s
 }
-# harness [parts]: profiles go to the set `harness` (the default parts) or `harness-<parts>`.
-harness() {
-  build
-  local s=$(date +%s) status=0 set=harness
-  [ $# -gt 0 ] && set="harness-$(echo "$*" | tr ' ' '-')"
-  rm -rf "$PROF/$set"; mkdir -p "$PROF/$set"
-  rm -rf "$OUT/harness-out.saved"; [ -d "$X/out" ] && cp -a "$X/out" "$OUT/harness-out.saved"
-  # CARGO_TARGET_DIR is dropped so the harness's own `cargo test` (part kernel) builds where it always does.
-  env -u CARGO_TARGET_DIR EESS_NATIVE_BIN_DIR="$CARGO_TARGET_DIR/$PROFILE" LLVM_PROFILE_FILE="$PROF/$set/$set-%p-%m.profraw" \
-    "$H/harness/run-all.sh" "$@" | tee "$PROF/$set/run-all.txt" || status=$?
-  rm -rf "$OUT/$set-out"; mv "$X/out" "$OUT/$set-out"
-  [ -d "$OUT/harness-out.saved" ] && mv "$OUT/harness-out.saved" "$X/out"
-  elapsed "coverage $set ($(ls "$PROF/$set" | grep -c profraw) profiles, $(du -sh "$PROF/$set" | cut -f1))" $s
-  return $status
-}
 # replays: the library instrumented, then each replay with its profiles in the set `replays`; a replay that
 # fails (a difference, a decline) is reported by its exit, and its profiles are kept.
 replays() {
-  local s=$(date +%s) status=0 tree=${COVERAGE_TREE:-$OUT/assembled/eess} set=replays
+  local s=$(date +%s) status=0 tree=$REPO set=replays
   instrumented cargo build --offline --profile binding-quick -p eess-seam-node
   ln -f "$LIB" "$CARGO_TARGET_DIR/$PROFILE/libeess_seam_node.so"
   ln -f "$LIB" "$CARGO_TARGET_DIR/binding-quick/eess-binding.node"
   elapsed "instrumented library (binding-quick)" $s
-  if [ -z "${COVERAGE_TREE:-}" ]; then
-    ASSEMBLED_TARGET="$CARGO_TARGET_DIR/assembled" "$REPO/proto/host-glue/assemble.sh" "$tree" > "$OUT/assemble.log" 2>&1 ||
-      { tail -n 20 "$OUT/assemble.log"; exit 1; }
-    elapsed "assembled tree $tree" $s
-  fi
   rm -rf "$PROF/$set" "$OUT/replays-out"; mkdir -p "$PROF/$set" "$OUT/replays-out"
-  local C=$REPO/proto/conformance O=$OUT/replays-out E
-  # The eess clone the answers were recorded from, by its real path: through a link (a worktree's
-  # eess-main/) ts-morph reads each file twice and a rule file's relative path leads elsewhere.
-  E=$(cd "${EESS_ROOT:-$REPO/eess-main}" && pwd -P)
+  local C=$H/conformance O=$OUT/replays-out E
+  # The eess clone the answers were recorded from, by its real path: through a link ts-morph reads
+  # each file twice and a rule file's relative path leads elsewhere.
+  E=$(cd "${EESS_ROOT:-$H/eess-stock}" && pwd -P)
   # %4m: the processes merge their counts into a pool of four files, not one file each (the rule-file
   # replay starts a process per case).
   export EESS_BINDING_PATH="$CARGO_TARGET_DIR/binding-quick/eess-binding.node" LLVM_PROFILE_FILE="$PROF/$set/$set-%4m.profraw"
@@ -160,29 +127,23 @@ report() {
   local s=$(date +%s)
   prune || { tail -n 20 "$CARGO_TARGET_DIR/prune.log"; exit 1; }
   view tests tests
-  view harness harness
   view replays replays
-  view merged tests harness replays
-  # Other parts (`slow`): reported beside, never read by the check, which needs what `all` reproduces.
-  local more=$(cd "$PROF" && ls -d harness-* 2>/dev/null | tr '\n' ' ')
-  if [ -n "$more" ]; then view harness-every harness $more; view merged-every tests harness replays $more; fi
+  view merged tests replays
   [ -f "$OUT/merged/html/html/index.html" ] && echo "HTML: $OUT/merged/html/html/index.html"
   elapsed "coverage report" $s
 }
 case "${1:-}" in
   tests) tests ;;
-  harness) shift; harness "$@" ;;
   report) report ;;
   replays) replays ;;
-  all) shift; tests; harness "$@"; replays; report ;;
-  check) node "$H/code-coverage/check.mjs" "$OUT/merged/summary.per-crate.json" "$H/code-coverage/baseline.json" ;;
+  check) node "$H/code-coverage/check.mjs" "$OUT/tests/summary.per-crate.json" "$H/code-coverage/baseline.json" ;;
   clean)
     # Not `cargo llvm-cov clean --workspace`: it cleans the debug and release profiles only, and Cargo
     # refuses to clean this folder at all (it has no CACHEDIR.TAG); both failures were warnings.
     rm -rf "$PROF" "$CARGO_TARGET_DIR/$PROFILE" "$CARGO_TARGET_DIR"/*.profraw "$CARGO_TARGET_DIR"/*.profdata
     ;;
   *)
-    sed -n '2,34p' "$H/code-coverage/run.sh"
+    sed -n '2,29p' "$H/code-coverage/run.sh"
     exit 2
     ;;
 esac

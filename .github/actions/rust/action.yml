@@ -1,0 +1,33 @@
+name: Rust toolchain
+description: >
+  The Rust toolchain native/rust-toolchain.toml pins (with rustfmt and clippy), installed by rustup
+  from that file, Cargo's cache of the native/ workspace (Swatinem/rust-cache, keyed by job), and the
+  crates Cargo.lock names, fetched.
+inputs:
+  cache-key:
+    description: What this job builds, so jobs that build other things keep caches of their own.
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Rust, as native/rust-toolchain.toml pins it
+      shell: bash
+      working-directory: native
+      run: |
+        if ! command -v rustup > /dev/null; then
+          curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain none
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.cargo/bin:$PATH"
+        fi
+        rustup toolchain install
+        rustc --version
+        cargo --version
+    - uses: Swatinem/rust-cache@v2
+      with:
+        workspaces: native -> target
+        key: ${{ inputs.cache-key }}
+    # The ratchets and the runners build `--offline`, as in the lab: the crates come from here.
+    - name: The crates Cargo.lock names
+      shell: bash
+      working-directory: native
+      run: cargo fetch --locked
