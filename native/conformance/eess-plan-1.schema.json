@@ -812,11 +812,19 @@
       }
     },
     "receipt": {
-      "description": "A receipt (ADR-014): its violations in the kernel's form (other keys a host's violations carry are left alone), and its evidence; `null` evidence is a bare array, which the evidence gate refuses.",
+      "description": "A receipt (ADR-014): its violations in the kernel's form (other keys a host's violations carry are left alone), or, where each is a plain object, as `columns` (finding 6184): `n` violations and one column per member any of them has, each violation's member in order (`null` where it has none) or `{\"all\": <member>}` where every one's is the same; and its evidence; `null` evidence is a bare array, which the evidence gate refuses.",
       "type": "object",
-      "required": ["violations", "evidence"],
+      "required": ["evidence"],
+      "oneOf": [{ "required": ["violations"] }, { "required": ["columns"] }],
       "properties": {
         "violations": { "type": "array", "items": { "type": "object", "required": ["rule", "element", "file", "line", "message"] } },
+        "columns": {
+          "type": "object",
+          "required": ["n"],
+          "additionalProperties": { "oneOf": [{ "type": "array" }, { "type": "object", "required": ["all"], "additionalProperties": false, "properties": { "all": {} } }] },
+          "properties": { "n": { "type": "integer", "minimum": 0 } }
+        },
+        "ask": { "description": "The host hands the columns of the members the terminal reads when it asks (`{\"call\": \"columns\", \"names\"}` → `{\"columns\"}`); `columns` holds only `n` (finding 6184).", "const": true },
         "evidence": {
           "type": ["object", "null"],
           "properties": {
@@ -906,7 +914,7 @@
     "kernel-ref": {
       "type": "object",
       "oneOf": [
-        { "type": "object", "required": ["at"], "properties": { "at": { "type": "integer", "minimum": 0 }, "set": { "type": "object" } } },
+        { "type": "object", "required": ["at"], "properties": { "at": { "type": "integer", "minimum": 0 }, "to": { "type": "integer", "minimum": 2 }, "set": { "type": "object" } } },
         { "type": "object", "required": ["violation"], "properties": { "violation": { "type": "object" } } }
       ]
     },
@@ -927,7 +935,7 @@
       }
     },
     "eess-kernel-rule-said": {
-      "description": "The stdout line of the kernel's `rule` (finding 4630). Judged: the evidenced receipt before the filters, each finding the host's own (`{\"host\": i}`, the `i`-th finding its functions returned, in the order returned) or one the kernel made (`{\"violation\"}`, with `keys`), and its evidence; with `select`, the indices of the elements every predicate admits. Not judged: `reason`, which the host refuses the rule by (ADR-025 clause 5); `threw`, a function the caller wrote threw, which the host throws again; or `configError`, `select()`'s refusal of a subject no predicate could judge (ADR-021).",
+      "description": "The stdout line of the kernel's `rule` (finding 4630). Judged: the evidenced receipt before the filters, each finding the host's own (`{\"host\": i}`, the `i`-th finding its functions returned, in the order returned; `{\"host\": i, \"to\": j}`, the `i`-th to the one before the `j`-th, finding 6184) or one the kernel made (`{\"violation\"}`, with `keys`), and its evidence; with `select`, the indices of the elements every predicate admits. Not judged: `reason`, which the host refuses the rule by (ADR-025 clause 5); `threw`, a function the caller wrote threw, which the host throws again; or `configError`, `select()`'s refusal of a subject no predicate could judge (ADR-021).",
       "oneOf": [
         {
           "type": "object",
@@ -939,7 +947,7 @@
               "type": "array",
               "items": {
                 "oneOf": [
-                  { "type": "object", "required": ["host"], "additionalProperties": false, "properties": { "host": { "type": "integer", "minimum": 0 } } },
+                  { "type": "object", "required": ["host"], "additionalProperties": false, "properties": { "host": { "type": "integer", "minimum": 0 }, "to": { "type": "integer", "minimum": 2 } } },
                   {
                     "type": "object",
                     "required": ["violation"],
@@ -986,7 +994,7 @@
       ]
     },
     "eess-kernel-host-call": {
-      "description": "What the kernel's `rule` asks the host (finding 4630, ADR-025 clause 6): `select` the elements its predicates admit (the host's `partition`, the kernel's evaluation of them through `judgePredicates`, finding 5586), answered `{\"admitted\": [<element>…], \"undecided\": [<undecided>…]}`; `evaluate` a condition over the selection with the `ConditionContext`, or `collect` (an overridden `collectViolations()`), answered `{\"violations\", \"keys\", \"evidence\"?}`; `hook` an overridden method (`{\"value\"}`); a correspondence's `identify`, `key` and `relations` of one side's elements (`{\"values\"}`), `match` of pairs (`{\"values\": [bool…]}`) and `suggest` for one element (`{\"value\"}`). Any → `{\"threw\"}`.",
+      "description": "What the kernel's `rule` asks the host (finding 4630, ADR-025 clause 6): `select` the elements its predicates admit (the host's `partition`, the kernel's evaluation of them through `judgePredicates`, finding 5586), answered `{\"admitted\": [<element>…], \"undecided\": [<undecided>…]}`; `evaluate` a condition over the selection with the `ConditionContext`, or `collect` (an overridden `collectViolations()`), answered `{\"violations\", \"keys\", \"evidence\"?}`, or `{\"plain\": <n>, \"evidence\"?}` where each of the `n` findings is plainly one and none bypasses the filters (finding 6184); `hook` an overridden method (`{\"value\"}`); a correspondence's `identify`, `key` and `relations` of one side's elements (`{\"values\"}`), `match` of pairs (`{\"values\": [bool…]}`) and `suggest` for one element (`{\"value\"}`). Any → `{\"threw\"}`.",
       "type": "object",
       "required": ["call"],
       "additionalProperties": false,
@@ -1085,6 +1093,16 @@
       "required": ["caller"],
       "additionalProperties": false,
       "properties": { "caller": { "const": true } }
+    },
+    "eess-kernel-columns-call": {
+      "description": "What the kernel's terminal asks the host for a receipt it handed as the count of its plain findings (`{\"columns\": {\"n\"}, \"ask\": true}`, finding 6184): the columns of the members the terminal reads, by name. Answered `{\"columns\": {\"n\", <member>: [<each finding's, or null>…] | {\"all\": <every finding's>}…}}`, or `{\"threw\"}`.",
+      "type": "object",
+      "required": ["call", "names"],
+      "additionalProperties": false,
+      "properties": {
+        "call": { "const": "columns" },
+        "names": { "type": "array", "items": { "enum": ["rule", "ruleId", "element", "file", "line", "relatedFiles", "message", "identity", "measured", "measuredUnit", "because", "codeFrame", "suggestion", "docs", "severity"] } }
+      }
     },
     "eess-kernel-filter-call": {
       "description": "What the kernel's terminal asks the host for a check option the caller wrote (finding 5252): its `filterNew` or `filterToChanged` of the findings left, as refs into the receipt, and whether that list is still the receipt itself. Answered `{\"kept\": [<index into the list handed> | {\"violation\"}…], \"same\": <whether the filter handed back the very list>}`, or `{\"threw\"}`. `before`: what the terminal wrote before it calls the filter that the host has not made yet, made first (finding 5850).",

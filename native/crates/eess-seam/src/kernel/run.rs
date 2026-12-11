@@ -35,7 +35,7 @@ use eess_kernel::report::OutputFormat;
 use eess_kernel::{CollectResult, Session, Violation};
 use serde_json::{Map, Value, json};
 
-use super::{Callers, HostFn, format_of, receipt_of, refs, unmade};
+use super::{Callers, Given, HostFn, format_of, receipt_of, refs, unmade};
 
 /// One request of a run: its answer line.
 pub(super) fn run(
@@ -495,7 +495,7 @@ fn finished(
         Some(_) if by_caller("diff") => None,
         Some(held) => Some(DiffFilter::from_host(held)?),
     };
-    let callers = Callers::writing(host, given);
+    let callers = Callers::writing(host, Given::Found(given));
     let known = |list: Vec<Violation>| match &baseline {
         Some(b) => b.filter_new_with(list, Some(&callers)),
         None => Ok(callers.call("filterNew", &list, false).0),
@@ -531,7 +531,7 @@ fn finished(
             let errors: Vec<Violation> =
                 done.left.into_iter().filter(Violation::is_error).collect();
             json!({
-                "threw": if errors.is_empty() { Value::Null } else { json!({ "violations": refs(given, &errors) }) },
+                "threw": if errors.is_empty() { Value::Null } else { json!({ "violations": refs(Given::Found(given), &errors) }) },
                 "written": done.written,
             })
         }
@@ -596,7 +596,7 @@ fn reported(
         let r = receipt(request.get("receipt").ok_or("a rule with no receipt")?)?;
         (r.violations.clone(), Ok(r))
     };
-    let callers = Callers::writing(host, &given);
+    let callers = Callers::writing(host, Given::Found(&given));
     match one {
         Err(found) => {
             for finding in found {

@@ -68,6 +68,7 @@
 use std::sync::Arc;
 
 use eess_kernel::baseline::Baseline;
+use eess_kernel::collect_result::Columns;
 use eess_kernel::diff_aware::DiffFilter;
 use eess_kernel::emitter::is_emitter_finding;
 use eess_kernel::exclusion_comments::parse_exclusion_comments;
@@ -312,7 +313,7 @@ fn formatted(
 
     let arg = |i: usize| arg_at(args, i);
     let text = |i: usize| text_at(function, args, i);
-    let writer = Callers::writing(host, given);
+    let writer = Callers::writing(host, Given::Found(given));
     let made = match function {
         "formatViolations" => {
             let options = arg(2);
@@ -593,6 +594,150 @@ fn deeper_than(json: &str, limit: usize) -> bool {
         }
     }
     false
+}
+
+/// Whether the request's receipt is one whose findings the host holds as plain objects and hands
+/// as columns when asked (`{"columns": {"n"}, "ask": true}`, finding 6184).
+fn asks_columns(request: &Map<String, Value>) -> bool {
+    request
+        .get("receipt")
+        .is_some_and(|r| r.get("ask") == Some(&Value::Bool(true)))
+}
+
+/// The members of a finding every terminal of this kernel reads: those the filters stamp where they
+/// are absent (`stamp_after`), and where it lies, for its waivers.
+const READ_ALWAYS: [&str; 6] = ["ruleId", "because", "suggestion", "docs", "file", "line"];
+/// What `.excluding()` tests (`Exclusion::matches`), with the `file` it tests too.
+const READ_BY_EXCLUSIONS: [&str; 2] = ["element", "message"];
+/// Every member a report writes: what `check` and `warn` read.
+const READ_BY_REPORTS: [&str; 15] = [
+    "rule",
+    "ruleId",
+    "element",
+    "file",
+    "line",
+    "relatedFiles",
+    "message",
+    "identity",
+    "measured",
+    "measuredUnit",
+    "because",
+    "codeFrame",
+    "suggestion",
+    "docs",
+    "severity",
+];
+
+/// The members of its findings a terminal reads (finding 6184): `violations()` the stamps, where
+/// each lies, and what its exclusions test; `check` and `warn`, which report, all of them. What is
+/// not read is not asked for: each finding holds it as absent, on both sides of what the answer
+/// names as the receipt's own ([`stamped_from`]), so no answer changes.
+fn members_read(request: &Map<String, Value>) -> Vec<&'static str> {
+    match request.get("terminal").and_then(Value::as_str) {
+        Some("violations") => {
+            let excludes = request["rule"]["exclusions"]
+                .as_array()
+                .is_some_and(|x| !x.is_empty());
+            let mut names = READ_ALWAYS.to_vec();
+            if excludes {
+                names.extend(READ_BY_EXCLUSIONS);
+            }
+            names
+        }
+        _ => READ_BY_REPORTS.to_vec(),
+    }
+}
+
+/// A receipt whose findings the host holds as plain objects ([`asks_columns`]): the columns of the
+/// members the terminal reads ([`members_read`]), asked of the host (`{"call": "columns", "names"}`,
+/// answered `{"columns": {…}}`, read as [`CollectResult::of_json`] reads a receipt's columns), and
+/// the request's evidence.
+fn asked_receipt(
+    request: &Map<String, Value>,
+    host: Option<&mut HostFn<'_>>,
+) -> Result<(CollectResult, Columns), String> {
+    let given = &request["receipt"];
+    let n = given["columns"]["n"]
+        .as_u64()
+        .ok_or("a receipt whose columns are asked, and no count of its findings")?;
+    let host = host.ok_or("a receipt whose columns are asked, and no host to ask")?;
+    let text = host(json!({ "call": "columns", "names": members_read(request) }).to_string())?;
+    let columns = eess_kernel::collect_result::columns_answered(&text)?;
+    let count = columns.len();
+    if u64::try_from(count).ok() != Some(n) {
+        return Err(format!(
+            "the host answered columns of {count} findings for a receipt of {n}"
+        ));
+    }
+    let evidence = match given.get("evidence") {
+        None | Some(Value::Null) => None,
+        Some(e) => Some(
+            serde_json::from_value(e.clone())
+                .map_err(|e| format!("a receipt that is not one: {e}"))?,
+        ),
+    };
+    let violations = columns.violations();
+    Ok((
+        CollectResult {
+            violations,
+            evidence,
+        },
+        columns,
+    ))
+}
+
+/// The findings a terminal was handed, as it keeps them to name the kept ones among: a copy of the
+/// receipt's, or the columns the host handed (finding 6184: a copy of 100,000 findings was most of
+/// a terminal's memory).
+enum Handed {
+    Found(Vec<Violation>),
+    Rows(Box<Columns>),
+}
+
+impl Handed {
+    fn given(&self) -> Given<'_> {
+        match self {
+            Handed::Found(found) => Given::Found(found),
+            Handed::Rows(columns) => Given::Rows(columns),
+        }
+    }
+}
+
+/// [`Handed`], borrowed: each finding read where it lies, or made from its columns' row.
+#[derive(Clone, Copy)]
+enum Given<'g> {
+    Found(&'g [Violation]),
+    Rows(&'g Columns),
+}
+
+impl Given<'_> {
+    fn len(&self) -> usize {
+        match self {
+            Given::Found(found) => found.len(),
+            Given::Rows(columns) => columns.len(),
+        }
+    }
+    /// Whether `v` is the `k`-th finding, stamped at most ([`stamped_from`]).
+    fn is(&self, k: usize, v: &Violation) -> bool {
+        match self {
+            Given::Found(found) => found.get(k).is_some_and(|g| stamped_from(g, v)),
+            Given::Rows(columns) => columns.stamped_into(k, v),
+        }
+    }
+    /// The `k`-th finding's `ruleId`, `because`, `suggestion` and `docs`.
+    fn stamps(&self, k: usize) -> [Option<&String>; 4] {
+        match self {
+            Given::Found(found) => found.get(k).map_or([None; 4], |g| {
+                [
+                    g.rule_id.as_ref(),
+                    g.because.as_ref(),
+                    g.suggestion.as_ref(),
+                    g.docs.as_ref(),
+                ]
+            }),
+            Given::Rows(columns) => columns.stamps(k),
+        }
+    }
 }
 
 /// The receipt a request hands over. A finding about what a predicate could not judge
@@ -987,7 +1132,7 @@ impl WaiverSource for GivenWaivers<'_> {
 /// was given, and the terminal is refused by it after the filters ran.
 struct Callers<'g, H: FnMut(Value) -> Result<Value, String>> {
     host: Option<std::cell::RefCell<H>>,
-    given: &'g [Violation],
+    given: Given<'g>,
     failed: std::cell::RefCell<Option<String>>,
     /// The writes the run made before a report that reads a member the host holds, and how many of
     /// each stream's (stderr, stdout) the host has made already, before it wrote one (finding 5759).
@@ -1022,7 +1167,7 @@ impl<H: FnMut(Value) -> Result<Value, String>> Callers<'_, H> {
 impl<'g, 'h> Callers<'g, Box<dyn FnMut(Value) -> Result<Value, String> + 'h>> {
     /// The host's callbacks for a terminal over the receipt `given`: the check options the caller
     /// wrote, and the members of its findings the host holds.
-    fn writing(host: Option<&'h mut HostFn<'_>>, given: &'g [Violation]) -> Self {
+    fn writing(host: Option<&'h mut HostFn<'_>>, given: Given<'g>) -> Self {
         Callers {
             host: host.map(|h| {
                 let called: Box<dyn FnMut(Value) -> Result<Value, String> + 'h> =
@@ -1184,14 +1329,27 @@ fn terminal(
     }
     let looked = held_lookups(request)?;
     let request = looked.as_ref().unwrap_or(request);
-    let receipt = match read {
-        Some(receipt) => receipt,
-        None => receipt_of(request)?,
-    };
-    let given = receipt.violations.clone();
-    let ctx = context_of(request.get("rule").unwrap_or(&Value::Null))?;
     let mut host = host;
-    let sources = sources_of(request, &given, host.as_deref_mut())?;
+    // The findings as they were handed, which the answer names the kept ones among: the columns the
+    // host handed, or a copy of the receipt's findings.
+    let (receipt, given) = match read {
+        Some(receipt) => {
+            let given = Handed::Found(receipt.violations.clone());
+            (receipt, given)
+        }
+        None if asks_columns(request) => {
+            let (receipt, columns) = asked_receipt(request, host.as_deref_mut())?;
+            (receipt, Handed::Rows(Box::new(columns)))
+        }
+        None => {
+            let receipt = receipt_of(request)?;
+            let given = Handed::Found(receipt.violations.clone());
+            (receipt, given)
+        }
+    };
+    let given = given.given();
+    let ctx = context_of(request.get("rule").unwrap_or(&Value::Null))?;
+    let sources = sources_of(request, &receipt.violations, host.as_deref_mut())?;
     let mut waivers = GivenWaivers {
         given: &sources,
         disk: DiskWaivers::default(),
@@ -1208,7 +1366,7 @@ fn terminal(
         Some(_) if by_caller("diff") => None,
         Some(given) => Some(DiffFilter::from_host(given)?),
     };
-    let callers = Callers::writing(host, &given);
+    let callers = Callers::writing(host, given);
     let filter_new = |list: &[Violation], receipt: bool| callers.call("filterNew", list, receipt);
     let filter_to_changed =
         |list: &[Violation], receipt: bool| callers.call("filterToChanged", list, receipt);
@@ -1264,7 +1422,7 @@ fn terminal(
         }
         _ => "terminal",
     };
-    let mut line = ended_line(session, &given, ended, callers.ended())?;
+    let mut line = ended_line(session, given, ended, callers.ended())?;
     let check = request.get("terminal").and_then(Value::as_str) == Some("check");
     if let (true, Some(threw)) = (check, line["threw"].as_object_mut()) {
         threw.insert("from".to_string(), json!(from));
@@ -1324,9 +1482,9 @@ fn reported(
 ) -> Result<Value, String> {
     let receipt = receipt_of(request)?;
     let given = receipt.violations.clone();
-    let writer = Callers::writing(host, &given);
+    let writer = Callers::writing(host, Given::Found(&given));
     let ended = report(session, receipt, &writer);
-    ended_line(session, &given, ended, writer.ended())
+    ended_line(session, Given::Found(&given), ended, writer.ended())
 }
 
 /// Edge coverage as a host hands it over: `[{"rule", "subjects", "edges", "reason"}…]`.
@@ -1423,7 +1581,7 @@ fn run_state(
     let (comment_notice, raise) = match host {
         None => (session.comment_suppression_notice(), None),
         Some(host) => {
-            let writer = Callers::writing(Some(host), &[]);
+            let writer = Callers::writing(Some(host), Given::Found(&[]));
             let made = session.comment_suppression_notice_with(Some(&writer));
             if let (Some(failed), _) = writer.ended() {
                 return Err(failed);
@@ -1472,7 +1630,7 @@ fn suppressed_of(given: &Value) -> Option<(usize, Option<i64>, Option<&str>)> {
 /// host throws after it writes them (`raise`).
 fn ended_line(
     session: &mut Session,
-    given: &[Violation],
+    given: Given<'_>,
     ended: Result<CollectResult, RuleError>,
     (failed, made): (Option<String>, (usize, usize)),
 ) -> Result<Value, String> {
@@ -1516,7 +1674,7 @@ fn unmade<T: Clone>(
 }
 
 /// What a terminal did, as the answer line says it.
-fn said(session: &Session, given: &[Violation], ended: Result<CollectResult, RuleError>) -> Value {
+fn said(session: &Session, given: Given<'_>, ended: Result<CollectResult, RuleError>) -> Value {
     let (result, threw) = match ended {
         Ok(result) => (
             json!({ "violations": refs(given, &result.violations), "evidence": result.evidence }),
@@ -1533,43 +1691,64 @@ fn said(session: &Session, given: &[Violation], ended: Result<CollectResult, Rul
 /// Each violation of `out` as the receipt's own (`{"at", "set"?}`) or as one the kernel made. The
 /// kernel's filters keep the receipt's violations in order and only append, so each is matched to
 /// the next one of the receipt it equals but for the fields a filter stamps where they were absent.
-fn refs(given: &[Violation], out: &[Violation]) -> Vec<Value> {
+/// A run of the receipt's own, one after another and stamped alike, is one (`{"at", "to", "set"?}`,
+/// `at` to the one before `to`: finding 6184, where an object a finding took most of an answer).
+fn refs(given: Given<'_>, out: &[Violation]) -> Vec<Value> {
     let mut next = 0;
-    out.iter()
-        .map(
-            |v| match (next..given.len()).find(|&k| stamped_from(&given[k], v)) {
-                Some(k) => {
-                    next = k + 1;
-                    let mut set = Map::new();
-                    let g = &given[k];
-                    for (key, was, is) in [
-                        ("ruleId", &g.rule_id, &v.rule_id),
-                        ("because", &g.because, &v.because),
-                        ("suggestion", &g.suggestion, &v.suggestion),
-                        ("docs", &g.docs, &v.docs),
-                    ] {
-                        if let (None, Some(is)) = (was, is) {
-                            set.insert(key.to_string(), json!(is));
-                        }
-                    }
-                    if set.is_empty() {
-                        json!({ "at": k })
-                    } else {
-                        json!({ "at": k, "set": set })
+    let mut refs: Vec<Value> = Vec::new();
+    // The open run: its first place, the place after its last, and what was stamped on each.
+    let mut run: Option<(usize, usize, Map<String, Value>)> = None;
+    let close = |run: Option<(usize, usize, Map<String, Value>)>, refs: &mut Vec<Value>| {
+        if let Some((at, to, set)) = run {
+            let mut r = Map::new();
+            r.insert("at".to_string(), json!(at));
+            if to > at + 1 {
+                r.insert("to".to_string(), json!(to));
+            }
+            if !set.is_empty() {
+                r.insert("set".to_string(), Value::Object(set));
+            }
+            refs.push(Value::Object(r));
+        }
+    };
+    for v in out {
+        match (next..given.len()).find(|&k| given.is(k, v)) {
+            Some(k) => {
+                next = k + 1;
+                let mut set = Map::new();
+                let [rule_id, because, suggestion, docs] = given.stamps(k);
+                for (key, was, is) in [
+                    ("ruleId", rule_id, &v.rule_id),
+                    ("because", because, &v.because),
+                    ("suggestion", suggestion, &v.suggestion),
+                    ("docs", docs, &v.docs),
+                ] {
+                    if let (None, Some(is)) = (was, is) {
+                        set.insert(key.to_string(), json!(is));
                     }
                 }
-                // One the kernel made: its object, its keys in its constructor's order (finding 4357);
-                // a `file` the host holds named by its place (a refusal's, finding 5874).
-                None => {
-                    let mut made = eess_kernel::violation::host_answer(v);
-                    if let (Some(at), Some(o)) = (v.held("file"), made.as_object_mut()) {
-                        o.insert("file".to_string(), json!({ "$member": { "held": at } }));
+                run = match run {
+                    Some((at, to, same)) if to == k && same == set => Some((at, to + 1, same)),
+                    other => {
+                        close(other, &mut refs);
+                        Some((k, k + 1, set))
                     }
-                    json!({ "violation": made })
+                };
+            }
+            // One the kernel made: its object, its keys in its constructor's order (finding 4357);
+            // a `file` the host holds named by its place (a refusal's, finding 5874).
+            None => {
+                close(run.take(), &mut refs);
+                let mut made = eess_kernel::violation::host_answer(v);
+                if let (Some(at), Some(o)) = (v.held("file"), made.as_object_mut()) {
+                    o.insert("file".to_string(), json!({ "$member": { "held": at } }));
                 }
-            },
-        )
-        .collect()
+                refs.push(json!({ "violation": made }));
+            }
+        }
+    }
+    close(run, &mut refs);
+    refs
 }
 
 /// `is` is `was` with, at most, the fields the kernel stamps where they were absent.

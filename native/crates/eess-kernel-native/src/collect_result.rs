@@ -6,7 +6,7 @@ use crate::emitter::{
     Flag, contradictory_evidence_violation, no_receipt_violation, pass_without_evidence_violation,
     source_empty_violation,
 };
-use crate::violation::Violation;
+use crate::violation::{Severity, Violation};
 
 /// `Evidence`. A flag JavaScript leaves `undefined` is `false`; `undecided` absent is `0`.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -58,8 +58,11 @@ impl CollectResult {
     /// The receipt `value` holds, read where it lies (`serde_json::from_value` takes it whole, so a
     /// caller that keeps it copies it first: tens of megabytes for a rule of many findings,
     /// finding 6184).
+    /// A host may hand its findings as columns ([`Columns`]) rather than as objects.
     pub fn of_json(value: &serde_json::Value) -> Result<Self, serde_json::Error> {
-        Self::deserialize(value)
+        Received::deserialize(value)?
+            .receipt()
+            .map_err(serde::de::Error::custom)
     }
     /// A request's members, its `receipt` read straight into a receipt rather than into a `Value`
     /// (finding 6184: a receipt of 100,000 findings read into `Value`s, each an `IndexMap`, took
@@ -69,7 +72,7 @@ impl CollectResult {
     /// the host wrote it): such a request is read as any is.
     pub fn in_request(text: &str) -> Option<(serde_json::Map<String, serde_json::Value>, Self)> {
         let read: WithReceipt = serde_json::from_str(text).ok()?;
-        let receipt = read.receipt?;
+        let receipt = read.receipt?.receipt().ok()?;
         if receipt.violations.iter().any(|v| v.bypass_filters) {
             return None;
         }
@@ -197,10 +200,301 @@ pub fn with_source_empty(loaded_nothing: bool, receipt: CollectResult) -> Collec
     ])
 }
 
+/// The columns of a host's answer that hands a receipt's (`{"columns": {…}}`, finding 6184), each
+/// finding read as the [`Violation`] its object reads as ([`Columns::row`]). `Err`: no such answer.
+pub fn columns_answered(text: &str) -> Result<Columns, String> {
+    #[derive(Deserialize)]
+    #[serde(deny_unknown_fields)]
+    struct Answer {
+        columns: Columns,
+    }
+    let answer: Answer =
+        serde_json::from_str(text).map_err(|e| format!("columns that are not ones: {e}"))?;
+    answer.columns.checked()
+}
+
 /// A request read by [`CollectResult::in_request`]: its members but `receipt`, and its receipt.
 struct WithReceipt {
     members: serde_json::Map<String, serde_json::Value>,
-    receipt: Option<CollectResult>,
+    receipt: Option<Received>,
+}
+
+/// A receipt as a host hands one: its findings as objects (`violations`), each read as a
+/// [`Violation`] is, or as columns (`columns`, finding 6184), and its evidence.
+#[derive(Deserialize)]
+struct Received {
+    #[serde(default)]
+    violations: Option<Vec<Violation>>,
+    #[serde(default)]
+    columns: Option<Columns>,
+    #[serde(default)]
+    evidence: Option<Evidence>,
+    /// Its columns are the host's to hand when the terminal asks (`eess-seam`'s `asked_receipt`):
+    /// not read here.
+    #[serde(default)]
+    ask: bool,
+}
+
+impl Received {
+    fn receipt(self) -> Result<CollectResult, String> {
+        if self.ask {
+            return Err("a receipt whose columns are asked for".to_string());
+        }
+        let violations = match (self.violations, self.columns) {
+            (Some(violations), None) => violations,
+            (None, Some(columns)) => columns.checked()?.violations(),
+            (None, None) => return Err("missing field `violations`".to_string()),
+            (Some(_), Some(_)) => {
+                return Err("a receipt with both its findings and their columns".to_string());
+            }
+        };
+        Ok(CollectResult {
+            violations,
+            evidence: self.evidence,
+        })
+    }
+}
+
+/// A receipt's findings as a host hands them when each is a plain object (finding 6184): `n`
+/// findings, and one column per member any of them has, the member of each finding in order
+/// (`null` where it has none) or `{"all": <member>}` where every finding's is the same. A member
+/// no column names is one no finding has. Each finding is the [`Violation`] its object reads as:
+/// a column holds what `JSON.stringify` writes of the member, read as the member is read.
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct Columns {
+    n: usize,
+    #[serde(default)]
+    rule: Column<String>,
+    #[serde(default)]
+    rule_id: Column<String>,
+    #[serde(default)]
+    element: Column<String>,
+    #[serde(default)]
+    file: Column<String>,
+    #[serde(default)]
+    line: Column<u32>,
+    #[serde(default)]
+    related_files: Column<Vec<String>>,
+    #[serde(default)]
+    message: Column<String>,
+    #[serde(default)]
+    identity: Column<String>,
+    #[serde(default)]
+    measured: Column<f64>,
+    #[serde(default)]
+    measured_unit: Column<String>,
+    #[serde(default)]
+    because: Column<String>,
+    #[serde(default)]
+    code_frame: Column<String>,
+    #[serde(default)]
+    suggestion: Column<String>,
+    #[serde(default)]
+    docs: Column<String>,
+    #[serde(default)]
+    severity: Column<Severity>,
+}
+
+impl Columns {
+    /// How many findings.
+    pub fn len(&self) -> usize {
+        self.n
+    }
+    pub fn is_empty(&self) -> bool {
+        self.n == 0
+    }
+    /// The columns, each of `n` findings: a column of another length is no column of them.
+    fn checked(self) -> Result<Self, String> {
+        let n = self.n;
+        for (name, len) in [
+            ("rule", self.rule.len()),
+            ("ruleId", self.rule_id.len()),
+            ("element", self.element.len()),
+            ("file", self.file.len()),
+            ("line", self.line.len()),
+            ("relatedFiles", self.related_files.len()),
+            ("message", self.message.len()),
+            ("identity", self.identity.len()),
+            ("measured", self.measured.len()),
+            ("measuredUnit", self.measured_unit.len()),
+            ("because", self.because.len()),
+            ("codeFrame", self.code_frame.len()),
+            ("suggestion", self.suggestion.len()),
+            ("docs", self.docs.len()),
+            ("severity", self.severity.len()),
+        ] {
+            if let Some(len) = len.filter(|len| *len != n) {
+                return Err(format!(
+                    "a column `{name}` of {len} findings in a receipt of {n}"
+                ));
+            }
+        }
+        Ok(self)
+    }
+    /// The `k`-th finding (`k` below `n`).
+    pub fn row(&self, k: usize) -> Violation {
+        Violation {
+            rule: self.rule.cell(k).unwrap_or_default(),
+            rule_id: self.rule_id.cell(k),
+            element: self.element.cell(k).unwrap_or_default(),
+            file: self.file.cell(k).unwrap_or_default(),
+            line: self.line.cell(k).unwrap_or_default(),
+            related_files: self.related_files.cell(k),
+            message: self.message.cell(k).unwrap_or_default(),
+            identity: self.identity.cell(k),
+            measured: self.measured.cell(k),
+            measured_unit: self.measured_unit.cell(k),
+            because: self.because.cell(k),
+            code_frame: self.code_frame.cell(k),
+            suggestion: self.suggestion.cell(k),
+            docs: self.docs.cell(k),
+            severity: self.severity.cell(k),
+            ..Violation::default()
+        }
+    }
+    /// The findings, in order.
+    pub fn violations(&self) -> Vec<Violation> {
+        (0..self.n).map(|k| self.row(k)).collect()
+    }
+    /// Whether `v` is the `k`-th finding with, at most, the members a filter stamps where it had
+    /// none (`ruleId`, `because`, `suggestion`, `docs`) added: compared where the columns hold it,
+    /// not on a copy (finding 6184). Every member is named, so a member added to `Violation` is a
+    /// compile error here until it is compared.
+    pub fn stamped_into(&self, k: usize, v: &Violation) -> bool {
+        let Violation {
+            rule,
+            rule_id,
+            element,
+            file,
+            line,
+            related_files,
+            message,
+            identity,
+            measured,
+            measured_unit,
+            because,
+            code_frame,
+            suggestion,
+            docs,
+            severity,
+            bypass_filters,
+            // How the object is written, not what the finding says.
+            keys: _,
+            written,
+            fix,
+        } = v;
+        // A member the filters stamp where it was absent.
+        let stamped = |c: &Column<String>, after: &Option<String>| {
+            c.cell_ref(k)
+                .is_none_or(|before| after.as_ref() == Some(before))
+        };
+        k < self.n
+            && rule == self.rule.text(k)
+            && stamped(&self.rule_id, rule_id)
+            && element == self.element.text(k)
+            && file == self.file.text(k)
+            && *line == self.line.cell_ref(k).copied().unwrap_or_default()
+            && related_files.as_ref() == self.related_files.cell_ref(k)
+            && message == self.message.text(k)
+            && identity.as_ref() == self.identity.cell_ref(k)
+            && *measured == self.measured.cell_ref(k).copied()
+            && measured_unit.as_ref() == self.measured_unit.cell_ref(k)
+            && stamped(&self.because, because)
+            && code_frame.as_ref() == self.code_frame.cell_ref(k)
+            && stamped(&self.suggestion, suggestion)
+            && stamped(&self.docs, docs)
+            && severity.as_ref() == self.severity.cell_ref(k)
+            && !*bypass_filters
+            && written.is_none()
+            && fix.is_none()
+    }
+    /// The members of the `k`-th finding a filter stamps where it has none: `ruleId`, `because`,
+    /// `suggestion`, `docs`.
+    pub fn stamps(&self, k: usize) -> [Option<&String>; 4] {
+        [
+            self.rule_id.cell_ref(k),
+            self.because.cell_ref(k),
+            self.suggestion.cell_ref(k),
+            self.docs.cell_ref(k),
+        ]
+    }
+}
+
+impl Column<String> {
+    /// The text of the `k`-th finding: `""` where it has none, as a [`Violation`] reads it.
+    fn text(&self, k: usize) -> &str {
+        self.cell_ref(k).map_or("", String::as_str)
+    }
+}
+
+/// One member of every finding ([`Columns`]): none has it, each its own (`None`: this one has
+/// none), or all the same.
+#[derive(Default)]
+enum Column<T> {
+    #[default]
+    Absent,
+    Each(Vec<Option<T>>),
+    All(Option<T>),
+}
+
+impl<T: Clone> Column<T> {
+    /// How many findings it holds a member of, where it holds one each.
+    fn len(&self) -> Option<usize> {
+        match self {
+            Column::Each(each) => Some(each.len()),
+            Column::Absent | Column::All(_) => None,
+        }
+    }
+    /// The member of the `k`-th finding.
+    fn cell(&self, k: usize) -> Option<T> {
+        self.cell_ref(k).cloned()
+    }
+    /// The member of the `k`-th finding, where it lies.
+    fn cell_ref(&self, k: usize) -> Option<&T> {
+        match self {
+            Column::Absent => None,
+            Column::All(value) => value.as_ref(),
+            Column::Each(each) => each.get(k).and_then(Option::as_ref),
+        }
+    }
+}
+
+impl<'de, T: Deserialize<'de>> Deserialize<'de> for Column<T> {
+    fn deserialize<D: serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        struct Read<T>(std::marker::PhantomData<T>);
+        impl<'de, T: Deserialize<'de>> serde::de::Visitor<'de> for Read<T> {
+            type Value = Column<T>;
+            fn expecting(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                f.write_str("a column: a list, or {\"all\"}")
+            }
+            fn visit_seq<A: serde::de::SeqAccess<'de>>(
+                self,
+                mut seq: A,
+            ) -> Result<Column<T>, A::Error> {
+                let mut each = Vec::with_capacity(seq.size_hint().unwrap_or(0));
+                while let Some(cell) = seq.next_element::<Option<T>>()? {
+                    each.push(cell);
+                }
+                Ok(Column::Each(each))
+            }
+            fn visit_map<A: serde::de::MapAccess<'de>>(
+                self,
+                mut map: A,
+            ) -> Result<Column<T>, A::Error> {
+                let mut all = None;
+                while let Some(key) = map.next_key::<String>()? {
+                    if key != "all" || all.is_some() {
+                        return Err(serde::de::Error::custom("a column that is not one"));
+                    }
+                    all = Some(map.next_value::<Option<T>>()?);
+                }
+                all.map(Column::All)
+                    .ok_or_else(|| serde::de::Error::custom("a column that is not one"))
+            }
+        }
+        d.deserialize_any(Read(std::marker::PhantomData))
+    }
 }
 
 impl<'de> Deserialize<'de> for WithReceipt {
@@ -262,6 +556,135 @@ mod tests {
         assert_eq!(
             CollectResult::bare(Vec::new()).flat_json(),
             serde_json::json!({ "violations": [] })
+        );
+    }
+
+    /// A receipt whose findings are handed as columns is the receipt of the same findings handed
+    /// as objects, every member of every shape read alike: absent, `null`, the same in all, each
+    /// its own (finding 6184); read from the text of a request and from its `Value` alike. A
+    /// column of another length, an unknown column, a cell of the wrong kind, or both forms, is no
+    /// receipt.
+    #[test]
+    fn a_receipt_handed_as_columns_is_the_receipt_of_its_objects() {
+        let objects = r#"{"violations":[
+            {"rule":"r","element":"a","file":"","line":0,"message":"m"},
+            {"rule":"r","ruleId":"x/y","element":"b","file":"b.ts","line":4294967295,"message":"n",
+             "relatedFiles":["c.ts"],"identity":"i","measured":1.5,"measuredUnit":"ms","because":"w",
+             "codeFrame":"f","suggestion":"s","docs":"d","severity":"warn"},
+            {"element":"c","line":1,"measured":null,"severity":"error"},
+            {"rule":"r","element":"a","file":"","line":0,"message":"m"}],
+            "evidence":{"examined":3,"undecided":1}}"#;
+        let columns = r#"{"columns":{"n":4,"rule":["r","r",null,"r"],"ruleId":[null,"x/y",null,null],
+            "element":["a","b","c","a"],"file":["","b.ts",null,""],"line":[0,4294967295,1,0],
+            "relatedFiles":[null,["c.ts"],null,null],"message":["m","n",null,"m"],
+            "identity":[null,"i",null,null],"measured":[null,1.5,null,null],
+            "measuredUnit":[null,"ms",null,null],"because":[null,"w",null,null],
+            "codeFrame":[null,"f",null,null],"suggestion":[null,"s",null,null],
+            "docs":[null,"d",null,null],"severity":[null,"warn","error",null]},
+            "evidence":{"examined":3,"undecided":1}}"#;
+        let of = |text: &str| -> Result<CollectResult, String> {
+            let value: serde_json::Value = serde_json::from_str(text).map_err(|e| e.to_string())?;
+            CollectResult::of_json(&value).map_err(|e| e.to_string())
+        };
+        let expected = of(objects).unwrap();
+        assert_eq!(expected.violations[2].file, "", "absent: the default");
+        assert_eq!(of(columns).unwrap(), expected);
+        let request = format!(r#"{{"op":"terminal","receipt":{columns},"rule":{{}}}}"#);
+        assert_eq!(CollectResult::in_request(&request).unwrap().1, expected);
+        let none = of(r#"{"columns":{"n":2}}"#).unwrap();
+        assert_eq!(none.violations, vec![Violation::default(); 2]);
+        assert_eq!(none.evidence, None);
+        let all = of(r#"{"columns":{"n":2,"rule":{"all":"r"},"docs":{"all":null}}}"#).unwrap();
+        let r = Violation {
+            rule: "r".to_string(),
+            ..Violation::default()
+        };
+        assert_eq!(all.violations, vec![r.clone(), r]);
+        for refused in [
+            r#"{"columns":{"n":2,"rule":["r"]}}"#,
+            r#"{"columns":{"n":1,"bypassFilters":[true]}}"#,
+            r#"{"columns":{"n":1,"line":[-1]}}"#,
+            r#"{"columns":{"n":1,"rule":{"all":"r","each":1}}}"#,
+            r#"{"columns":{"n":1,"rule":{}}}"#,
+            r#"{"columns":{"n":0},"violations":[]}"#,
+            r#"{"evidence":null}"#,
+        ] {
+            assert!(of(refused).is_err(), "a receipt: {refused}");
+            let request = format!(r#"{{"op":"terminal","receipt":{refused}}}"#);
+            assert!(
+                CollectResult::in_request(&request).is_none(),
+                "read: {refused}"
+            );
+        }
+    }
+
+    /// A finding is its columns' row with, at most, a stamp added where the row had none: the row
+    /// itself, and it stamped, are; a stamp changed where the row had one, or any other member
+    /// changed, is not (finding 6184).
+    #[test]
+    fn a_finding_is_its_row_stamped_at_most() {
+        let value: serde_json::Value = serde_json::from_str(
+            r#"{"columns":{"n":2,"rule":{"all":"r"},"ruleId":[null,"x/y"],"element":["a","b"],
+            "line":[0,3],"measured":[null,1.5],"severity":[null,"warn"]}}"#,
+        )
+        .unwrap();
+        let columns = Columns::deserialize(&value["columns"])
+            .unwrap()
+            .checked()
+            .unwrap();
+        for k in 0..2 {
+            let row = columns.row(k);
+            assert!(columns.stamped_into(k, &row));
+            let mut stamped = row.clone();
+            stamped.because = Some("why".into());
+            stamped.docs = Some("d".into());
+            assert!(columns.stamped_into(k, &stamped));
+            let mut id = row.clone();
+            id.rule_id = Some("other/id".into());
+            assert_eq!(
+                columns.stamped_into(k, &id),
+                k == 0,
+                "a stamp where it had one"
+            );
+            for changed in [
+                Violation {
+                    element: "z".into(),
+                    ..row.clone()
+                },
+                Violation {
+                    line: 9,
+                    ..row.clone()
+                },
+                Violation {
+                    measured: Some(2.0),
+                    ..row.clone()
+                },
+                Violation {
+                    severity: None,
+                    measured: None,
+                    line: 7,
+                    ..row.clone()
+                },
+                Violation {
+                    bypass_filters: true,
+                    ..row.clone()
+                },
+                Violation {
+                    code_frame: Some("f".into()),
+                    ..row.clone()
+                },
+            ] {
+                assert!(!columns.stamped_into(k, &changed), "{changed:?}");
+            }
+            assert_eq!(
+                columns.stamps(k)[0].cloned(),
+                row.rule_id,
+                "the stamps read where they lie"
+            );
+        }
+        assert!(
+            !columns.stamped_into(2, &columns.row(0)),
+            "no third finding"
         );
     }
 

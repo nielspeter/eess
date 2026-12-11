@@ -23,14 +23,18 @@
 //!
 //! The host's calls: `{"call": "select"}` → `{"admitted": [<element>…], "undecided":
 //! [<undecided>…]}`; `{"call": "evaluate", "fn", "elements", "context"}` and `{"call": "collect"}`
-//! → `{"violations", "keys", "evidence"?}`; `{"call": "hook", "name"}` → `{"value"}`;
+//! → `{"violations", "keys", "evidence"?}`, or `{"plain": <n>, "evidence"?}` where every one of
+//! the `n` findings is plainly a finding the kernel would read and none bypasses the filters (the
+//! kernel reads nothing of them here, so the host sends none, finding 6184); `{"call": "hook",
+//! "name"}` → `{"value"}`;
 //! `{"call": "identify" | "key" | "relations", "side", "elements"}` → `{"values"}`;
 //! `{"call": "match", "pairs": [[l, r]…]}` → `{"values": [bool…]}`; `{"call": "suggest", "side",
 //! "element"}` → `{"value"}`. Any of them → `{"threw"}`: the function threw.
 //!
 //! The answer names each finding as the host's own (`{"host": i}`, the `i`-th finding the host's
-//! functions returned, in the order returned, so the host keeps its object) or one the kernel made
-//! (`{"violation"}`, with its keys).
+//! functions returned, in the order returned, so the host keeps its object; `{"host": i, "to": j}`
+//! the `i`-th to the one before the `j`-th, finding 6184) or one the kernel made (`{"violation"}`,
+//! with its keys).
 use std::collections::{HashMap, HashSet};
 
 use serde_json::{Value, json};
@@ -62,24 +66,57 @@ pub enum Stopped {
 }
 
 /// A finding of the receipt: one the host's functions returned (its index among all they returned),
-/// or one the kernel made.
+/// `count` of them from an index that the host answered as plain findings, of which the kernel
+/// reads nothing ([`FindingsAnswer::Plain`]), or one the kernel made.
 enum Found {
     Host(usize, Violation),
+    Plain { from: usize, count: usize },
     Made(Violation),
 }
 
 impl Found {
-    fn violation(&self) -> &Violation {
+    /// The finding as the kernel read it: none for plain findings, which it does not read.
+    fn violation(&self) -> Option<&Violation> {
         match self {
-            Found::Host(_, v) | Found::Made(v) => v,
+            Found::Host(_, v) | Found::Made(v) => Some(v),
+            Found::Plain { .. } => None,
         }
     }
-    fn answer(&self) -> Value {
-        match self {
-            Found::Host(at, _) => json!({ "host": at }),
-            Found::Made(v) => json!({ "violation": host_answer(v) }),
+}
+
+/// The answer's findings: each run of the host's own, numbered one after another, as one
+/// (`{"host": i, "to": j}`, a single one `{"host": i}`), and each the kernel made as its object.
+fn answers(found: &[Found]) -> Vec<Value> {
+    let mut out = Vec::new();
+    let mut run: Option<(usize, usize)> = None;
+    let close = |run: Option<(usize, usize)>, out: &mut Vec<Value>| match run {
+        Some((from, to)) if to == from + 1 => out.push(json!({ "host": from })),
+        Some((from, to)) => out.push(json!({ "host": from, "to": to })),
+        None => {}
+    };
+    for f in found {
+        let (from, count) = match f {
+            Found::Host(at, _) => (*at, 1),
+            Found::Plain { from, count } => (*from, *count),
+            Found::Made(v) => {
+                close(run.take(), &mut out);
+                out.push(json!({ "violation": host_answer(v) }));
+                continue;
+            }
+        };
+        if count == 0 {
+            continue;
         }
+        run = match run {
+            Some((start, to)) if to == from => Some((start, to + count)),
+            other => {
+                close(other, &mut out);
+                Some((from, from + count))
+            }
+        };
     }
+    close(run, &mut out);
+    out
 }
 
 struct Asker<'h, 'a> {
@@ -95,13 +132,21 @@ enum FindingsAnswer {
         keys: Vec<Vec<String>>,
         evidence: Option<Value>,
     },
+    /// `{"plain": n}`: `n` findings, each plainly one the kernel reads, none bypassing the filters;
+    /// the kernel reads nothing of them at this stage, so the host sent none.
+    Plain {
+        count: usize,
+        evidence: Option<Value>,
+    },
     Value(Value),
 }
 
 impl FindingsAnswer {
     fn evidence(&self) -> Option<&Value> {
         match self {
-            FindingsAnswer::Read { evidence, .. } => evidence.as_ref(),
+            FindingsAnswer::Read { evidence, .. } | FindingsAnswer::Plain { evidence, .. } => {
+                evidence.as_ref()
+            }
             FindingsAnswer::Value(answer) => answer.get("evidence"),
         }
     }
@@ -114,8 +159,12 @@ impl FindingsAnswer {
 /// read as any answer is, so what is read is the same.
 #[derive(serde::Deserialize)]
 struct PlainFindings {
-    violations: Vec<Violation>,
-    keys: Vec<Vec<String>>,
+    #[serde(default)]
+    violations: Option<Vec<Violation>>,
+    #[serde(default)]
+    keys: Option<Vec<Vec<String>>>,
+    #[serde(default)]
+    plain: Option<usize>,
     #[serde(default)]
     evidence: Option<Value>,
     #[serde(default, deserialize_with = "present")]
@@ -148,13 +197,24 @@ impl Asker<'_, '_> {
     fn ask_findings(&mut self, call: Value) -> Result<FindingsAnswer, Stopped> {
         let text = (self.host)(call).map_err(Stopped::Refused)?;
         match serde_json::from_str::<PlainFindings>(&text) {
-            Ok(plain) if plain.threw.is_none() && plain.keys.len() >= plain.violations.len() => {
-                Ok(FindingsAnswer::Read {
-                    violations: plain.violations,
-                    keys: plain.keys,
-                    evidence: plain.evidence,
-                })
-            }
+            Ok(PlainFindings {
+                violations: None,
+                keys: None,
+                plain: Some(count),
+                evidence,
+                threw: None,
+            }) => Ok(FindingsAnswer::Plain { count, evidence }),
+            Ok(PlainFindings {
+                violations: Some(violations),
+                keys: Some(keys),
+                plain: None,
+                evidence,
+                threw: None,
+            }) if keys.len() >= violations.len() => Ok(FindingsAnswer::Read {
+                violations,
+                keys,
+                evidence,
+            }),
             _ => Self::answer_of(&text).map(FindingsAnswer::Value),
         }
     }
@@ -163,6 +223,11 @@ impl Asker<'_, '_> {
     fn findings_of(&mut self, answer: FindingsAnswer) -> Result<Vec<Found>, Stopped> {
         match answer {
             FindingsAnswer::Value(answer) => self.findings(&answer),
+            FindingsAnswer::Plain { count, .. } => {
+                let from = self.returned;
+                self.returned += count;
+                Ok(vec![Found::Plain { from, count }])
+            }
             FindingsAnswer::Read {
                 violations, keys, ..
             } => {
@@ -319,7 +384,8 @@ fn undecided_violations(
     context: &Context,
     already: &[Found],
 ) -> Vec<Found> {
-    let already: Vec<&Violation> = already.iter().map(Found::violation).collect();
+    // Plain findings never bypass the filters, so none of them is one this reads.
+    let already: Vec<&Violation> = already.iter().filter_map(Found::violation).collect();
     let rule = crate::undecided::RuleOf {
         rule: &context.rule,
         rule_id: context.rule_id.as_deref(),
@@ -949,7 +1015,12 @@ impl Join<'_> {
     /// The joined findings and count, a side whose source loaded nothing outranking them.
     fn receipt(mut self) -> Collected {
         let joined = CollectResult::new(
-            self.out.iter().map(|f| f.violation().clone()).collect(),
+            // A correspondence's findings are all the kernel's own.
+            self.out
+                .iter()
+                .filter_map(Found::violation)
+                .cloned()
+                .collect(),
             Evidence::examined(self.examined),
         );
         let merged = with_source_empty(self.left.source_empty || self.right.source_empty, joined);
@@ -1105,7 +1176,7 @@ pub fn judge_read(plan: &Value, host: &mut HostText<'_>) -> Value {
     match said {
         Ok((found, evidence)) => json!({
             "judged": true,
-            "violations": found.iter().map(Found::answer).collect::<Vec<_>>(),
+            "violations": answers(&found),
             "evidence": evidence,
         }),
         Err(stopped) => stopped_answer(stopped),
@@ -1227,7 +1298,71 @@ mod tests {
         );
         assert_eq!(said["judged"], true, "{said}");
         assert_eq!(said["evidence"], json!({ "examined": 2 }));
-        assert_eq!(said["violations"], json!([{ "host": 0 }, { "host": 1 }]));
+        assert_eq!(said["violations"], json!([{ "host": 0, "to": 2 }]));
+    }
+
+    /// The answer names each run of the host's findings, one after another, as one, a single one
+    /// as itself, and each the kernel made as its object, in order (finding 6184).
+    #[test]
+    fn the_hosts_findings_are_answered_as_runs() {
+        let made = Violation {
+            rule: "made".to_string(),
+            ..Violation::default()
+        };
+        let found = vec![
+            Found::Plain { from: 0, count: 3 },
+            Found::Host(3, Violation::default()),
+            Found::Plain { from: 4, count: 0 },
+            Found::Plain { from: 4, count: 2 },
+            Found::Made(made.clone()),
+            Found::Host(6, Violation::default()),
+            Found::Host(8, Violation::default()),
+            Found::Made(made.clone()),
+        ];
+        let made = json!({ "violation": host_answer(&made) });
+        assert_eq!(
+            answers(&found),
+            vec![
+                json!({ "host": 0, "to": 6 }),
+                made.clone(),
+                json!({ "host": 6 }),
+                json!({ "host": 8 }),
+                made,
+            ]
+        );
+        assert!(answers(&[]).is_empty());
+    }
+
+    /// `{"plain": n}` is `n` findings the kernel reads nothing of, numbered on from those before;
+    /// with findings beside it, or a throw, it is read as any answer is.
+    #[test]
+    fn a_plain_answer_is_a_count_of_findings() {
+        let read = |answer: &'static str| {
+            let mut host = |_: Value| Ok(answer.to_string());
+            let mut asker = Asker {
+                host: &mut host,
+                returned: 2,
+            };
+            let said = asker.ask_findings(json!({ "call": "collect" }));
+            let evidence = said.as_ref().ok().and_then(|a| a.evidence().cloned());
+            (
+                said.and_then(|a| asker.findings_of(a))
+                    .map(|found| answers(&found)),
+                evidence,
+                asker.returned,
+            )
+        };
+        let (found, evidence, returned) = read(r#"{"plain":3,"evidence":{"examined":1}}"#);
+        assert_eq!(found.unwrap(), vec![json!({ "host": 2, "to": 5 })]);
+        assert_eq!(evidence, Some(json!({ "examined": 1 })));
+        assert_eq!(returned, 5);
+        // With findings beside it, read as any answer is: its findings.
+        let (found, _, _) = read(r#"{"plain":1,"violations":[],"keys":[]}"#);
+        assert_eq!(found.unwrap(), Vec::<Value>::new());
+        let (found, _, _) = read(r#"{"plain":1,"threw":"no"}"#);
+        assert_eq!(format!("{:?}", found.err()), r#"Some(Threw("no"))"#);
+        let (found, _, _) = read(r#"{"plain":-1}"#);
+        assert!(found.is_err(), "a count that is none");
     }
 
     #[test]
@@ -1977,6 +2112,13 @@ mod tests {
         match found {
             Found::Host(at, v) => (at, v),
             Found::Made(v) => (usize::MAX, v),
+            Found::Plain { from, count } => (
+                from,
+                Violation {
+                    message: format!("{count} plain"),
+                    ..Violation::default()
+                },
+            ),
         }
     }
 }

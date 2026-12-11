@@ -1640,8 +1640,10 @@ function judgingOf(builder: object, kind: KernelKind, select = false): Judging {
         const examined = member(collected, 'examined')
         const ev = (k: string): unknown => member(collected, k)
         return {
-          violations: [...r],
-          keys: r.map((v) => Object.keys(v)),
+          // Plain findings, of which the kernel reads nothing here, as their count (finding 6184).
+          ...(plainFindings(r) !== undefined
+            ? { plain: r.length }
+            : { violations: [...r], keys: r.map((v) => Object.keys(v)) }),
           evidence:
             typeof examined === 'number'
               ? {
@@ -1720,6 +1722,8 @@ function judgingOf(builder: object, kind: KernelKind, select = false): Judging {
           }
           const found = arrayOf(callIf(condition, 'evaluate', at(c), context))
           for (const v of found) if (isRecord(v)) returned.push(asViolation(v))
+          // Plain findings, of which the kernel reads nothing here, as their count (finding 6184).
+          if (plainFindings(found) !== undefined) return { plain: found.length }
           return { violations: found, keys: found.map((v) => (isRecord(v) ? Object.keys(v) : [])) }
         }
         case 'hook':
@@ -2185,13 +2189,22 @@ function kernelEvidenced(builder: object): CollectResult {
   }
   const returned: ArchViolation[] = []
   const answer = kernelJudged(builder, judgingOf(builder, kind), returned)
-  const list = arrayOf(answer['violations']).flatMap((r): ArchViolation[] => {
+  const list: ArchViolation[] = []
+  for (const r of arrayOf(answer['violations'])) {
+    // The host's own: `{ host }`, or a run of them, `{ host, to }` (finding 6184), pushed one at a
+    // time (a spread of a rule's violations throws past V8's limit: bug 0667, finding 6117).
     const host = member(r, 'host')
-    const found = typeof host === 'number' ? returned[host] : undefined
-    if (found !== undefined) return [found]
+    if (typeof host === 'number') {
+      const to = member(r, 'to')
+      for (let i = host; i < (typeof to === 'number' ? to : host + 1); i++) {
+        const found = returned[i]
+        if (found !== undefined) list.push(found)
+      }
+      if (typeof to === 'number' || returned[host] !== undefined) continue
+    }
     const violation = member(r, 'violation')
-    return isRecord(violation) ? [violationOf(violation)] : []
-  })
+    if (isRecord(violation)) list.push(violationOf(violation))
+  }
   const receipt = collectResult(list, evidenceOf(recordOf(answer['evidence'])))
   judged('eess')
   nativeReceipts.set(receipt, true)
@@ -2274,7 +2287,9 @@ function reporterHandle(): Handle {
 /** A write a terminal made: on which stream, and what. */
 type Write = [stream: 'stderr' | 'stdout', text: string]
 /** A violation of the answer: the receipt's own (`at`, with what the filters stamped), or a new one. */
-type Ref = { at: number; set?: Record<string, unknown> } | { violation: Record<string, unknown> }
+type Ref =
+  | { at: number; to?: number; set?: Record<string, unknown> }
+  | { violation: Record<string, unknown> }
 interface Done {
   writes: Write[]
   result: { violations: Ref[]; evidence: Record<string, unknown> | null } | null
@@ -2435,7 +2450,10 @@ function refsOf(v: unknown): Ref[] {
   return arrayOf(v).flatMap((r): Ref[] => {
     const at = member(r, 'at')
     const set = member(r, 'set')
-    if (typeof at === 'number') return [isRecord(set) ? { at, set } : { at }]
+    // A run of the receipt's own, `at` to the one before `to` (finding 6184).
+    const to = member(r, 'to')
+    if (typeof at === 'number')
+      return [{ at, ...(typeof to === 'number' ? { to } : {}), ...(isRecord(set) ? { set } : {}) }]
     const violation = member(r, 'violation')
     return isRecord(violation) ? [{ violation }] : []
   })
@@ -2782,10 +2800,132 @@ function reachesAsText(_value: unknown): _value is string {
   return true
 }
 
-/** A receipt as the kernel reads it: its violations, and its evidence (`null`: a bare array). */
-function receiptData(receipt: readonly ArchViolation[], held: unknown[]): Record<string, unknown> {
+/**
+ * The findings of `list` as the kernel's columns of a receipt (`{ n, <member>: [...] | { all } }`,
+ * finding 6184), where each is a plain object (its prototype `Object`'s or none, no `toJSON`) whose
+ * every member `JSON.stringify` writes is what the kernel reads it as (a text; a text or nothing; a
+ * line, a whole number from 0 to 2³²−1; a measure; a severity; the related files; each text well
+ * formed; `undefined`, which it leaves out, for any of them; any other member
+ * one `JSON.stringify` writes as it is or leaves out), and none bypasses the filters: each member
+ * read once, in its order, as `JSON.stringify` reads it, so the kernel reads the finding it would
+ * have read from the object's JSON. `undefined` where one is not; else `{ n }`, with a column of
+ * each member `gather` names that any finding holds.
+ */
+function plainFindings(
+  list: readonly unknown[],
+  gather?: ReadonlySet<string>,
+): Record<string, unknown> | undefined {
+  const n = list.length
+  const columns: Record<string, unknown[]> = {}
+  let i = 0
+  const put = (k: string, x: unknown): void => {
+    if (gather?.has(k) === true) (columns[k] ??= new Array<unknown>(n).fill(null))[i] = x ?? null
+  }
+  for (; i < n; i++) {
+    const v = list[i]
+    if (!isRecord(v)) return undefined
+    const proto: unknown = Object.getPrototypeOf(v)
+    if ((proto !== Object.prototype && proto !== null) || typeof v['toJSON'] === 'function')
+      return undefined
+    // `for…in` is the object's own enumerable keys here: its prototype is `Object`'s or none.
+    for (const k in v) {
+      const x = v[k]
+      switch (k) {
+        case 'rule':
+        case 'element':
+        case 'file':
+        case 'message':
+          // `undefined` is left out, and read as the kernel's default.
+          if (x !== undefined && (typeof x !== 'string' || !wellFormed(x))) return undefined
+          put(k, x)
+          break
+        case 'ruleId':
+        case 'identity':
+        case 'measuredUnit':
+        case 'because':
+        case 'codeFrame':
+        case 'suggestion':
+        case 'docs':
+          if (x !== undefined && x !== null && (typeof x !== 'string' || !wellFormed(x)))
+            return undefined
+          put(k, x)
+          break
+        case 'line':
+          if (
+            x !== undefined &&
+            (typeof x !== 'number' || !Number.isInteger(x) || x < 0 || x > 0xffffffff)
+          )
+            return undefined
+          put(k, x)
+          break
+        case 'measured':
+          if (x !== undefined && x !== null && typeof x !== 'number') return undefined
+          put(k, x)
+          break
+        case 'severity':
+          if (x !== undefined && x !== null && x !== 'error' && x !== 'warn') return undefined
+          put(k, x)
+          break
+        case 'relatedFiles':
+          if (x !== undefined && x !== null && !textsOnly(x)) return undefined
+          put(k, x)
+          break
+        case 'bypassFilters':
+          if (x !== undefined && x !== false) return undefined
+          break
+        default:
+          if (typeof x === 'object' ? x !== null : typeof x === 'bigint') return undefined
+          if (typeof x === 'string' && !wellFormed(x)) return undefined
+      }
+    }
+  }
+  const out: Record<string, unknown> = { n }
+  for (const [k, cells] of Object.entries(columns)) {
+    const first = cells[0]
+    // One member every finding holds alike (a rule's sentence, its file) is sent once.
+    out[k] =
+      (first === null || typeof first !== 'object') && cells.every((c) => c === first)
+        ? { all: first }
+        : cells
+  }
+  return out
+}
+/** A list of texts only, as the kernel reads `relatedFiles` (a hole is `null` in its JSON). */
+function textsOnly(x: unknown): boolean {
+  if (!Array.isArray(x)) return false
+  for (let i = 0; i < x.length; i++) {
+    const f: unknown = x[i]
+    if (typeof f !== 'string' || !wellFormed(f)) return false
+  }
+  return true
+}
+
+/**
+ * Whether `text` holds no half of a surrogate pair alone, which `JSON.stringify` writes as an escape
+ * the kernel reads otherwise (its stand-in): `String.prototype.isWellFormed` (ES2024, past this
+ * package's `lib`), else a search for one. A finding with such a text is not plain.
+ */
+const wellFormed: (text: string) => boolean = (() => {
+  const native: unknown = Reflect.get(String.prototype, 'isWellFormed')
+  if (typeof native === 'function')
+    return (text: string) => Reflect.apply(native, text, []) === true
+  return (text: string) => !/\p{Surrogate}/u.test(text)
+})()
+
+/**
+ * A receipt as the kernel reads it: its violations (where `columns` holds them, a terminal's plain
+ * findings, {@link plainFindings}: their count, and the columns the terminal reads when it asks for
+ * them, finding 6184), and its evidence (`null`: a bare array).
+ */
+function receiptData(
+  receipt: readonly ArchViolation[],
+  held: unknown[],
+  columns?: Record<string, unknown>,
+): Record<string, unknown> {
   return {
-    violations: receipt.map((v) => violationData(v, held)),
+    ...(columns !== undefined
+      ? { columns: { n: receipt.length }, ask: true }
+      : { violations: receipt.map((v) => violationData(v, held)) }),
     evidence: hasEvidence(receipt)
       ? {
           examined: receipt.examined,
@@ -2802,17 +2942,25 @@ function receiptData(receipt: readonly ArchViolation[], held: unknown[]): Record
 /** What the kernel's answer names, as the host's violations: its own objects, stamped in place. */
 const STAMPED = ['ruleId', 'because', 'suggestion', 'docs'] as const
 function violationsOf(given: readonly ArchViolation[], refs: readonly Ref[]): ArchViolation[] {
-  return refs.flatMap((r) => {
-    if (!('at' in r)) return [violationOf(r.violation)]
-    const v = given[r.at]
-    if (v === undefined) return []
-    if (r.set !== undefined) {
-      const set = r.set
-      // Stamped in place, as the JavaScript filters stamp the receipt's own objects.
-      for (const k of STAMPED) if (k in set) Object.assign(v, { [k]: set[k] })
+  const out: ArchViolation[] = []
+  for (const r of refs) {
+    if (!('at' in r)) {
+      out.push(violationOf(r.violation))
+      continue
     }
-    return [v]
-  })
+    // One at a time: a spread of a rule's violations throws past V8's limit (bug 0667).
+    for (let i = r.at; i < (r.to ?? r.at + 1); i++) {
+      const v = given[i]
+      if (v === undefined) continue
+      if (r.set !== undefined) {
+        const set = r.set
+        // Stamped in place, as the JavaScript filters stamp the receipt's own objects.
+        for (const k of STAMPED) if (k in set) Object.assign(v, { [k]: set[k] })
+      }
+      out.push(v)
+    }
+  }
+  return out
 }
 
 /**
@@ -2970,9 +3118,43 @@ function asked(
   host?: HostCall,
 ): Done {
   const held: unknown[] = []
-  const data = receiptData(receipt, held)
-  return doneOf(heldAsked(subject, held, { ...request, receipt: data }, host))
+  // A terminal's receipt of plain findings, read here, as `JSON.stringify` read them: the columns
+  // of the members the terminal reads, handed when it asks for them (finding 6184).
+  const read = request['op'] === 'terminal' ? plainFindings(receipt, EVERY_MEMBER) : undefined
+  const data = receiptData(receipt, held, read)
+  const columns: HostCall = (call) => {
+    if (call['call'] !== 'columns')
+      return host === undefined
+        ? { threw: `not a call this terminal answers: ${String(call['call'])}` }
+        : host(call)
+    const asked: Record<string, unknown> = { n: receipt.length }
+    for (const name of stringsOf(call['names']))
+      if (read !== undefined && name in read) asked[name] = read[name]
+    return { columns: asked }
+  }
+  return doneOf(
+    heldAsked(subject, held, { ...request, receipt: data }, read === undefined ? host : columns),
+  )
 }
+
+/** Every member of a finding the kernel reads: what a terminal may ask for. */
+const EVERY_MEMBER: ReadonlySet<string> = new Set([
+  'rule',
+  'ruleId',
+  'element',
+  'file',
+  'line',
+  'relatedFiles',
+  'message',
+  'identity',
+  'measured',
+  'measuredUnit',
+  'because',
+  'codeFrame',
+  'suggestion',
+  'docs',
+  'severity',
+])
 
 /**
  * A request whose findings' members the host holds in `held`, asked: the kernel's answer line. Each
