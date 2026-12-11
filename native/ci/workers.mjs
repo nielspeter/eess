@@ -3,12 +3,12 @@
 // and ends, a few at a time. With mimalloc as the library's allocator, Node ended with SIGSEGV when
 // the second worker loaded the library, every run (finding 4276); a crash ends this check with it.
 //   node workers.mjs <expected.json>   (as smoke.mjs; exit 1 on any difference, 139 on that crash)
-//   NODE_LOADER: the loader to require (default: eess-seam-node's load.cjs)
+//   NODE_LOADER: the loader to require (default: the binding package's src/load.cjs)
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads'
 import { createRequire } from 'node:module'
 import { readFileSync } from 'node:fs'
 
-const LOADER = process.env.NODE_LOADER ?? new URL('../crates/eess-seam-node/load.cjs', import.meta.url).pathname
+const LOADER = process.env.NODE_LOADER ?? new URL('../../packages/binding/src/load.cjs', import.meta.url).pathname
 // Timings blanked, also inside a judged answer's stdout, where the quotes are escaped.
 const blank = (s) => s.replace(/(\\?"ms\\?":)[0-9.eE+-]+/g, '$10')
 

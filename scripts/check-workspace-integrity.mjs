@@ -55,6 +55,7 @@ const ROOT = process.cwd()
 const BUILTINS = new Set(builtinModules)
 const WORKSPACE_PKGS = [
   '@nielspeter/eess',
+  '@nielspeter/eess-binding',
   '@nielspeter/eess-ts',
   '@nielspeter/eess-mermaid',
   '@nielspeter/eess-md',

@@ -2,11 +2,11 @@
 // on this platform through eess's loader, reads the plan format eess writes, unwinds on a panic, and
 // answers each smoke request exactly.
 //   node smoke.mjs <expected.json>   (expected.json: the answers recorded on linux-x64; exit 1 on any difference)
-//   NODE_LOADER: the loader to require (default: eess-seam-node's load.cjs, which loads the index.js and
+//   NODE_LOADER: the loader to require (default: the binding package's src/load.cjs, which loads the index.js and
 //   the .node beside it, or EESS_BINDING_PATH)
 import { createRequire } from 'node:module'
 import { readFileSync } from 'node:fs'
-const b = createRequire(import.meta.url)(process.env.NODE_LOADER ?? '../crates/eess-seam-node/load.cjs')
+const b = createRequire(import.meta.url)(process.env.NODE_LOADER ?? '../../packages/binding/src/load.cjs')
 if (!b.available) { console.error(`no library loaded: ${b.why}`); process.exit(1) }
 const version = JSON.parse(b.version())
 if (version.planted) { console.error('a library with the planted panics is never published'); process.exit(1) }

@@ -8,9 +8,9 @@
 // load. napi's own message for a missing library blames an npm bug and asks for a reinstall, which
 // cannot help on a platform the release does not ship.
 //
-// `index.js` is what `napi build --platform` generates: it picks the library for this platform,
-// libc and architecture (a file beside it, or the `@nielspeter/eess-binding-<platform>` package
-// npm installed from `optionalDependencies`), and throws when none loads.
+// `index.js` picks the library for this platform, libc and architecture (the file `npm run
+// build:native` writes into this package, or the `@nielspeter/eess-binding-<platform>` package npm
+// installed from `optionalDependencies`, which the publish job writes), and throws when none loads.
 //
 // Requests and answers are `eess-plan/1` (native/conformance/eess-plan-1.schema.json). A judged
 // answer is `{"stdout", "stderr", "exit"}`: `answered()` writes its stderr where the command line
@@ -27,13 +27,16 @@ let why
 let reads
 
 try {
-  loaded = process.env.EESS_BINDING_PATH ? require(process.env.EESS_BINDING_PATH) : require('./index.js')
+  loaded = process.env.EESS_BINDING_PATH
+    ? require(process.env.EESS_BINDING_PATH)
+    : require('./index.js')
   const v = JSON.parse(loaded.version())
   if (!READS.every((r) => v.reads.includes(r))) {
     why = `the library reads ${v.reads.join(', ')}, not ${READS.join(', ')}`
     loaded = undefined
   } else if (v.unwinds !== true) {
-    why = 'the library was built to abort on a panic, which would end this process (build it with --profile binding)'
+    why =
+      'the library was built to abort on a panic, which would end this process (build it with --profile binding)'
     loaded = undefined
   }
   if (loaded !== undefined && Array.isArray(v.env)) reads = v.env
@@ -63,7 +66,7 @@ function notLoaded(error) {
   const prefix = '@nielspeter/eess-binding-'
   let shipped = []
   try {
-    shipped = Object.keys(require('./package.json').optionalDependencies ?? {})
+    shipped = Object.keys(require('../package.json').optionalDependencies ?? {})
       .filter((name) => name.startsWith(prefix))
       .map((name) => name.slice(prefix.length))
   } catch {
@@ -77,7 +80,8 @@ function notLoaded(error) {
   // the platform package's attempt is the one that says why.
   const tried = []
   for (let e = error; e instanceof Error && tried.length < 32; e = e.cause) tried.push(e)
-  const said = tried.find((e) => first(e).includes(`${prefix}${here}`)) ?? tried[tried.length - 1] ?? error
+  const said =
+    tried.find((e) => first(e).includes(`${prefix}${here}`)) ?? tried[tried.length - 1] ?? error
   return `${here}: the library's package ${prefix}${here} is not installed or did not load (${first(said)})`
 }
 
@@ -130,7 +134,8 @@ module.exports = {
   judgeAsync: loaded ? loaded.judgeAsync : async () => declined,
   version: loaded
     ? loaded.version
-    : () => JSON.stringify({ binding: null, reads: [], dialects: [], unwinds: false, planted: false }),
+    : () =>
+        JSON.stringify({ binding: null, reads: [], dialects: [], unwinds: false, planted: false }),
   parse,
   answered,
   environment,
@@ -151,9 +156,15 @@ module.exports = {
     ? loaded.Engine
     : class Engine {
         /** `options.threads`: how many threads the library's handle would judge on. */
-        constructor(options) { this.threads = options?.threads ?? 0 }
-        judge() { return declined }
-        async judgeAsync() { return declined }
+        constructor(options) {
+          this.threads = options?.threads ?? 0
+        }
+        judge() {
+          return declined
+        }
+        async judgeAsync() {
+          return declined
+        }
         clear() {}
       },
 }

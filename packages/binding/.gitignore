@@ -1,0 +1,2 @@
+# The library `npm run build:native` writes (scripts/build.mjs).
+*.node

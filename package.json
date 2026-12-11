@@ -11,7 +11,8 @@
     "node": ">=24.2.0"
   },
   "scripts": {
-    "build": "npm run build -w @nielspeter/eess && npm run build -w @nielspeter/eess-ts -w @nielspeter/eess-md -w @nielspeter/eess-mermaid -w @nielspeter/eess-gherkin && npm run build -w @nielspeter/eess-crossvalidate",
+    "build": "npm run build:native && npm run build -w @nielspeter/eess && npm run build -w @nielspeter/eess-ts -w @nielspeter/eess-md -w @nielspeter/eess-mermaid -w @nielspeter/eess-gherkin && npm run build -w @nielspeter/eess-crossvalidate",
+    "build:native": "node packages/binding/scripts/build.mjs",
     "test": "npm run test --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "check:examples": "tsc --noEmit -p examples/tsconfig.json && vitest run --root examples",
@@ -71,6 +72,7 @@
     "graphql": "^16.13.2",
     "jiti": "^2.6.1",
     "langium-cli": "^4.2.1",
+    "mdast-util-from-markdown": "^2.0.3",
     "patch-package": "^8.0.1",
     "prettier": "^3.8.1",
     "typescript": "~5.9.3",

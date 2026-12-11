@@ -291,10 +291,15 @@ every breaking change is a major version.
   and its before and after, and every changeset of the release.
 - **Steps 3a and 3b as for any release**: eess-crossvalidate's peer floors go to
   `>=1.0.0`, and the README Packages table reads `1.0.x` for each package.
-- **`@nielspeter/eess-binding`**, the package of the native library, is not a
-  workspace package here, so `changeset version` does not move it. The kernel
-  pins it exactly, and its version moves with the change that brings it into
-  `packages/`.
+- **`@nielspeter/eess-binding`**, the package of the native library
+  (`packages/binding`, built from `native/`), versions through changesets like
+  the six: its changeset is `major`, so it goes from `0.1.0` to `1.0.0` with
+  them. The kernel pins it exactly (the plan format is between them), and
+  `changeset version` moves the pin with it. The library reports the
+  package's version: `npm run build:native` builds it with that version, so
+  the release's library says `1.0.0`. A change under `native/crates`,
+  `native/vendor` or the workspace's Cargo files is a change to this package
+  for `check:release`.
 
 ## Release steps
 

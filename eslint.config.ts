@@ -38,5 +38,26 @@ export default tseslint.config(
     files: ['packages/mermaid/src/mermaid-js/mermaid-worker.mjs'],
     ...tseslint.configs.disableTypeChecked,
   },
+  // The binding's loader (packages/binding/src): CommonJS, as napi's loaders are, and its declarations
+  // as napi-rs generates them. No tsconfig includes them, so they are linted without the type-checked
+  // rules. Named, not globbed, as above.
+  {
+    files: [
+      'packages/binding/src/load.cjs',
+      'packages/binding/src/index.js',
+      'packages/binding/src/index.d.ts',
+    ],
+    ...tseslint.configs.disableTypeChecked,
+    languageOptions: {
+      ...tseslint.configs.disableTypeChecked.languageOptions,
+      sourceType: 'commonjs',
+      globals: { require: 'readonly', module: 'writable', process: 'readonly' },
+    },
+    // A CommonJS loader loads the library with `require`: there is no other way to load a `.node`.
+    rules: {
+      ...tseslint.configs.disableTypeChecked.rules,
+      '@typescript-eslint/no-require-imports': 'off',
+    },
+  },
   prettierConfig,
 )
