@@ -29,6 +29,20 @@ silently orphaning the story that cites it.
 Doc strings (`"""` / fenced) are guarded: keyword-looking lines inside them are
 never parsed as scenarios.
 
+## Install
+
+```bash
+npm install -D @nielspeter/eess-gherkin
+```
+
+Requires Node.js >= 24. Every rule is judged by eess's native library, which
+`@nielspeter/eess-binding` installs as an optional dependency of the kernel (never by hand) for
+Linux on x64 or arm64 with glibc and for macOS on arm64. Anywhere else (Windows, macOS on Intel,
+Alpine or another musl Linux) every rule fails with `no-binary-for-this-platform`
+([The native library](https://github.com/nielspeter/eess/blob/main/docs/getting-started.md#the-native-library)).
+To cite scenarios from a markdown corpus, add `@nielspeter/eess-crossvalidate` and
+`@nielspeter/eess-md` beside it.
+
 ## What did the set actually load?
 
 A rule that passes over zero scenarios is not a pass, so `features()` will tell you what
