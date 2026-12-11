@@ -229,6 +229,18 @@ pub struct Filtered {
     pub receipt_kept: bool,
 }
 
+impl Filtered {
+    /// What is left where writing a member, the waiver scan or the rule's `describe()` threw:
+    /// `applyFilters` ends there, and the terminal with it.
+    fn ended() -> Self {
+        Filtered {
+            kept: Vec::new(),
+            waived_by_comment: Vec::new(),
+            receipt_kept: false,
+        }
+    }
+}
+
 /// `text.replace(/\s+/g, ' ').trim().replace(/"/g, '\\"')`
 fn one_line(text: &str) -> String {
     js::trim(&js::collapse_spaces(text)).replace('"', "\\\"")
@@ -269,11 +281,7 @@ pub fn apply_filters_with(
     }
     // Writing a member a pattern tested threw: `applyFilters` ends there.
     if session.has_raised() {
-        return Filtered {
-            kept: Vec::new(),
-            waived_by_comment: Vec::new(),
-            receipt_kept: false,
-        };
+        return Filtered::ended();
     }
     let mut receipt_kept = ctx.exclusions.is_empty();
     if result.is_empty() {
@@ -289,11 +297,7 @@ pub fn apply_filters_with(
     let read = read_waivers(session, &result, ctx, source, (flavor, writer));
     // The scan threw (finding 5850): `applyFilters` ends there, and the terminal with it.
     if session.has_raised() {
-        return Filtered {
-            kept: Vec::new(),
-            waived_by_comment: Vec::new(),
-            receipt_kept: false,
-        };
+        return Filtered::ended();
     }
     let mut waived = Vec::new();
     match &ctx.id {
@@ -302,11 +306,7 @@ pub fn apply_filters_with(
                 waive_by_comment(session, result, rule_id, &read.comments, (flavor, writer));
             receipt_kept = false;
             if session.has_raised() {
-                return Filtered {
-                    kept: Vec::new(),
-                    waived_by_comment: Vec::new(),
-                    receipt_kept,
-                };
+                return Filtered::ended();
             }
         }
         Some(_) => {}
@@ -314,11 +314,7 @@ pub fn apply_filters_with(
         None => say_no_id(session, ctx, &read.comments, writer),
     }
     if session.has_raised() {
-        return Filtered {
-            kept: Vec::new(),
-            waived_by_comment: Vec::new(),
-            receipt_kept: false,
-        };
+        return Filtered::ended();
     }
     if let Some(rule_id) = &ctx.id {
         result.extend(undocumented_findings(
@@ -329,22 +325,14 @@ pub fn apply_filters_with(
         ));
     }
     if session.has_raised() {
-        return Filtered {
-            kept: Vec::new(),
-            waived_by_comment: Vec::new(),
-            receipt_kept: false,
-        };
+        return Filtered::ended();
     }
     // `ctx.describe?.()` once here, as stock's scan reads it for a refused file's finding.
     let described = match described(ctx, session, writer) {
         Ok(described) => described,
         Err(thrown) => {
             session.raise(thrown);
-            return Filtered {
-                kept: Vec::new(),
-                waived_by_comment: Vec::new(),
-                receipt_kept: false,
-            };
+            return Filtered::ended();
         }
     };
     result.extend(refused_waivers(
@@ -355,11 +343,7 @@ pub fn apply_filters_with(
         writer,
     ));
     if session.has_raised() {
-        return Filtered {
-            kept: Vec::new(),
-            waived_by_comment: Vec::new(),
-            receipt_kept: false,
-        };
+        return Filtered::ended();
     }
     Filtered {
         kept: result,

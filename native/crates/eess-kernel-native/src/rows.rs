@@ -248,11 +248,44 @@ pub struct RowsFiltered {
 }
 
 impl RowsFiltered {
-    fn ended(receipt_kept: bool) -> Self {
+    /// What is left where the waiver scan or the rule's `describe()` threw.
+    fn ended() -> Self {
         RowsFiltered {
             kept: Vec::new(),
-            receipt_kept,
+            receipt_kept: false,
         }
+    }
+}
+
+/// The rule's `.excluding()` patterns over the given findings' element, file and message, as
+/// [`crate::filters::apply_filters_with`] runs them, and what the exclusions say in their place.
+fn exclude_rows(
+    session: &mut Session,
+    result: &mut Vec<Row>,
+    columns: &Columns<'_>,
+    ctx: &RuleContext,
+    writer: Option<&dyn MemberWriter>,
+) {
+    let produced = result.len();
+    let mut matched = Matched::default();
+    result.retain(|r| {
+        let Row::Given(k) = *r else { return true };
+        let texts = [
+            columns.element_of(k),
+            columns.file_of(k),
+            columns.message_of(k),
+        ];
+        match ctx.exclusions.iter().position(|x| x.matches_texts(texts)) {
+            Some(index) => {
+                matched.matched.insert(index);
+                false
+            }
+            None => true,
+        }
+    });
+    let emptied = result.is_empty();
+    if let Some(v) = excluded_said(session, ctx, produced, emptied, &matched, writer) {
+        result.push(Row::made(v));
     }
 }
 
@@ -269,27 +302,7 @@ pub fn apply_filters_rows(
     let flavor = Flavor::KERNEL;
     let mut result: Vec<Row> = (0..columns.len()).map(Row::Given).collect();
     if !ctx.exclusions.is_empty() {
-        let produced = result.len();
-        let mut matched = Matched::default();
-        result.retain(|r| {
-            let Row::Given(k) = *r else { return true };
-            let texts = [
-                columns.element_of(k),
-                columns.file_of(k),
-                columns.message_of(k),
-            ];
-            match ctx.exclusions.iter().position(|x| x.matches_texts(texts)) {
-                Some(index) => {
-                    matched.matched.insert(index);
-                    false
-                }
-                None => true,
-            }
-        });
-        let emptied = result.is_empty();
-        if let Some(v) = excluded_said(session, ctx, produced, emptied, &matched, writer) {
-            result.push(Row::made(v));
-        }
+        exclude_rows(session, &mut result, columns, ctx, writer);
     }
     let receipt_kept = ctx.exclusions.is_empty();
     if result.is_empty() {
@@ -330,14 +343,14 @@ pub fn apply_filters_rows(
     }
     let read = read_scanned(session, files.files, ctx, source, (flavor, writer));
     if session.has_raised() {
-        return RowsFiltered::ended(false);
+        return RowsFiltered::ended();
     }
     let mut receipt_kept = receipt_kept;
     match &ctx.id {
         Some(rule_id) if !read.comments.is_empty() => {
             let Some(kept) = waive_rows(session, result, columns, ctx, rule_id, &read, writer)
             else {
-                return RowsFiltered::ended(false);
+                return RowsFiltered::ended();
             };
             result = kept;
             receipt_kept = false;
@@ -346,27 +359,27 @@ pub fn apply_filters_rows(
         None => say_no_id(session, ctx, &read.comments, writer),
     }
     if session.has_raised() {
-        return RowsFiltered::ended(false);
+        return RowsFiltered::ended();
     }
     if let Some(rule_id) = &ctx.id {
         let made = undocumented_findings(session, rule_id, read.undocumented, (flavor, writer));
         result.extend(made.into_iter().map(Row::made));
     }
     if session.has_raised() {
-        return RowsFiltered::ended(false);
+        return RowsFiltered::ended();
     }
     // `ctx.describe?.()` once here, as stock's scan reads it for a refused file's finding.
     let described = match crate::filters::described(ctx, session, writer) {
         Ok(described) => described,
         Err(thrown) => {
             session.raise(thrown);
-            return RowsFiltered::ended(false);
+            return RowsFiltered::ended();
         }
     };
     let refused = refused_waivers(session, ctx, described.as_deref(), read.refusals, writer);
     result.extend(refused.into_iter().map(Row::made));
     if session.has_raised() {
-        return RowsFiltered::ended(false);
+        return RowsFiltered::ended();
     }
     RowsFiltered {
         kept: result,
