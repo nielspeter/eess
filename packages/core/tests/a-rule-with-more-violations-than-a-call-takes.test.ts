@@ -6,10 +6,9 @@
  * spread, so a rule with more violations than that crashed the run where it should report them.
  * Each path below carries `MANY` violations of one rule, past the limit with room to spare.
  *
- * Each test has a budget of 30 s, past vitest's 5 s: the engine takes about 5 µs a violation where
- * stock 8595143 took 0.3 µs (finding 6184), so one rule of `MANY` is judged in about 1 s on a
- * 12-thread desktop (1.5 to 1.8 s before 6184's first fix, 2.2 to 2.8 s then on a CI runner); the
- * last test judges two, 2.3 s on the desktop, which on a runner leaves too little of vitest's 5 s.
+ * Each test has vitest's own budget of 5 s: since a rule's plain findings cross the seam as columns
+ * (finding 6184), the first two take 0.15 to 0.26 s and the last, which judges two rules, 0.66 to
+ * 0.99 s on a 12-thread desktop at load 10 to 12; a CI runner was 1.5 to 1.7 times slower.
  */
 import { describe, expect, it } from 'vitest'
 import {
@@ -68,12 +67,12 @@ describe('a rule with more violations than a call takes arguments (bug 0667, fin
     const found = new WidgetRules(project).should().satisfy(reportsMany).violations()
     expect(found).toHaveLength(MANY)
     expect(found[MANY - 1]?.element).toBe(`widget-${MANY - 1}`)
-  }, 30_000)
+  })
 
   it("a builder's own collected violations are all reported", () => {
     const found = new CollectsMany(project).should().satisfy(reportsMany).violations()
     expect(found).toHaveLength(MANY)
-  }, 30_000)
+  })
 
   it('check() throws them all, and collectViolations() gathers them all', () => {
     const rule = new WidgetRules(project).should().satisfy(reportsMany)
@@ -87,5 +86,5 @@ describe('a rule with more violations than a call takes arguments (bug 0667, fin
     expect(collectViolations(new WidgetRules(project).should().satisfy(reportsMany))).toHaveLength(
       MANY,
     )
-  }, 30_000)
+  })
 })
