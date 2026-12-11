@@ -392,6 +392,25 @@ smells
 | `within(sel)`  | Scoped callbacks                          | Rules inside matched call callbacks                   |
 | `tsconfig(p)`  | Resolved compiler options                 | Assert `strict`, `target`, etc. via `.requires(spec)` |
 
+## Performance
+
+From 1.0, eess's native engine judges every rule, and TypeScript's own checker answers the type
+rules. The same rule files, run with `eess-ts check <file> --format json` over three open-source
+projects, 0.22 against 1.0:
+
+| project                                                     | rule file                                               | 0.22             | 1.0             |
+| ----------------------------------------------------------- | ------------------------------------------------------- | ---------------- | --------------- |
+| [zod](https://github.com/colinhacks/zod) 4.6.7 (`d40c329`)  | 245 rules: modules, classes, slices, types, JSX, bodies | 220.7 s, 3709 MB | 10.3 s, 2580 MB |
+|                                                             | 110 function rules                                      | 117.0 s, 3012 MB | 5.0 s, 1170 MB  |
+| [hono](https://github.com/honojs/hono) v4.13.23 (`717dc17`) | the 245 rules                                           | 40.0 s, 1723 MB  | 2.3 s, 605 MB   |
+|                                                             | the 110 function rules                                  | 75.0 s, 3066 MB  | 3.0 s, 805 MB   |
+| [ky](https://github.com/sindresorhus/ky) v2.2.0 (`3541888`) | the 245 rules                                           | 4.9 s, 600 MB    | 1.0 s, 334 MB   |
+|                                                             | the 110 function rules                                  | 4.5 s, 533 MB    | 0.9 s, 307 MB   |
+
+Each rule file is the same on both sides and plants violations, so every run exits 1 with
+thousands of findings. Medians of 5 runs after a warm-up, 0.22 (commit `8595143`) and 1.0 taken in
+turn, on a 12-thread Linux machine at low load, Node 24; memory is the peak of the largest process.
+
 ## Compared to Other Tools
 
 | Capability                                        | eess-ts         | [dependency-cruiser](https://github.com/sverweij/dependency-cruiser) | [ArchUnitTS](https://github.com/LukasNiessen/ArchUnitTS) | [Biome](https://biomejs.dev) | [ts-arch](https://github.com/ts-arch/ts-arch) |
@@ -423,11 +442,11 @@ smells
 
 **Use eess-ts** when you need to enforce what happens _inside_ functions — call patterns, error types, missing delegation, stub comments — and when AI agents are generating code that needs architectural guardrails. This is the only tool that catches "service calls parseInt instead of extractCount()", flags duplicate function bodies as smells, and can restrict checking to only the files changed in a PR.
 
-**Use dependency-cruiser** when you only need import direction rules and want fast graph visualization, license compliance checking, or stability metrics. It has mature HTML/dot reporting.
+**Use dependency-cruiser** when you only need import direction rules and want dependency graph visualization, license compliance checking, or stability metrics. It has mature HTML/dot reporting.
 
 **Use ArchUnitTS** when you need OO metrics (LCOM cohesion, coupling factor, distance from main sequence), PlantUML diagram validation, or Nx monorepo project-graph awareness.
 
-**Use Biome** when you want a fast Rust-based lint + format toolchain and only need lint-level import restrictions (`noRestrictedImports`) — not architecture rules over class hierarchies, function bodies, or slice cycles. Pair it with eess-ts if you want both.
+**Use Biome** when you want a lint + format toolchain and only need lint-level import restrictions (`noRestrictedImports`) — not architecture rules over class hierarchies, function bodies, or slice cycles. Pair it with eess-ts if you want both.
 
 **Use ts-arch** when you want the classic ArchUnit-style fluent API scoped to file/folder dependency rules and layered slices, and don't need body analysis, type-checker rules, or CI integrations like baselines, diff-aware runs, or GitHub annotations.
 

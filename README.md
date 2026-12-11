@@ -39,6 +39,34 @@ for CI, Claude Code hooks, and the AGENTS.md workflow, and the
 [`eess-ts` guide](./packages/ts/README.md) for the full DSL (imports, layers,
 function bodies, types, metrics, smells).
 
+## Native in 1.0
+
+From 1.0, eess's native engine judges every rule. You still write the rules in TypeScript, whether
+they check TypeScript, Markdown, Mermaid diagrams or Gherkin features. The same rules give the same
+findings (bar the few fixes below), in a fraction of the time and memory:
+
+| run, against 0.22                                       | 0.22             | 1.0             |
+| ------------------------------------------------------- | ---------------- | --------------- |
+| `check:arch`, eess's own architecture rules             | 17.9 s, 1054 MB  | 2.3 s, 644 MB   |
+| eess's 19 gates, one after another                      | 79.0 s           | 34.2 s          |
+| 245 rules over [zod](https://github.com/colinhacks/zod) | 220.7 s, 3709 MB | 10.3 s, 2580 MB |
+| 245 rules over [hono](https://github.com/honojs/hono)   | 40.0 s, 1723 MB  | 2.3 s, 605 MB   |
+| 245 rules over [ky](https://github.com/sindresorhus/ky) | 4.9 s, 600 MB    | 1.0 s, 334 MB   |
+
+Medians of 5 runs after a warm-up, 0.22 (commit `8595143`) and 1.0 taken in turn, on a 12-thread
+Linux machine at low load; memory is the peak of the largest process. eess-ts's
+[Performance](./packages/ts/README.md#performance) note says what ran over zod, hono and ky.
+
+The engine is a compiled library, installed for you as an optional dependency, for Linux on x64 and
+arm64 (glibc) and macOS on arm64. Anywhere else, Alpine and other musl Linux included, every rule
+fails with `no-binary-for-this-platform` rather than pass unjudged
+([`@nielspeter/eess-binding`](./packages/binding/README.md)).
+
+**Upgrading from 0.22?** All six packages move to 1.0.0 together. Deprecated aliases and legacy
+names are removed, and a few findings change on purpose, where 0.22 answered wrongly or decided
+something only you can decide. [Migrating to 1.0](./docs/migrating-to-1.0.md) covers all of it;
+[Migrating to 0.22](./docs/migrating-to-0.22.md) and the pages before it cover older releases.
+
 ## It grows into a family
 
 The guardrails are the front door. Behind it, eess is a **compiler for
@@ -53,16 +81,6 @@ Artifacts are **siblings, not hierarchical**: TypeScript, Mermaid diagrams, and
 Markdown specs all sit on equal footing, validated by one shared kernel. This
 monorepo is built the same way — a dialect-independent kernel with dialects as
 sibling packages around it.
-
-**Upgrading to 1.0?** It is the first release on eess's native engine, and all six packages move
-to 1.0.0 together. The engine needs its prebuilt library, which ships for Linux on x64 and arm64
-(glibc) and macOS on arm64; deprecated aliases and legacy names are removed; and some findings change
-on purpose: no folder is frozen unless the corpus names it, a root with files but no Markdown is
-refused, a rule whose exclusions suppress every finding fails unless it declares
-`.expectAllExcluded()`, a body finding names its offending line, the smells order their texts by code
-unit, a section answers to the name a reader sees, and slices whose globs share a file are refused.
-[Migrating to 1.0](./docs/migrating-to-1.0.md) covers all of it; [Migrating to
-0.22](./docs/migrating-to-0.22.md) and the pages before it cover older releases.
 
 ## Packages
 
