@@ -60,9 +60,23 @@ pub(crate) fn ended(now: u64) {
 }
 
 /// The process's resident size in kB (`VmRSS`), where [`give_back`] gives anything back; 0 where it
-/// cannot be read.
+/// cannot be read. Read from `/proc/self/statm`'s resident pages, the count `VmRSS` is made of, at
+/// the page size the kernel gave the process (`AT_PAGESZ`): `/proc/self/status` writes some fifty
+/// fields to say it, read twice a request (finding 6203).
 #[cfg(all(target_os = "linux", target_env = "gnu"))]
 pub(crate) fn resident_kb() -> u64 {
+    let pages = std::fs::read_to_string("/proc/self/statm")
+        .ok()
+        .and_then(|statm| statm.split_whitespace().nth(1)?.parse::<u64>().ok());
+    match (pages, page_kb()) {
+        (Some(pages), Some(kb)) => pages.saturating_mul(kb),
+        _ => status_kb(),
+    }
+}
+
+/// `VmRSS` as `/proc/self/status` says it, in kB: where the page size cannot be read.
+#[cfg(all(target_os = "linux", target_env = "gnu"))]
+fn status_kb() -> u64 {
     std::fs::read_to_string("/proc/self/status")
         .ok()
         .and_then(|status| {
@@ -73,6 +87,26 @@ pub(crate) fn resident_kb() -> u64 {
                 .and_then(|kb| kb.parse::<u64>().ok())
         })
         .unwrap_or(0)
+}
+
+/// The process's page size in kB, from its auxiliary vector (`AT_PAGESZ`, 6), read once.
+#[cfg(all(target_os = "linux", target_env = "gnu"))]
+fn page_kb() -> Option<u64> {
+    static PAGE_KB: std::sync::OnceLock<Option<u64>> = std::sync::OnceLock::new();
+    *PAGE_KB.get_or_init(|| {
+        const AT_PAGESZ: u64 = 6;
+        // Each entry is two words; read where a word is eight bytes.
+        if !cfg!(target_pointer_width = "64") {
+            return None;
+        }
+        let auxv = std::fs::read("/proc/self/auxv").ok()?;
+        auxv.as_chunks::<16>().0.iter().find_map(|pair| {
+            let (key, value) = pair.split_at(8);
+            let key = u64::from_ne_bytes(key.try_into().ok()?);
+            let value = u64::from_ne_bytes(value.try_into().ok()?);
+            (key == AT_PAGESZ && value >= 1024).then_some(value / 1024)
+        })
+    })
 }
 
 /// Other platforms: nothing is given back, so nothing is read.
@@ -119,6 +153,21 @@ pub(crate) fn before_large_calls<'h>(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The resident size read from `statm` at the page size is `VmRSS`: the same count, read a
+    /// moment apart (finding 6203).
+    #[cfg(all(target_os = "linux", target_env = "gnu"))]
+    #[test]
+    fn the_resident_size_is_vmrss() {
+        assert!(page_kb().is_some_and(|kb| kb >= 4));
+        let (before, read, after) = (status_kb(), resident_kb(), status_kb());
+        assert!(before > 0 && read > 0, "{before} {read}");
+        let (low, high) = (before.min(after), before.max(after));
+        assert!(
+            read + 256 >= low && read <= high + 256,
+            "statm {read} kB, status {before} and {after} kB"
+        );
+    }
 
     /// A request of 50 ms or more is followed by a trim; a shorter one is not, unless the process
     /// grew by a megabyte or more while it ran.

@@ -965,13 +965,10 @@ fn invocation(envelope: &Map<String, Value>) -> Result<Option<eess_kernel::Invoc
         .as_str()
         .filter(|c| c.starts_with('/'))
         .ok_or("a cwd that is not an absolute path")?;
-    let Ok(real) = std::fs::canonicalize(cwd) else {
+    let Some(real) = resolved(cwd) else {
         return Ok(None);
     };
-    if !real.is_dir() {
-        return Ok(None);
-    }
-    let mut run = eess_kernel::Invocation::at(real.to_string_lossy());
+    let mut run = eess_kernel::Invocation::at(real);
     match envelope.get("env") {
         None | Some(Value::Null) => {}
         Some(Value::Object(vars)) => {
@@ -987,6 +984,45 @@ fn invocation(envelope: &Map<String, Value>) -> Result<Option<eess_kernel::Invoc
         Some(_) => return Err("an env that is not an object".to_string()),
     }
     Ok(Some(run))
+}
+
+/// The directory `cwd` names, as `getcwd` would answer it there; `None` where it names none.
+/// Resolving a path reads each of its folders (`realpath`): it is done again only where `cwd` is
+/// another text, or no longer the same directory (its device and inode, read with one `stat`),
+/// since the last request (finding 6203: a rule of three findings resolved its folder twice).
+fn resolved(cwd: &str) -> Option<String> {
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::MetadataExt;
+        static LAST: Mutex<Option<(String, u64, u64, String)>> = Mutex::new(None);
+        let here = std::fs::metadata(cwd)
+            .ok()
+            .filter(std::fs::Metadata::is_dir)?;
+        let mut last = LAST
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        if let Some((text, dev, ino, real)) = last.as_ref()
+            && text == cwd
+            && *dev == here.dev()
+            && *ino == here.ino()
+        {
+            return Some(real.clone());
+        }
+        let real = std::fs::canonicalize(cwd).ok()?;
+        let found = std::fs::metadata(&real)
+            .ok()
+            .filter(std::fs::Metadata::is_dir)?;
+        let real = real.to_string_lossy().into_owned();
+        // Kept only where the folder resolved is the one `cwd` named a moment before.
+        *last = (found.dev() == here.dev() && found.ino() == here.ino())
+            .then(|| (cwd.to_string(), here.dev(), here.ino(), real.clone()));
+        Some(real)
+    }
+    #[cfg(not(unix))]
+    {
+        let real = std::fs::canonicalize(cwd).ok()?;
+        real.is_dir().then(|| real.to_string_lossy().into_owned())
+    }
 }
 
 /// `{"op":"rule","cwd","plan","select"?}` of a dialect whose engine judges a rule its host's builder
@@ -1484,6 +1520,42 @@ mod tests {
                 }
             }
         }
+    }
+
+    /// A working folder is resolved as `getcwd` answers it there, and resolved again where its text
+    /// now names another directory: a link moved to another folder, or the folder gone (finding
+    /// 6203: it is not resolved again while it names the same directory).
+    #[cfg(unix)]
+    #[test]
+    fn a_working_folder_is_resolved_again_where_it_names_another_directory() {
+        let base = std::env::temp_dir().join(format!("eess-seam-resolved-{}", std::process::id()));
+        let (a, b, link) = (base.join("a"), base.join("b"), base.join("link"));
+        std::fs::create_dir_all(&a).unwrap();
+        std::fs::create_dir_all(&b).unwrap();
+        let real = |p: &std::path::Path| {
+            std::fs::canonicalize(p)
+                .unwrap()
+                .to_string_lossy()
+                .into_owned()
+        };
+        std::os::unix::fs::symlink(&a, &link).unwrap();
+        let cwd = link.to_string_lossy().into_owned();
+        assert_eq!(resolved(&cwd), Some(real(&a)));
+        assert_eq!(
+            resolved(&cwd),
+            Some(real(&a)),
+            "the same directory, as before"
+        );
+        std::fs::remove_file(&link).unwrap();
+        std::os::unix::fs::symlink(&b, &link).unwrap();
+        assert_eq!(
+            resolved(&cwd),
+            Some(real(&b)),
+            "the link names another folder now"
+        );
+        std::fs::remove_file(&link).unwrap();
+        assert_eq!(resolved(&cwd), None, "the folder it named is gone");
+        std::fs::remove_dir_all(&base).unwrap();
     }
 
     #[test]
