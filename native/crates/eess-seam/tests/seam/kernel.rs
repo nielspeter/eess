@@ -1859,9 +1859,12 @@ fn a_terminal_judged_on_its_columns_answers_as_on_its_findings() {
 #[test]
 fn warn_every_format_and_the_filters_over_columns_answer_as_over_findings() {
     let (dir, file, plain) = fixture("kernel-rows-formats");
+    // A waiver with no reason: under a rule with an id, a finding the kernel makes in its place.
+    let bare = dir.join("bare.ts");
+    std::fs::write(&bare, "const a = 1\n// eess-exclude my/rule\nconst b = 2\n").unwrap();
     let found: Vec<Value> = (0..12)
         .map(|i| {
-            let at = [&file, &plain][i % 2];
+            let at = [&file, &plain, &bare][i % 3];
             let mut f = finding(at, (i as u32 * 2) % 5, &format!("E{i} é😀"));
             if i % 5 == 0 {
                 f["ruleId"] = json!("their/rule");
@@ -1893,8 +1896,15 @@ fn warn_every_format_and_the_filters_over_columns_answer_as_over_findings() {
     let diff = json!({ "changed": [plain], "baseBranch": "main" });
     let rule = json!({ "id": "my/rule", "reason": "it matters", "suggestion": "fix it",
         "docs": "https://d", "describe": "a rule", "exclusions": [{ "regex": "E1 " }], "silent": [] });
+    let unexcluding =
+        json!({ "id": "my/rule", "describe": "a rule", "exclusions": [], "silent": [] });
     let examined = json!({ "examined": 12 });
     let cases = [
+        ("warn", json!({ "rule": unexcluding, "format": "json" })),
+        (
+            "check",
+            json!({ "rule": unexcluding, "baseline": baseline, "format": "json" }),
+        ),
         ("warn", json!({})),
         ("warn", json!({ "format": "json" })),
         ("warn", json!({ "format": "github" })),
@@ -1931,6 +1941,85 @@ fn warn_every_format_and_the_filters_over_columns_answer_as_over_findings() {
             Engine::new().judge(&whole.to_string()),
             "{terminal} {extra}"
         );
+    }
+    // The github format's annotations, on stdout, handed beside the answer line as asked.
+    let asked = request(
+        "eess",
+        "terminal",
+        Some(&dir),
+        json!({ "terminal": "check", "rule": rule, "format": "github", "beside": true,
+            "receipt": { "columns": { "n": found.len() }, "ask": true, "evidence": examined } }),
+    );
+    let answer: Value =
+        serde_json::from_str(&Engine::new().judge_with(&asked.to_string(), &mut |_| {
+            Ok(json!({ "columns": columns_of(&found) }).to_string())
+        }))
+        .unwrap();
+    let (head, tail) = answer["stdout"].as_str().unwrap().split_once('\n').unwrap();
+    let line: Value = serde_json::from_str(head).unwrap();
+    let writes = line["writes"].as_array().unwrap();
+    assert_eq!(writes.last().unwrap()[0], "stdout", "{line}");
+    assert!(
+        tail.ends_with('\n') && tail.contains("::error file=plain.ts"),
+        "{tail}"
+    );
+    let units: u64 = writes
+        .iter()
+        .map(|w| w[1]["beside"].as_u64().unwrap())
+        .sum();
+    assert_eq!(units, tail.encode_utf16().count() as u64);
+}
+
+/// A rule whose `describe()` the host answers (`{"describe": {"ask": true}}`, finding 6202) is
+/// described where the filters read it, once for each terminal here; what the caller's describe
+/// throws ends the terminal there, its findings over columns or handed whole alike.
+#[test]
+fn a_rule_the_host_describes_is_asked_where_the_filters_read_it() {
+    let (dir, _file, plain) = fixture("kernel-describe");
+    let found: Vec<Value> = (0..3)
+        .map(|i| finding(&plain, 1, &format!("E{i}")))
+        .collect();
+    let rule = json!({ "describe": { "ask": true }, "exclusions": [], "silent": [] });
+    for throws in [false, true] {
+        for terminal in ["violations", "check", "warn"] {
+            let mut answers = Vec::new();
+            for receipt in [
+                json!({ "violations": found, "evidence": { "examined": 3 } }),
+                json!({ "columns": { "n": 3 }, "ask": true, "evidence": { "examined": 3 } }),
+            ] {
+                let r = request(
+                    "eess",
+                    "terminal",
+                    Some(&dir),
+                    json!({ "terminal": terminal, "rule": rule, "receipt": receipt }),
+                );
+                let mut described = 0;
+                let answer = Engine::new().judge_with(&r.to_string(), &mut |call: String| {
+                    let call: Value = serde_json::from_str(&call).unwrap();
+                    Ok(match call["call"].as_str() {
+                        Some("describe") => {
+                            described += 1;
+                            if throws {
+                                json!({ "threw": "describe threw" })
+                            } else {
+                                json!({ "value": "a rule" })
+                            }
+                        }
+                        _ => json!({ "columns": columns_of(&found) }),
+                    }
+                    .to_string())
+                });
+                assert_eq!(described, 1, "{terminal} {throws}");
+                answers.push(answer);
+            }
+            assert_eq!(answers[0], answers[1], "{terminal} {throws}");
+            assert_eq!(
+                answers[0].contains("describe threw"),
+                throws,
+                "{}",
+                answers[0]
+            );
+        }
     }
 }
 

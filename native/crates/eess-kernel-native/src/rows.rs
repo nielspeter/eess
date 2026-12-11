@@ -25,6 +25,10 @@ pub enum Row {
 }
 
 impl Row {
+    /// One the kernel made.
+    fn made(v: Violation) -> Self {
+        Row::Made(Box::new(v))
+    }
     /// The finding as a report reads it.
     pub fn shown<'a>(&'a self, columns: &'a Columns<'a>, stamps: &'a Stamps) -> Shown<'a> {
         match self {
@@ -284,7 +288,7 @@ pub fn apply_filters_rows(
         });
         let emptied = result.is_empty();
         if let Some(v) = excluded_said(session, ctx, produced, emptied, &matched, writer) {
-            result.push(Row::Made(Box::new(v)));
+            result.push(Row::made(v));
         }
     }
     let receipt_kept = ctx.exclusions.is_empty();
@@ -346,7 +350,7 @@ pub fn apply_filters_rows(
     }
     if let Some(rule_id) = &ctx.id {
         let made = undocumented_findings(session, rule_id, read.undocumented, (flavor, writer));
-        result.extend(made.into_iter().map(|v| Row::Made(Box::new(v))));
+        result.extend(made.into_iter().map(Row::made));
     }
     if session.has_raised() {
         return RowsFiltered::ended(false);
@@ -360,7 +364,7 @@ pub fn apply_filters_rows(
         }
     };
     let refused = refused_waivers(session, ctx, described.as_deref(), read.refusals, writer);
-    result.extend(refused.into_iter().map(|v| Row::Made(Box::new(v))));
+    result.extend(refused.into_iter().map(Row::made));
     if session.has_raised() {
         return RowsFiltered::ended(false);
     }
@@ -515,11 +519,11 @@ pub fn execute_check_rows(
     let gated = match evidence_gate(reported.as_ref(), count) {
         Gate::Kept => reported,
         Gate::Appended(extra, evidence) => {
-            list.push(Row::Made(Box::new(extra)));
+            list.push(Row::made(extra));
             Some(evidence)
         }
         Gate::Replaced(only, evidence) => {
-            list = vec![Row::Made(Box::new(only))];
+            list = vec![Row::made(only)];
             Some(evidence)
         }
     };

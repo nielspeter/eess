@@ -99,19 +99,16 @@ pub struct RuleContext {
     pub expect_all_excluded: bool,
 }
 
-/// `ctx.describe?.()`: where the host describes the rule ([`MemberWriter::describes`], finding
-/// 6202), what its `describe()` answers now, after what was written before, or what it threw; else
-/// the rule's sentence the context holds. Called each time the filters read it, as stock calls it.
+/// `ctx.describe?.()`: where the host describes the rule ([`MemberWriter::describe`], finding 6202),
+/// what its `describe()` answers now, after what was written before, or what it threw; else the
+/// rule's sentence the context holds. Called each time the filters read it, as stock calls it.
 pub fn described(
     ctx: &RuleContext,
     session: &Session,
     writer: Option<&dyn MemberWriter>,
 ) -> Result<Option<String>, Thrown> {
-    match writer.filter(|w| w.describes()) {
-        Some(w) => {
-            w.before(&session.writes_in_order());
-            w.describe()
-        }
+    match writer.and_then(|w| w.describe(&session.writes_in_order())) {
+        Some(described) => described,
         None => Ok(ctx.describe.clone()),
     }
 }

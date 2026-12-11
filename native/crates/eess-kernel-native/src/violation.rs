@@ -213,14 +213,12 @@ pub trait MemberWriter {
     fn kept_json(&self, _kept: u64, _key: &str) -> Result<Option<Value>, Thrown> {
         Err(unheld())
     }
-    /// Whether the host describes the rule ([`MemberWriter::describe`]) rather than the context.
-    fn describes(&self) -> bool {
-        false
-    }
     /// The rule's `describe()`, the caller's `describeRule().rule`, called on the host where the
-    /// filters read it (finding 6202); `None`: it has none.
-    fn describe(&self) -> Result<Option<String>, Thrown> {
-        Err(unheld())
+    /// filters read it (finding 6202), after the writes made `before` it; `None` where the host does
+    /// not describe the rule (the context's sentence stands), else its answer (`None` inside: it has
+    /// none) or what it threw.
+    fn describe(&self, _before: &[(&'static str, &str)]) -> Option<Result<Option<String>, Thrown>> {
+        None
     }
 }
 

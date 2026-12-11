@@ -315,11 +315,9 @@ impl<'de: 'a, 'a> Deserialize<'de> for Text<'a> {
             fn visit_borrowed_str<E>(self, text: &'de str) -> Result<Self::Value, E> {
                 Ok(std::borrow::Cow::Borrowed(text))
             }
+            // A text JSON wrote with an escape, copied out of it.
             fn visit_str<E>(self, text: &str) -> Result<Self::Value, E> {
                 Ok(std::borrow::Cow::Owned(text.to_string()))
-            }
-            fn visit_string<E>(self, text: String) -> Result<Self::Value, E> {
-                Ok(std::borrow::Cow::Owned(text))
             }
         }
         d.deserialize_str(Read).map(Text)
@@ -658,6 +656,39 @@ mod tests {
     /// its own (finding 6184); read from the text of a request and from its `Value` alike. A
     /// column of another length, an unknown column, a cell of the wrong kind, or both forms, is no
     /// receipt.
+    #[test]
+    fn a_host_s_columns_are_read_where_they_lie_or_refused() {
+        // A text JSON wrote as it is is read where it lies; one with an escape is read out of it.
+        let text = r#"{"columns":{"n":2,"element":["a","b\nc"],"file":{"all":"f.ts"}}}"#;
+        let columns = columns_answered(text).unwrap();
+        assert_eq!(
+            (columns.len(), columns.is_empty()),
+            (2, false),
+            "two findings"
+        );
+        assert_eq!(columns.element_of(0), "a");
+        assert_eq!(columns.element_of(1), "b\nc");
+        assert_eq!(columns.files(), ["f.ts"]);
+        assert!(
+            columns_answered(r#"{"columns":{"n":0}}"#)
+                .unwrap()
+                .is_empty()
+        );
+        // What is not an answer of columns is refused, by what it is not.
+        for (text, says) in [
+            ("{", "columns that are not ones"),
+            (r#"{"columns":{"n":1,"element":[7]}}"#, "a text"),
+            (r#"{"columns":{"n":1,"element":true}}"#, "a column"),
+            (
+                r#"{"columns":{"n":2,"element":["a"]}}"#,
+                "a column `element` of 1",
+            ),
+        ] {
+            let refused = columns_answered(text).err().unwrap_or_default();
+            assert!(refused.contains(says), "{text}: {refused}");
+        }
+    }
+
     #[test]
     fn a_receipt_handed_as_columns_is_the_receipt_of_its_objects() {
         let objects = r#"{"violations":[

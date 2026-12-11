@@ -1343,6 +1343,31 @@ impl<H: FnMut(Value) -> Result<Value, String>> Callers<'_, H> {
     }
 }
 
+impl<H: FnMut(Value) -> Result<Value, String>> Callers<'_, H> {
+    /// The host's `describe()` of the rule, called now ([`MemberWriter::describe`]).
+    fn described(&self) -> Result<Option<String>, Thrown> {
+        let failed = self.failed.borrow().clone();
+        let said = match (&self.host, failed) {
+            (_, Some(failed)) => Err(failed),
+            (None, None) => Err("a rule the host describes, and no host to ask".into()),
+            (Some(host), None) => {
+                (host.borrow_mut())(json!({ "call": "describe", "before": self.unsent() }))
+            }
+        };
+        match said {
+            // What `describeRule()` threw: the host throws its own error again where it ends.
+            Ok(said) => match said.get("threw") {
+                Some(t) => Err(Thrown {
+                    name: "Error".to_string(),
+                    message: t.as_str().unwrap_or_default().to_string(),
+                }),
+                None => Ok(said["value"].as_str().map(str::to_string)),
+            },
+            Err(e) => Err(self.fail(e)),
+        }
+    }
+}
+
 impl<H: FnMut(Value) -> Result<Value, String>> MemberWriter for Callers<'_, H> {
     fn text(&self, held: u64, how: Writing) -> Result<String, Thrown> {
         let value = self.written(&json!({ "held": held, "as": how.name() }))?;
@@ -1365,30 +1390,12 @@ impl<H: FnMut(Value) -> Result<Value, String>> MemberWriter for Callers<'_, H> {
         *self.before.borrow_mut() = writes.iter().map(|(s, t)| (*s, (*t).to_string())).collect();
     }
 
-    fn describes(&self) -> bool {
-        self.describes
-    }
-
-    fn describe(&self) -> Result<Option<String>, Thrown> {
-        let failed = self.failed.borrow().clone();
-        let said = match (&self.host, failed) {
-            (_, Some(failed)) => Err(failed),
-            (None, None) => Err("a rule the host describes, and no host to ask".into()),
-            (Some(host), None) => {
-                (host.borrow_mut())(json!({ "call": "describe", "before": self.unsent() }))
-            }
-        };
-        match said {
-            // What `describeRule()` threw: the host throws its own error again where it ends.
-            Ok(said) => match said.get("threw") {
-                Some(t) => Err(Thrown {
-                    name: "Error".to_string(),
-                    message: t.as_str().unwrap_or_default().to_string(),
-                }),
-                None => Ok(said["value"].as_str().map(str::to_string)),
-            },
-            Err(e) => Err(self.fail(e)),
+    fn describe(&self, before: &[(&'static str, &str)]) -> Option<Result<Option<String>, Thrown>> {
+        if !self.describes {
+            return None;
         }
+        self.before(before);
+        Some(self.described())
     }
 
     fn read(&self, held: u64) -> Result<Option<String>, Thrown> {
