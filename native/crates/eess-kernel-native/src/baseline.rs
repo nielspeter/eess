@@ -150,8 +150,16 @@ pub fn portable_subject_of(violation: &Violation, root: Option<&str>) -> String 
 }
 
 fn sha16(content: &str) -> String {
+    const HEX: &[u8; 16] = b"0123456789abcdef";
     let digest = Sha256::digest(content.as_bytes());
-    digest.iter().take(8).map(|b| format!("{b:02x}")).collect()
+    // The first eight bytes in lower-case hex, written into one text (finding 6204: a baseline of
+    // 100,000 findings made eight texts of each hash).
+    let mut out = String::with_capacity(16);
+    for b in digest.iter().take(8) {
+        out.push(char::from(HEX[usize::from(b >> 4)]));
+        out.push(char::from(HEX[usize::from(b & 0x0f)]));
+    }
+    out
 }
 
 fn portable_subject(violation: &Violation, root: Option<&str>) -> String {
