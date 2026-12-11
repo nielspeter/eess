@@ -1,0 +1,1333 @@
+//! `applyFilters` (`execute-rule.ts`): what a rule's `.excluding()` patterns and the
+//! `eess-exclude` comments leave of its findings, the rule's metadata stamped on what is left, and
+//! everything said to stderr on the way.
+//!
+//! The family has this function twice. `packages/core/src/execute-rule.ts` is the kernel's, which
+//! `eess-md` and the other dialects run. `packages/ts/src/core/execute-rule.ts` is the TypeScript
+//! dialect's own copy, and it has drifted: the differences are the fields of [`Flavor`]. One
+//! implementation here serves both.
+use std::collections::{BTreeSet, HashSet};
+use std::sync::Arc;
+
+use crate::exclusion_comments::{
+    Classified, ExclusionComment, ExclusionWarning, MaskNonComment, ParseResult, WarningKind,
+    comment_covers, is_code_like, is_markdown_like, parse_classified, parse_exclusion_comments,
+};
+use crate::js;
+use crate::jsre::JsRegex;
+use crate::session::Session;
+use crate::source_roots::Lookup;
+use crate::violation::{
+    MemberWriter, Severity, Thrown, UNSUPPRESSABLE, Unreadable, Violation, Writing, Written,
+    WrittenMember, add_key, disambiguate_identities,
+};
+
+/// One `.excluding()` argument.
+pub enum Exclusion {
+    /// Excludes a finding whose element, file or message IS this text.
+    Text(String),
+    /// Excludes a finding whose element, file or message the pattern matches. `display` is
+    /// `String(pattern)`.
+    Pattern { regex: JsRegex, display: String },
+}
+
+impl Exclusion {
+    pub fn pattern(source: &str, flags: &str) -> Result<Self, String> {
+        Ok(Self::Pattern {
+            regex: JsRegex::new(source, flags)?,
+            display: JsRegex::display(source, flags),
+        })
+    }
+    /// Whether `[v.element, v.file, v.message]` holds this text (`===`), or one the pattern matches
+    /// (`test`, which writes it). A member the host holds is never the text, and is written by
+    /// `writer` for a pattern there and then (finding 5863); what writing it threw, if anything.
+    fn matches(&self, v: &Violation, writer: Option<&dyn MemberWriter>) -> Result<bool, Thrown> {
+        for (key, own) in [
+            ("element", v.element.as_str()),
+            ("file", v.file.as_str()),
+            ("message", v.message.as_str()),
+        ] {
+            let held = v.held(key).is_some();
+            let hit = match self {
+                Exclusion::Text(text) => !held && own == text,
+                Exclusion::Pattern { regex, .. } if held => {
+                    regex.test(&v.text_of(key, own, Writing::Template, writer)?)
+                }
+                Exclusion::Pattern { regex, .. } => regex.test(own),
+            };
+            if hit {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+    fn display(&self) -> &str {
+        match self {
+            Exclusion::Text(text) => text,
+            Exclusion::Pattern { display, .. } => display,
+        }
+    }
+}
+
+/// `ExecuteRuleContext`
+#[derive(Default)]
+pub struct RuleContext {
+    /// `.because(reason)`
+    pub reason: Option<String>,
+    /// `describe()`: the rule as a sentence.
+    pub describe: Option<String>,
+    /// `.rule({ id, because, suggestion, docs })`
+    pub id: Option<String>,
+    pub because: Option<String>,
+    pub suggestion: Option<String>,
+    pub docs: Option<String>,
+    pub exclusions: Vec<Exclusion>,
+    /// The exclusions wrapped in `silent()`: no advice when they match nothing.
+    pub silent: HashSet<usize>,
+    /// `.expectAllExcluded()`: the rule declares that its exclusions may suppress every finding it
+    /// produced (eess bug 0233); undeclared, that is a configuration finding.
+    pub expect_all_excluded: bool,
+}
+
+/// Where the two copies of `applyFilters` differ.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Flavor {
+    /// Number the second and later findings on one subject (`disambiguateIdentities`) first.
+    pub disambiguate: bool,
+    /// Stamp the rule's metadata before the exclusions run, on every finding, taking `because`
+    /// from the metadata too and leaving a configuration finding's remedy and docs alone. The
+    /// kernel stamps after, in place, and only what is absent.
+    pub stamp_first: bool,
+    /// Say so when an exclusion matches a configuration finding it cannot exclude.
+    pub note_refused: bool,
+    /// Say so when one exclusion absorbs more than one distinct cycle edge.
+    pub note_cycle_edges: bool,
+    /// The finding for a waiver with no reason carries `severity: 'error'`.
+    pub undocumented_is_stamped_error: bool,
+    /// A file that cannot be read is said on stderr; the kernel passes over it.
+    pub note_unreadable: bool,
+    /// A claimed file's waivers come from its registered text (ADR-024, `sourceLookup`); the
+    /// dialect's copy reads only the disk.
+    pub reads_registry: bool,
+}
+
+impl Flavor {
+    /// `packages/core/src/execute-rule.ts`
+    pub const KERNEL: Flavor = Flavor {
+        disambiguate: false,
+        stamp_first: false,
+        note_refused: false,
+        note_cycle_edges: false,
+        undocumented_is_stamped_error: true,
+        note_unreadable: false,
+        reads_registry: true,
+    };
+    /// `packages/ts/src/core/execute-rule.ts`
+    pub const TS: Flavor = Flavor {
+        disambiguate: true,
+        stamp_first: true,
+        note_refused: true,
+        note_cycle_edges: true,
+        undocumented_is_stamped_error: false,
+        note_unreadable: true,
+        reads_registry: false,
+    };
+}
+
+/// What reading one file for its directives gave.
+pub enum Waivers {
+    /// The file was read: its directives and what was wrong with them.
+    Read(Arc<ParseResult>),
+    /// No such file, or no path: nothing to read and nothing to say.
+    Absent,
+    /// The file is there and could not be read; the text is the error's message.
+    Unreadable(String),
+    /// A claimed file whose registered text could not be consulted (ADR-024): the rule reports it.
+    Refused { cause: String, remedy: String },
+}
+
+/// Where a file's directives come from. A dialect that has the file parsed already answers from
+/// that (and applies its own mask); [`DiskWaivers`] reads the disk.
+pub trait WaiverSource {
+    fn waivers(&mut self, file: &str) -> Waivers;
+    /// The directives of a text that stands in for `file` (its registered text, ADR-024), read
+    /// as this source reads a file's own text.
+    fn parse(&mut self, text: &str, file: &str) -> Waivers {
+        Waivers::Read(Arc::new(parse_exclusion_comments(text, file, None)))
+    }
+}
+
+/// Reads each file from the disk, once, with the kernel's own masks.
+#[derive(Default)]
+pub struct DiskWaivers<'m> {
+    read: std::collections::HashMap<String, Option<Arc<ParseResult>>>,
+    mask: Option<MaskNonComment<'m>>,
+}
+
+impl<'m> DiskWaivers<'m> {
+    pub fn with_mask(mask: MaskNonComment<'m>) -> Self {
+        Self {
+            read: Default::default(),
+            mask: Some(mask),
+        }
+    }
+}
+
+impl WaiverSource for DiskWaivers<'_> {
+    fn waivers(&mut self, file: &str) -> Waivers {
+        if file.is_empty() {
+            return Waivers::Absent;
+        }
+        let mask = self.mask;
+        let parsed = self.read.entry(file.to_string()).or_insert_with(|| {
+            let bytes = std::fs::read(file).ok()?;
+            Some(Arc::new(parse_exclusion_comments(
+                &String::from_utf8_lossy(&bytes),
+                file,
+                mask,
+            )))
+        });
+        parsed.clone().map_or(Waivers::Absent, Waivers::Read)
+    }
+
+    fn parse(&mut self, text: &str, file: &str) -> Waivers {
+        Waivers::Read(Arc::new(parse_exclusion_comments(text, file, self.mask)))
+    }
+}
+
+/// What `applyFilters` leaves, and what the comments waived (the caller may want to count them).
+pub struct Filtered {
+    pub kept: Vec<Violation>,
+    pub waived_by_comment: Vec<Violation>,
+    /// The kernel's `applyFilters` hands back the very array it was given (the receipt, its
+    /// evidence on it) unless an `.excluding()` ran or a rule with an id found exclusion comments:
+    /// only those two reassign `result`. Read with [`Flavor::KERNEL`].
+    pub receipt_kept: bool,
+}
+
+/// `text.replace(/\s+/g, ' ').trim().replace(/"/g, '\\"')`
+fn one_line(text: &str) -> String {
+    js::trim(&js::collapse_spaces(text)).replace('"', "\\\"")
+}
+
+/// `applyFilters(violations, ctx)`
+pub fn apply_filters(
+    session: &mut Session,
+    violations: Vec<Violation>,
+    ctx: &RuleContext,
+    source: &mut dyn WaiverSource,
+    flavor: Flavor,
+) -> Filtered {
+    apply_filters_with(session, violations, ctx, source, flavor, None)
+}
+
+/// [`apply_filters`], each member the host holds written by `writer` where the filters read it (an
+/// exclusion's pattern, the waiver scan's read of a `file`, findings 5863 and 5864); what writing
+/// one threw ends it there, as the terminal's [`Session::raise`].
+pub fn apply_filters_with(
+    session: &mut Session,
+    violations: Vec<Violation>,
+    ctx: &RuleContext,
+    source: &mut dyn WaiverSource,
+    flavor: Flavor,
+    writer: Option<&dyn MemberWriter>,
+) -> Filtered {
+    let mut result = if flavor.disambiguate {
+        disambiguate_identities(violations, &mut session.collisions)
+    } else {
+        violations
+    };
+    if flavor.stamp_first {
+        stamp_first(&mut result, ctx);
+    }
+    if !ctx.exclusions.is_empty() {
+        exclude(session, &mut result, ctx, flavor, writer);
+    }
+    // Writing a member a pattern tested threw: `applyFilters` ends there.
+    if session.has_raised() {
+        return Filtered {
+            kept: Vec::new(),
+            waived_by_comment: Vec::new(),
+            receipt_kept: false,
+        };
+    }
+    let mut receipt_kept = ctx.exclusions.is_empty();
+    if result.is_empty() {
+        return Filtered {
+            kept: result,
+            waived_by_comment: Vec::new(),
+            receipt_kept,
+        };
+    }
+    if !flavor.stamp_first {
+        stamp_after(&mut result, ctx);
+    }
+    let read = read_waivers(session, &result, ctx, source, (flavor, writer));
+    // The scan threw (finding 5850): `applyFilters` ends there, and the terminal with it.
+    if session.has_raised() {
+        return Filtered {
+            kept: Vec::new(),
+            waived_by_comment: Vec::new(),
+            receipt_kept: false,
+        };
+    }
+    let mut waived = Vec::new();
+    match &ctx.id {
+        Some(rule_id) if !read.comments.is_empty() => {
+            (result, waived) =
+                waive_by_comment(session, result, rule_id, &read.comments, (flavor, writer));
+            receipt_kept = false;
+            if session.has_raised() {
+                return Filtered {
+                    kept: Vec::new(),
+                    waived_by_comment: Vec::new(),
+                    receipt_kept,
+                };
+            }
+        }
+        Some(_) => {}
+        // Said once per file that holds waivers: nothing, when none does.
+        None => say_no_id(session, ctx, &read.comments, writer),
+    }
+    if session.has_raised() {
+        return Filtered {
+            kept: Vec::new(),
+            waived_by_comment: Vec::new(),
+            receipt_kept: false,
+        };
+    }
+    if let Some(rule_id) = &ctx.id {
+        result.extend(undocumented_findings(
+            session,
+            rule_id,
+            read.undocumented,
+            (flavor, writer),
+        ));
+    }
+    if session.has_raised() {
+        return Filtered {
+            kept: Vec::new(),
+            waived_by_comment: Vec::new(),
+            receipt_kept: false,
+        };
+    }
+    result.extend(refused_waivers(session, ctx, read.refusals, writer));
+    if session.has_raised() {
+        return Filtered {
+            kept: Vec::new(),
+            waived_by_comment: Vec::new(),
+            receipt_kept: false,
+        };
+    }
+    Filtered {
+        kept: result,
+        waived_by_comment: waived,
+        receipt_kept,
+    }
+}
+
+/// The dialect's stamp, before the exclusions, on every finding: `{ ...v, ruleId, because,
+/// suggestion, docs }` when the rule has any of them, a configuration finding's remedy and docs
+/// left alone.
+fn stamp_first(result: &mut [Violation], ctx: &RuleContext) {
+    let non_empty = |t: &Option<String>| t.as_deref().is_some_and(|s| !s.is_empty());
+    if !(non_empty(&ctx.reason)
+        || non_empty(&ctx.id)
+        || non_empty(&ctx.because)
+        || non_empty(&ctx.suggestion)
+        || non_empty(&ctx.docs))
+    {
+        return;
+    }
+    for v in result {
+        v.rule_id = v.rule_id.take().or_else(|| ctx.id.clone());
+        v.because = v
+            .because
+            .take()
+            .or_else(|| ctx.reason.clone())
+            .or_else(|| ctx.because.clone());
+        if !v.bypass_filters {
+            v.suggestion = v.suggestion.take().or_else(|| ctx.suggestion.clone());
+            v.docs = v.docs.take().or_else(|| ctx.docs.clone());
+        }
+        // `{ ...v, ruleId, because, suggestion, docs }`: all four keys, whatever their values.
+        for key in ["ruleId", "because", "suggestion", "docs"] {
+            add_key(v, key);
+        }
+    }
+}
+
+/// The kernel's stamp, after the exclusions: in place, and only what the finding lacks and the
+/// rule has; a key the object lacks is added after its own.
+fn stamp_after(result: &mut [Violation], ctx: &RuleContext) {
+    for v in result {
+        if v.rule_id.is_none() && ctx.id.is_some() {
+            v.rule_id = ctx.id.clone();
+            add_key(v, "ruleId");
+        }
+        if v.because.is_none() && ctx.reason.is_some() {
+            v.because = ctx.reason.clone();
+            add_key(v, "because");
+        }
+        if v.suggestion.is_none() && ctx.suggestion.is_some() {
+            v.suggestion = ctx.suggestion.clone();
+            add_key(v, "suggestion");
+        }
+        if v.docs.is_none() && ctx.docs.is_some() {
+            v.docs = ctx.docs.clone();
+            add_key(v, "docs");
+        }
+    }
+}
+
+/// `.excluding()`: what no exclusion matches is kept, a configuration finding always; then, for
+/// each exclusion, what is said of it (refused, unused, or absorbing several cycle edges).
+fn exclude(
+    session: &mut Session,
+    result: &mut Vec<Violation>,
+    ctx: &RuleContext,
+    flavor: Flavor,
+    writer: Option<&dyn MemberWriter>,
+) {
+    let mut matched: HashSet<usize> = HashSet::new();
+    let mut refused: HashSet<usize> = HashSet::new();
+    let mut cycle_edges: Vec<(usize, BTreeSet<Vec<u16>>)> = Vec::new();
+    // What writing a member threw (finding 5863): nothing is tested after it.
+    let mut threw: Option<Thrown> = None;
+    // What was written before, handed to the host before it writes a member (finding 5759).
+    let writer = writer.filter(|_| crate::violation::holds_written(result));
+    let before: Vec<(&'static str, String)> = match writer {
+        Some(_) => session
+            .writes_in_order()
+            .into_iter()
+            .map(|(stream, text)| (stream, text.to_string()))
+            .collect(),
+        None => Vec::new(),
+    };
+    let before: Vec<(&'static str, &str)> = before.iter().map(|(k, t)| (*k, t.as_str())).collect();
+    let produced = result.iter().filter(|v| !v.bypass_filters).count();
+    let mut matching = |v: &Violation| {
+        if threw.is_some() {
+            return None;
+        }
+        if let Some(w) = writer {
+            w.before(&before);
+        }
+        for (index, x) in ctx.exclusions.iter().enumerate() {
+            match x.matches(v, writer) {
+                Ok(true) => return Some(index),
+                Ok(false) => {}
+                Err(thrown) => {
+                    threw = Some(thrown);
+                    return None;
+                }
+            }
+        }
+        None
+    };
+    result.retain(|v| {
+        // A configuration finding is matched only by the copy that says it was refused: the
+        // kernel's never tests one, so a `g` or `y` pattern's `lastIndex` is not moved by it.
+        if v.bypass_filters {
+            if flavor.note_refused
+                && let Some(index) = matching(v)
+            {
+                refused.insert(index);
+            }
+            return true;
+        }
+        let Some(index) = matching(v) else {
+            return true;
+        };
+        matched.insert(index);
+        if flavor.note_cycle_edges
+            && v.identity
+                .as_deref()
+                .is_some_and(|i| i.starts_with("cycle-edge::"))
+        {
+            let edge: Vec<u16> = v.element.encode_utf16().collect();
+            match cycle_edges.iter_mut().find(|(i, _)| *i == index) {
+                Some((_, set)) => {
+                    set.insert(edge);
+                }
+                None => cycle_edges.push((index, BTreeSet::from([edge]))),
+            }
+        }
+        false
+    });
+    if let Some(thrown) = threw {
+        session.raise(thrown);
+        return;
+    }
+    // Every finding the rule produced was excluded (eess bug 0233): unless declared, a finding.
+    // A configuration finding left beside them already fails the rule by name.
+    if produced > 0 && !ctx.expect_all_excluded && result.is_empty() {
+        let facts = crate::vacuity::RuleFacts {
+            rule: ctx.describe.as_deref(),
+            id: ctx.id.as_deref(),
+            class_name: "",
+            reason: ctx.reason.as_deref(),
+        };
+        result.push(crate::vacuity::all_excluded_violation(&facts, produced));
+    }
+    let rule_id = ctx.id.as_deref().unwrap_or("unnamed");
+    for (index, pattern) in ctx.exclusions.iter().enumerate() {
+        let shown = pattern.display();
+        if refused.contains(&index) {
+            session.write_stderr(&format!("[eess] Exclusion '{shown}' in rule '{rule_id}' matched a configuration finding, which cannot be excluded — that finding reports the rule enforces nothing. Fix the fault it names instead."));
+        } else if !matched.contains(&index) && !ctx.silent.contains(&index) {
+            session.write_stderr(&format!("[eess] Unused exclusion '{shown}' in rule '{rule_id}'. It matched zero violations — it may be stale after a rename."));
+        } else if let Some((_, edges)) = cycle_edges
+            .iter()
+            .find(|(i, set)| *i == index && set.len() > 1)
+        {
+            // Sorted by UTF-16 unit, as `byCodepoint` sorts JavaScript strings.
+            let sorted: Vec<String> = edges.iter().map(|e| String::from_utf16_lossy(e)).collect();
+            session.write_stderr(&format!(
+                "[eess] Exclusion '{shown}' in rule '{rule_id}' matched {} distinct cycle edges ({}). A pattern matching more than one edge silently absorbs any future cycle among the edges it matches — name each edge separately: .excluding({}).",
+                sorted.len(),
+                sorted.join(", "),
+                sorted.iter().map(|e| format!("'{e}'")).collect::<Vec<_>>().join(", ")
+            ));
+        }
+    }
+}
+
+/// A file the waiver scan reads: the finding's own, one the host holds and reads (findings 5863,
+/// 5864), one whose lookup throws (finding 5850), or one the host holds under a registry that
+/// cannot be read (finding 5874).
+enum Scanned<'v> {
+    File(&'v str),
+    Held(u64),
+    Throws(&'v Thrown),
+    Refused(u64, &'v Unreadable),
+}
+
+/// What a comment read from a `file` the host holds names as its file, and a refusal of one (finding
+/// 5874): never a path (it holds a NUL), so it equals only the same held value's, as stock's
+/// `comment.file === violation.file` compares the caller's object.
+const HELD_FILE: &str = "\u{0}eess-native held file ";
+
+fn held_file_name(at: u64) -> String {
+    format!("{HELD_FILE}{at}")
+}
+
+/// The place of the `file` the host holds that `file` names, where it names one.
+pub fn held_file_place(file: &str) -> Option<u64> {
+    file.strip_prefix(HELD_FILE)?.parse().ok()
+}
+
+/// The file a finding names, as a comment's file is compared with it: a held one by its place.
+fn file_key(v: &Violation) -> String {
+    v.held("file")
+        .map_or_else(|| v.file.clone(), held_file_name)
+}
+
+/// `${file}` of a comment's or a refusal's file: one the host holds written there by `writer`
+/// (finding 5874), after what was written before.
+fn file_written(
+    session: &Session,
+    writer: Option<&dyn MemberWriter>,
+    file: &str,
+) -> Result<String, Thrown> {
+    let Some(at) = held_file_place(file) else {
+        return Ok(file.to_string());
+    };
+    let w = writer.ok_or_else(no_host)?;
+    w.before(&session.writes_in_order());
+    w.text(at, Writing::Template)
+}
+
+fn no_host() -> Thrown {
+    Thrown {
+        name: "Error".into(),
+        message: "eess-native: a finding's file the host holds, and no host to read it".into(),
+    }
+}
+
+/// `parseExclusionComments(text, file)` of a `file` the host holds, which the host read from the
+/// disk (finding 5874): each test of the path writes it (`CODE_LIKE`, `MARKDOWN_LIKE` where it is
+/// not code, `htmlFormsApply`), and so does each warning that names it.
+fn parse_held(w: &dyn MemberWriter, at: u64, text: &str) -> Result<ParseResult, Thrown> {
+    let name = held_file_name(at);
+    let code = is_code_like(&w.text(at, Writing::Template)?);
+    let markdown = !code && is_markdown_like(&w.text(at, Writing::Template)?);
+    let html = !is_code_like(&w.text(at, Writing::Template)?);
+    let mut parsed = parse_classified(
+        text,
+        &name,
+        Classified {
+            code,
+            markdown,
+            html,
+        },
+        None,
+    );
+    for warning in &mut parsed.warnings {
+        if warning.message.contains(&name) {
+            let written = w.text(at, Writing::Template)?;
+            warning.message = warning.message.replace(&name, &written);
+        }
+    }
+    Ok(parsed)
+}
+
+/// What the files the findings name hold of waivers, read once each in the order first named.
+struct Read {
+    comments: Vec<ExclusionComment>,
+    /// The waivers with no reason, for a rule with an id: each becomes a finding.
+    undocumented: Vec<ExclusionWarning>,
+    /// The claimed files whose registered text could not be consulted: `(file, cause, remedy)`.
+    refusals: Vec<(String, String, String)>,
+}
+
+/// Each file's waivers, from its registered text or the disk; what is wrong with them is said on
+/// stderr, but for a waiver with no reason under a rule with an id, which is kept.
+fn read_waivers(
+    session: &mut Session,
+    result: &[Violation],
+    ctx: &RuleContext,
+    source: &mut dyn WaiverSource,
+    (flavor, writer): (Flavor, Option<&dyn MemberWriter>),
+) -> Read {
+    // Each file once, in the findings' order; a `file` the host holds is its own (by its place, as
+    // stock's `Set` keeps one object once): where looking it up throws (finding 5850), the scan
+    // throws there; where no source-text registry exists, the host reads it from the disk there,
+    // whatever that throws discarded (finding 5864).
+    let mut files: Vec<Scanned<'_>> = Vec::new();
+    let mut seen: HashSet<&str> = HashSet::new();
+    let mut seen_held: HashSet<u64> = HashSet::new();
+    for v in result {
+        let held = v
+            .written
+            .as_ref()
+            .and_then(|w| w.member("file"))
+            .and_then(|m| m.held.map(|at| (at, m)));
+        if let Some(thrown) = v.file_lookup_throws().filter(|_| flavor.reads_registry) {
+            files.push(Scanned::Throws(thrown));
+        } else if let Some((at, member)) = held {
+            let refused = member.refused.as_ref().filter(|_| flavor.reads_registry);
+            if (member.disk || refused.is_some()) && seen_held.insert(at) {
+                files.push(match refused {
+                    Some(unreadable) => Scanned::Refused(at, unreadable),
+                    None => Scanned::Held(at),
+                });
+            }
+        } else if seen.insert(v.file.as_str()) {
+            files.push(Scanned::File(v.file.as_str()));
+        }
+    }
+    let mut read = Read {
+        comments: Vec::new(),
+        undocumented: Vec::new(),
+        refusals: Vec::new(),
+    };
+    for file in files {
+        let (file, waivers) = match file {
+            Scanned::File(file) => (file, None),
+            Scanned::Throws(thrown) => {
+                session.raise(thrown.clone());
+                return read;
+            }
+            // The scan reads it from the disk (`fs.readFileSync`, what it throws discarded), and
+            // parses what it read under the caller's value (finding 5874).
+            Scanned::Held(at) => match held_read(session, writer, at) {
+                Ok(Some(parsed)) => ("", Some(Waivers::Read(Arc::new(parsed)))),
+                Ok(None) => continue,
+                Err(thrown) => {
+                    session.raise(thrown);
+                    return read;
+                }
+            },
+            // `sourceLookup()(file)`'s refusal writes the file into its cause (finding 5874).
+            Scanned::Refused(at, unreadable) => {
+                let name = held_file_name(at);
+                match file_written(session, writer, &name) {
+                    Ok(text) => read.refusals.push((
+                        name,
+                        format!("{}{text}{}", unreadable.before, unreadable.after),
+                        unreadable.remedy.clone(),
+                    )),
+                    Err(thrown) => {
+                        session.raise(thrown);
+                        return read;
+                    }
+                }
+                continue;
+            }
+        };
+        // The registry is consulted for this rule's run as it stands now (`sourceLookup()`).
+        let waivers = if let Some(waivers) = waivers {
+            waivers
+        } else if flavor.reads_registry {
+            match session.source_text.lookup(file) {
+                Lookup::Disk => source.waivers(file),
+                Lookup::Text(text) => source.parse(&text, file),
+                Lookup::Finding { cause, remedy } => Waivers::Refused { cause, remedy },
+            }
+        } else {
+            source.waivers(file)
+        };
+        match waivers {
+            Waivers::Absent => {}
+            Waivers::Unreadable(error) => {
+                if flavor.note_unreadable {
+                    session.write_stderr(&format!("[eess] could not read {file} to apply its exclusion comments ({error}) — any `// eess-exclude` directives in it were NOT applied.\n"));
+                }
+            }
+            Waivers::Refused { cause, remedy } => {
+                read.refusals.push((file.to_string(), cause, remedy));
+            }
+            Waivers::Read(parsed) => {
+                for warning in &parsed.warnings {
+                    if warning.kind == WarningKind::Undocumented && ctx.id.is_some() {
+                        read.undocumented.push(warning.clone());
+                    } else {
+                        session.write_stderr(&format!("[eess] {}", warning.message));
+                    }
+                }
+                read.comments.extend(parsed.exclusions.iter().cloned());
+            }
+        }
+    }
+    read
+}
+
+/// The host's read of a `file` it holds from the disk, parsed where it read one (finding 5874). A
+/// waiver with no reason in it names the held file by its place, so the finding it becomes under a
+/// rule with an id writes it, and its `file` is the caller's value (finding 5887).
+fn held_read(
+    session: &Session,
+    writer: Option<&dyn MemberWriter>,
+    at: u64,
+) -> Result<Option<ParseResult>, Thrown> {
+    let w = writer.ok_or_else(no_host)?;
+    w.before(&session.writes_in_order());
+    let Some(text) = w.read(at)? else {
+        return Ok(None);
+    };
+    parse_held(w, at, &text).map(Some)
+}
+
+/// The waivers of a rule with an id applied: `(kept, waived)`. Each waived finding is recorded as a
+/// comment suppression, and each of the rule's waivers that waived nothing is said to be stale.
+/// A finding's `line` the host holds is compared where a block waiver reads it (its `valueOf`,
+/// finding 5873), and a `file` it holds equals only a comment read from that same value (finding
+/// 5874), each written by `writer`; what one throws ends it there.
+fn waive_by_comment(
+    session: &mut Session,
+    result: Vec<Violation>,
+    rule_id: &str,
+    comments: &[ExclusionComment],
+    (flavor, writer): (Flavor, Option<&dyn MemberWriter>),
+) -> (Vec<Violation>, Vec<Violation>) {
+    let mut spent = vec![false; comments.len()];
+    let mut kept = Vec::with_capacity(result.len());
+    let mut waived = Vec::new();
+    if let Some(w) = writer {
+        w.before(&session.writes_in_order());
+    }
+    for v in result {
+        if v.bypass_filters {
+            kept.push(v);
+            continue;
+        }
+        // `comment.ruleId === ruleId && comment.file === violation.file &&
+        // commentCoversViolation(comment, violation.line)`.
+        let file = file_key(&v);
+        let covers = |c: &ExclusionComment| -> Result<bool, Thrown> {
+            let same = v
+                .rule_id
+                .as_deref()
+                .is_some_and(|id| !id.is_empty() && c.rule_id == id)
+                && c.file == file;
+            match (same, v.held("line"), c.end_line) {
+                (false, _, _) => Ok(false),
+                (true, None, _) => Ok(comment_covers(c, v.line)),
+                // `violationLine === comment.line + 1` never holds of a value the host holds.
+                (true, Some(_), _) if !c.is_block => Ok(false),
+                (true, Some(_), None) => Ok(false),
+                (true, Some(at), Some(end)) => writer.ok_or_else(no_host)?.within(at, c.line, end),
+            }
+        };
+        // `isExcludedByComment(v, allComments)`, then each comment again (`spent`).
+        let mut excluded = false;
+        let mut tested = Ok(());
+        for c in comments {
+            match covers(c) {
+                Ok(true) => {
+                    excluded = true;
+                    break;
+                }
+                Ok(false) => {}
+                Err(thrown) => {
+                    tested = Err(thrown);
+                    break;
+                }
+            }
+        }
+        if excluded {
+            for (k, c) in comments.iter().enumerate() {
+                match covers(c) {
+                    Ok(hit) => spent[k] |= hit,
+                    Err(thrown) => {
+                        tested = Err(thrown);
+                        break;
+                    }
+                }
+            }
+        }
+        if let Err(thrown) = tested {
+            session.raise(thrown);
+            return (Vec::new(), Vec::new());
+        }
+        if excluded {
+            // The dialect's copy records the finding's own id; the kernel's the rule's.
+            let recorded = if flavor.stamp_first {
+                v.rule_id.as_deref().unwrap_or(rule_id)
+            } else {
+                rule_id
+            };
+            // A `file` the host holds is kept by the host under its number, as stock keeps the
+            // caller's value among the run's suppressions (finding 5887).
+            let recorded_file = match v.held("file") {
+                Some(at) => {
+                    let kept = session.next_kept();
+                    if let Err(thrown) = writer.ok_or_else(no_host).and_then(|w| w.keep(at, kept)) {
+                        session.raise(thrown);
+                        return (Vec::new(), Vec::new());
+                    }
+                    crate::session::kept_file_name(kept)
+                }
+                None => file,
+            };
+            session.record_comment_suppression(recorded, &recorded_file);
+            waived.push(v);
+        } else {
+            kept.push(v);
+        }
+    }
+    for (k, c) in comments.iter().enumerate() {
+        if c.rule_id == rule_id && !spent[k] {
+            match file_written(session, writer, &c.file) {
+                Ok(file) => session.write_stderr(&stale_comment_notice(rule_id, &file, c.line)),
+                Err(thrown) => {
+                    session.raise(thrown);
+                    return (Vec::new(), Vec::new());
+                }
+            }
+        }
+    }
+    (kept, waived)
+}
+
+/// A rule with no id found waivers: none can apply to it, which is said once per file.
+fn say_no_id(
+    session: &mut Session,
+    ctx: &RuleContext,
+    comments: &[ExclusionComment],
+    writer: Option<&dyn MemberWriter>,
+) {
+    let mut by_file: Vec<(&str, Vec<u32>)> = Vec::new();
+    for c in comments {
+        match by_file.iter_mut().find(|(f, _)| *f == c.file) {
+            Some((_, lines)) => lines.push(c.line),
+            None => by_file.push((&c.file, vec![c.line])),
+        }
+    }
+    let label = match ctx.describe.as_deref() {
+        Some(described) if described != "unnamed" && !described.is_empty() => {
+            Some(one_line(described))
+        }
+        _ => ctx.reason.as_deref().map(one_line),
+    };
+    let named = label
+        .filter(|l| !l.is_empty())
+        .map_or(String::new(), |l| format!(" (\"{l}\")"));
+    for (file, lines) in by_file {
+        // `${file}`: one the host holds written there (finding 5874).
+        let file = match file_written(session, writer, file) {
+            Ok(file) => file,
+            Err(thrown) => {
+                session.raise(thrown);
+                return;
+            }
+        };
+        let at = if lines.len() == 1 {
+            format!("line {}", lines[0])
+        } else {
+            format!(
+                "lines {}",
+                lines
+                    .iter()
+                    .map(u32::to_string)
+                    .collect::<Vec<_>>()
+                    .join(", ")
+            )
+        };
+        session.write_stderr(&format!("[eess] This rule{named} declares no id, so no exclusion comment can apply to it — a comment matches a violation by rule id. {file} has a directive at {at}. If one was meant for this rule, give the rule an id with .rule({{ id: '<your-id>' }}); directives naming other rules are not this rule's to honour."));
+    }
+}
+
+/// The finding each waiver with no reason becomes, under a rule with an id: the waiver still
+/// applies, and this takes the waived finding's place. One in a `file` the host holds writes it
+/// where its element reads it (`${ruleId}@${warning.file}:…`), and its `file` is the caller's value
+/// (finding 5887); what writing it throws ends it there.
+fn undocumented_findings(
+    session: &mut Session,
+    rule_id: &str,
+    undocumented: Vec<ExclusionWarning>,
+    (flavor, writer): (Flavor, Option<&dyn MemberWriter>),
+) -> Vec<Violation> {
+    let mut out = Vec::with_capacity(undocumented.len());
+    for warning in undocumented {
+        let held = held_file_place(&warning.file);
+        let file = match file_written(session, writer, &warning.file) {
+            Ok(file) => file,
+            Err(thrown) => {
+                session.raise(thrown);
+                break;
+            }
+        };
+        let mut v = undocumented_violation(
+            rule_id,
+            &file,
+            warning.line,
+            flavor.undocumented_is_stamped_error,
+        );
+        if let Some(at) = held {
+            v.file = String::new();
+            v.written = Some(Arc::new(Written {
+                members: vec![(
+                    "file",
+                    WrittenMember {
+                        held: Some(at),
+                        ..WrittenMember::default()
+                    },
+                )],
+            }));
+        }
+        out.push(v);
+    }
+    out
+}
+
+/// The finding for each claimed file whose waivers were not read (ADR-024). A `file` the host holds
+/// is written where its `element` and `message` read it, and is the finding's `file` (finding 5874);
+/// what writing it throws ends it there.
+fn refused_waivers(
+    session: &mut Session,
+    ctx: &RuleContext,
+    refusals: Vec<(String, String, String)>,
+    writer: Option<&dyn MemberWriter>,
+) -> Vec<Violation> {
+    if refusals.is_empty() {
+        return Vec::new();
+    }
+    let rule_name = ctx.id.clone().unwrap_or_else(|| {
+        ctx.describe
+            .clone()
+            .filter(|d| !d.is_empty())
+            .unwrap_or_else(|| "unnamed".to_string())
+    });
+    let mut out = Vec::with_capacity(refusals.len());
+    for (file, cause, remedy) in refusals {
+        let mut keys = vec!["rule", "ruleId", "element", "file", "line", "message"];
+        if ctx.id.is_none() {
+            keys.retain(|k| *k != "ruleId");
+        }
+        keys.extend(["suggestion", "severity", "bypassFilters"]);
+        let held = held_file_place(&file);
+        let written = file_written(session, writer, &file)
+            .and_then(|element| Ok((element, file_written(session, writer, &file)?)));
+        let (element, message) = match written {
+            Ok(both) => both,
+            Err(thrown) => {
+                session.raise(thrown);
+                return out;
+            }
+        };
+        out.push(Violation {
+            rule: rule_name.clone(),
+            rule_id: ctx.id.clone(),
+            element: format!("{rule_name}@{element}"),
+            message: format!("This rule's waivers for '{message}' were not read: {cause}."),
+            suggestion: Some(format!("To fix: {remedy}. {UNSUPPRESSABLE}")),
+            file: if held.is_some() { String::new() } else { file },
+            // `line: 0`, as `..Violation::default()` writes it.
+            severity: Some(Severity::Error),
+            bypass_filters: true,
+            keys: Some(keys),
+            written: held.map(|at| {
+                Arc::new(Written {
+                    members: vec![(
+                        "file",
+                        WrittenMember {
+                            held: Some(at),
+                            ..WrittenMember::default()
+                        },
+                    )],
+                })
+            }),
+            ..Violation::default()
+        });
+    }
+    out
+}
+
+/// The finding for a waiver that states no reason: the waiver still applies, and this takes its place.
+pub fn undocumented_violation(
+    rule_id: &str,
+    file: &str,
+    line: u32,
+    stamped_error: bool,
+) -> Violation {
+    Violation {
+        rule: rule_id.to_string(),
+        rule_id: Some(rule_id.to_string()),
+        element: format!("{rule_id}@{file}:{line}"),
+        file: file.to_string(),
+        line,
+        message: "This exclusion states no reason, so nothing records why the rule is waived here — and it is silently suppressing a real finding.".to_string(),
+        suggestion: Some(format!("Add a reason: // eess-exclude {rule_id}: <why>. A reason is prose and nothing verifies it, so this raises the cost of a suppression rather than preventing one — the audience is the reviewer reading the diff. If the exemption is not justifiable, delete it and fix the finding instead. {UNSUPPRESSABLE}")),
+        severity: stamped_error.then_some(Severity::Error),
+        bypass_filters: true,
+        // The kernel's literal writes `severity: 'error'`; eess-ts's writes none.
+        keys: Some(if stamped_error {
+            vec!["rule", "ruleId", "element", "file", "line", "message", "suggestion", "severity", "bypassFilters"]
+        } else {
+            vec!["rule", "ruleId", "element", "file", "line", "message", "suggestion", "bypassFilters"]
+        }),
+        ..Violation::default()
+    }
+}
+
+impl Exclusion {
+    /// The same exclusion again, for a context built from a rule that keeps its own.
+    pub fn share(&self) -> Exclusion {
+        match self {
+            Exclusion::Text(text) => Exclusion::Text(text.clone()),
+            Exclusion::Pattern { regex, display } => Exclusion::Pattern {
+                regex: regex.clone(),
+                display: display.clone(),
+            },
+        }
+    }
+}
+
+/// What is said of a waiver comment that waived nothing.
+pub fn stale_comment_notice(rule_id: &str, file: &str, line: u32) -> String {
+    format!(
+        "[eess] Exclusion comment for '{rule_id}' at {file}:{line} suppressed nothing. It may be stale, or out of reach: a single-line directive covers only the NEXT line. eess-exclude-start/-end covers a region instead."
+    )
+}
+
+/// The known differences and decided answers of the pool's scenarios (finding 6127), shared with
+/// the case runners.
+#[cfg(test)]
+#[path = "../../../conformance/replay/known.rs"]
+mod known;
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::Value;
+
+    /// A recorded context (`tests/eess_pool/record.mjs`) as a [`RuleContext`].
+    fn context(ctx: &Value) -> RuleContext {
+        let text = |v: &Value| v.as_str().map(str::to_string);
+        RuleContext {
+            reason: text(&ctx["reason"]),
+            describe: text(&ctx["describe"]),
+            id: text(&ctx["metadata"]["id"]),
+            because: text(&ctx["metadata"]["because"]),
+            suggestion: text(&ctx["metadata"]["suggestion"]),
+            docs: text(&ctx["metadata"]["docs"]),
+            exclusions: ctx["exclusions"]
+                .as_array()
+                .map(|list| {
+                    list.iter()
+                        .map(|x| match x.as_str() {
+                            Some(t) => Exclusion::Text(t.to_string()),
+                            None => Exclusion::pattern(
+                                x["$regex"].as_str().unwrap(),
+                                x["flags"].as_str().unwrap(),
+                            )
+                            .unwrap(),
+                        })
+                        .collect()
+                })
+                .unwrap_or_default(),
+            expect_all_excluded: false,
+            silent: ctx["silent"]
+                .as_array()
+                .map(|l| l.iter().map(|n| n.as_u64().unwrap() as usize).collect())
+                .unwrap_or_default(),
+        }
+    }
+
+    /// eess's answers (`tests/eess_pool/record.mjs`) for both copies of `applyFilters`: the stamp,
+    /// `.excluding()`, waivers read from the disk (`tests/eess_pool/files/`) and from registered
+    /// texts. What is kept (each finding's keys, in order), each write to stderr, the comment
+    /// suppressions recorded, and, for the kernel's copy, whether the array it was given is handed
+    /// back.
+    #[test]
+    fn both_copies_filter_as_eess_does() {
+        let doc: Value =
+            serde_json::from_str(include_str!("../tests/eess_pool/filters.json")).unwrap();
+        assert_eq!(doc["schema"], "eess-pool-answers/1");
+        let scenarios = doc["filters"].as_array().unwrap();
+        assert!(scenarios.len() >= 60, "{} scenarios", scenarios.len());
+        // The scenarios answered otherwise on purpose are pinned whole beside the pool
+        // (`tests/eess_pool/decided.json`, finding 6127): native's answer, compared with the pinned
+        // one; the known list beside it holds the limits of the replay, by index.
+        let pool = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/eess_pool");
+        let known: Value =
+            serde_json::from_str(include_str!("../tests/eess_pool/known-differences.json"))
+                .unwrap();
+        let listed: Vec<String> = known["filters"]
+            .as_object()
+            .unwrap()
+            .keys()
+            .cloned()
+            .collect();
+        let mut used = super::known::KnownUse::new(
+            "eess_pool/known-differences.json filters",
+            listed.clone(),
+            &pool,
+            &["filters"],
+        );
+        for (index, case) in scenarios.iter().enumerate() {
+            let kernel = case["flavor"] == "kernel";
+            let ctx = &case["ctx"];
+            let mut session = Session::new("/r");
+            if let Some(registry) = ctx.get("registry") {
+                let files: Vec<(String, Option<String>)> = registry["files"]
+                    .as_object()
+                    .unwrap()
+                    .iter()
+                    .map(|(k, t)| (k.clone(), t.as_str().map(str::to_string)))
+                    .collect();
+                session
+                    .source_text
+                    .register(registry["root"].as_str().unwrap(), &files)
+                    .unwrap();
+            }
+            let violations: Vec<Violation> =
+                serde_json::from_value(case["violations"].clone()).unwrap();
+            let filtered = apply_filters(
+                &mut session,
+                violations,
+                &context(ctx),
+                &mut DiskWaivers::default(),
+                if kernel { Flavor::KERNEL } else { Flavor::TS },
+            );
+            let eess = &case["answer"];
+            let kept: Vec<Value> = filtered
+                .kept
+                .iter()
+                .map(crate::violation::host_entries)
+                .collect();
+            let suppressed: Vec<Value> = session
+                .comment_suppressions()
+                .iter()
+                .map(|s| Value::from(vec![s.rule_id.as_str(), s.file.as_str()]))
+                .collect();
+            // The answer as compared: what is kept, stderr, the suppressions, and for the
+            // kernel's copy whether the array given is handed back; stock's in the same form.
+            let mut answer = serde_json::json!({
+                "kept": kept,
+                "stderr": session.stderr_writes().to_vec(),
+                "suppressions": suppressed,
+            });
+            let mut stock = serde_json::json!({
+                "kept": eess["kept"],
+                "stderr": eess["stderr"],
+                "suppressions": eess["suppressions"],
+            });
+            if kernel {
+                answer["same"] = Value::Bool(filtered.receipt_kept);
+                stock["same"] = Value::Bool(eess["same"] == true);
+            }
+            let key = index.to_string();
+            used.saw(&key, Ok(answer != stock), &|| answer.clone());
+            if used.is_decided(&key) || listed.contains(&key) {
+                continue;
+            }
+            for field in ["kept", "stderr", "suppressions", "same"] {
+                assert_eq!(answer[field], stock[field], "{field}: {case}");
+            }
+        }
+        used.check(true);
+    }
+
+    /// A reader given a mask parses the masked text: a directive the mask blanks is not read.
+    #[test]
+    fn a_reader_with_a_mask_reads_the_masked_text() {
+        let blank = |text: &str, _file: &str| " ".repeat(text.len());
+        let text = "// eess-exclude demo/rule: why\nx\n";
+        let comments = |w: Waivers| match w {
+            Waivers::Read(parsed) => parsed.exclusions.len(),
+            _ => panic!("not read"),
+        };
+        assert_eq!(comments(DiskWaivers::default().parse(text, "a.ts")), 1);
+        assert_eq!(
+            comments(DiskWaivers::with_mask(&blank).parse(text, "a.ts")),
+            0
+        );
+    }
+
+    /// Answers every file with one text, parsed as the disk reader would.
+    struct Text(&'static str);
+    impl WaiverSource for Text {
+        fn waivers(&mut self, file: &str) -> Waivers {
+            Waivers::Read(Arc::new(parse_exclusion_comments(self.0, file, None)))
+        }
+    }
+
+    fn finding() -> Vec<Violation> {
+        vec![Violation {
+            rule: "r".into(),
+            element: "a".into(),
+            file: "a.ts".into(),
+            line: 2,
+            message: "m".into(),
+            ..Violation::default()
+        }]
+    }
+
+    fn kept(ctx: &RuleContext, text: &'static str) -> bool {
+        let mut session = Session::new("/");
+        apply_filters(
+            &mut session,
+            finding(),
+            ctx,
+            &mut Text(text),
+            Flavor::KERNEL,
+        )
+        .receipt_kept
+    }
+
+    // Finding 2501: only an `.excluding()` or a rule with an id that found exclusion comments
+    // reassigns `result`; otherwise `executeCheck` throws the receipt itself.
+    #[test]
+    fn the_receipt_is_kept_unless_an_exclusion_or_a_comment_filtered_it() {
+        let id = RuleContext {
+            id: Some("r".into()),
+            ..RuleContext::default()
+        };
+        assert!(kept(&id, "const a = 1\n"));
+        assert!(!kept(&id, "// eess-exclude other: why\nconst a = 1\n"));
+        assert!(kept(
+            &RuleContext::default(),
+            "// eess-exclude other: why\nconst a = 1\n"
+        ));
+        let excluding = RuleContext {
+            exclusions: vec![Exclusion::Text("nothing".into())],
+            ..RuleContext::default()
+        };
+        assert!(!kept(&excluding, "const a = 1\n"));
+    }
+
+    /// The kernel's `applyFilters` never tests a configuration finding against `.excluding()`, so a
+    /// `/x/g` pattern starts the next finding where its last real match left it (finding 5040).
+    /// eess (`internal.applyFilters`) keeps `x1` and excludes `x2`, saying nothing.
+    #[test]
+    fn a_configuration_finding_does_not_move_a_global_exclusions_last_index() {
+        let mut session = Session::new("/");
+        let found = vec![
+            Violation {
+                rule: "r".into(),
+                element: "x1".into(),
+                message: "m".into(),
+                bypass_filters: true,
+                ..Violation::default()
+            },
+            Violation {
+                rule: "r".into(),
+                element: "x2".into(),
+                file: "a.ts".into(),
+                line: 1,
+                message: "m".into(),
+                ..Violation::default()
+            },
+        ];
+        let ctx = RuleContext {
+            exclusions: vec![Exclusion::pattern("x", "g").unwrap()],
+            ..RuleContext::default()
+        };
+        let filtered = apply_filters(
+            &mut session,
+            found,
+            &ctx,
+            &mut Text("const a = 1\n"),
+            Flavor::KERNEL,
+        );
+        let kept: Vec<&str> = filtered.kept.iter().map(|v| v.element.as_str()).collect();
+        assert_eq!(kept, ["x1"]);
+        assert_eq!(session.stderr, "");
+    }
+
+    /// What the filters keep of two real findings under `exclusions` (each text, `silent()` where
+    /// its index is in `silent`), declared with `.expectAllExcluded()` or not (eess bug 0233).
+    fn excluded(exclusions: &[&str], silent: &[usize], declared: bool) -> Vec<Violation> {
+        let mut session = Session::new("/");
+        let found = ["x1", "x2"]
+            .iter()
+            .map(|e| Violation {
+                rule: "r".into(),
+                element: (*e).into(),
+                file: "a.ts".into(),
+                line: 1,
+                message: "m".into(),
+                ..Violation::default()
+            })
+            .collect();
+        let ctx = RuleContext {
+            id: Some("r/id".into()),
+            describe: Some("modules should not x".into()),
+            exclusions: exclusions
+                .iter()
+                .map(|x| Exclusion::Text((*x).into()))
+                .collect(),
+            silent: silent.iter().copied().collect(),
+            expect_all_excluded: declared,
+            ..RuleContext::default()
+        };
+        apply_filters(
+            &mut session,
+            found,
+            &ctx,
+            &mut Text("const a = 1\n"),
+            Flavor::KERNEL,
+        )
+        .kept
+    }
+
+    /// eess bug 0233: exclusions that suppress every finding a rule produced are a configuration
+    /// finding naming the rule and the count, unsuppressable; `silent()` does not quiet it, and
+    /// `.expectAllExcluded()` declares it. Exclusions that leave a finding, or a rule that found
+    /// nothing, say nothing of the kind.
+    #[test]
+    fn exclusions_that_suppress_every_finding_fail_by_name_unless_declared() {
+        let all = excluded(&["x1", "x2"], &[], false);
+        assert_eq!(all.len(), 1, "{all:?}");
+        assert!(all[0].bypass_filters);
+        assert_eq!(all[0].rule_id.as_deref(), Some("r/id"));
+        assert_eq!(all[0].element, "r/id");
+        assert!(
+            all[0].message.starts_with(
+                "this rule found 2 violation(s) and its .excluding() suppressed every one of them"
+            ),
+            "{}",
+            all[0].message
+        );
+        assert!(all[0].message.contains(".expectAllExcluded()"));
+        assert_eq!(excluded(&["x1", "x2"], &[0, 1], false).len(), 1);
+        assert!(excluded(&["x1", "x2"], &[], true).is_empty());
+        let some = excluded(&["x1"], &[], false);
+        let left: Vec<&str> = some.iter().map(|v| v.element.as_str()).collect();
+        assert_eq!(left, ["x2"]);
+        assert_eq!(excluded(&["nothing"], &[], false).len(), 2);
+    }
+}

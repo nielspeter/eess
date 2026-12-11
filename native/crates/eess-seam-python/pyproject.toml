@@ -1,0 +1,18 @@
+[build-system]
+requires = ["maturin>=1.16,<2"]
+build-backend = "maturin"
+
+[project]
+name = "eess-binding"
+version = "0.1.0"
+description = "eess's native engines for Python (finding 4150): judge(request) -> answer, one abi3 wheel per platform."
+requires-python = ">=3.12"
+license = "MIT"
+classifiers = ["Programming Language :: Rust", "Programming Language :: Python :: 3 :: Only"]
+
+[tool.maturin]
+manifest-path = "Cargo.toml"
+module-name = "eess_binding"
+# The release a host loads unwinds on a panic (ADR-025 clause 15): `maturin build --profile binding`.
+profile = "binding"
+strip = true

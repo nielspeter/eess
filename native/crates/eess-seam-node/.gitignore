@@ -1,0 +1,3 @@
+# What `napi build` writes: the library for this platform and its loader.
+*.node
+index.js

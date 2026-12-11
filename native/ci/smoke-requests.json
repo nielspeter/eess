@@ -1,0 +1,24 @@
+{
+  "comment": "The load-and-judge check of ADR-025 clause 11, the same for every host and platform (finding 4150). Each request needs no file on disk; `answer` is the exact text expected, timings blanked to 0.",
+  "cases": [
+    {
+      "name": "eess-md: a text corpus with one broken link",
+      "requests": [
+        {"version":"eess-plan/1","dialect":"eess-md","op":"corpus","id":"c1","root":"/__eess_text_corpus__/t","documents":[["a.md",false,"# A\n\nSee [b](b.md) and [a](a.md).\n"]],"fileIndex":["a.md"],"roots":["a.md"],"ignore":[],"texts":{"a.md":"# A\n\nSee [b](b.md) and [a](a.md).\n"}},
+        {"version":"eess-plan/1","dialect":"eess-md","op":"judge","kind":"rule","plan":{"chain":[{"name":"links","args":[{"corpus":"c1"}]},{"name":"that","args":[]},{"name":"areInternal","args":[]},{"name":"should","args":[]},{"name":"resolve","args":[]},{"name":"rule","args":[{"id":"t/links"}]},{"name":"because","args":["t"]}]}}
+      ]
+    },
+    {
+      "name": "eess-mermaid: a class diagram read by the native grammar (the bridge it replaced was removed with record 6075's legacy API)",
+      "requests": [{"version":"eess-plan/1","dialect":"eess-mermaid","op":"parse","grammar":"class","text":"classDiagram\n  class A\n  A <|-- B"}]
+    },
+    {
+      "name": "a plan format this library does not read",
+      "requests": [{"version":"eess-plan/9","dialect":"eess-ts","op":"rule"}]
+    },
+    {
+      "name": "a plan whose argument chain is empty, which panicked before finding 4151 was fixed: refused by name",
+      "requests": [{"version":"eess-plan/1","cwd":"/","dialect":"eess-ts","op":"rule","id":"smoke/panics","plan":{"chain":[{"name":"modules","args":[{"chain":[{"name":"project","args":["tsconfig.json"]}]}]},{"name":"should","args":[]},{"name":"notContain","args":[{"chain":[]}]}]}}]
+    }
+  ]
+}

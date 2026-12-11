@@ -1,0 +1,227 @@
+{
+ "about": "Decided answers (SCHEMA.md \"Decided answers\", finding 6127): each a comparison the native release answers otherwise than stock 8595143 on purpose, keyed as known-differences.json beside it keys it, with the record that decided the change (`record`), its cause, and native's answer as the runner compares it (`answer`; `answers` when the runner compares the key more than once). The runner compares native's answer with the pinned one and fails, naming the record, when it changes, when it equals stock's, when the record is missing, and when no comparison is keyed by it. Stock's recorded answer is never edited; a pinned answer changes only in the change that makes the engine change, under its record.",
+ "pools": {
+  "cases": {
+   "**/{*.feature,x.js} (dot false)": {
+    "record": "finding 6075",
+    "cause": "a star or a `?` that opens a brace option: picomatch 4.0.4 gives it no dot-file guard and lets a star there match an empty segment (so `x/{*,b}` matches `x/`, and a globstar before such an option ends the text or a trailing separator); the native release reads each option as the glob it expands to: a copied stock bug fixed in the native release, an intended difference, the owner's decision in finding 6075 (fixed as finding 4955)",
+    "answer": {
+     ".soup-x.feature": false,
+     "a/.soup-x.feature": false,
+     "src/.soup-x.feature": false,
+     "src/x/.soup-x.feature": false,
+     "features/.soup-x.feature": false,
+     "x/y/z/.soup-x.feature": false
+    }
+   },
+   "src/{?c,*.ts} (dot false)": {
+    "record": "finding 6075",
+    "cause": "a star or a `?` that opens a brace option: picomatch 4.0.4 gives it no dot-file guard and lets a star there match an empty segment (so `x/{*,b}` matches `x/`, and a globstar before such an option ends the text or a trailing separator); the native release reads each option as the glob it expands to: a copied stock bug fixed in the native release, an intended difference, the owner's decision in finding 6075 (fixed as finding 4955)",
+    "answer": {
+     "src/.c": false,
+     "src/.ts": false
+    }
+   }
+  },
+  "mutants.json": {
+   "**/{***,b} (dot false)": {
+    "record": "finding 6075",
+    "cause": "a star or a `?` that opens a brace option: picomatch 4.0.4 gives it no dot-file guard and lets a star there match an empty segment (so `x/{*,b}` matches `x/`, and a globstar before such an option ends the text or a trailing separator); the native release reads each option as the glob it expands to: a copied stock bug fixed in the native release, an intended difference, the owner's decision in finding 6075 (fixed as finding 4955)",
+    "answer": {
+     "x/.b": false,
+     "x/.xa": false,
+     "x/.": false,
+     "x/..": false,
+     "x/.a.ts": false,
+     "x/.ba": false,
+     "x/.bb": false,
+     "src/.x.spec.ts": false,
+     "src/.x.test.ts": false,
+     "src/a/.y.spec.ts": false,
+     "a/b/.x.md": false,
+     "x/.b.ts": false,
+     "x/y/.ab": false
+    }
+   },
+   "**/{***,b} (dot true)": {
+    "record": "finding 6075",
+    "cause": "a star or a `?` that opens a brace option: picomatch 4.0.4 gives it no dot-file guard and lets a star there match an empty segment (so `x/{*,b}` matches `x/`, and a globstar before such an option ends the text or a trailing separator); the native release reads each option as the glob it expands to: a copied stock bug fixed in the native release, an intended difference, the owner's decision in finding 6075 (fixed as finding 4955)",
+    "answer": {
+     "x/.": false,
+     "x/..": false
+    }
+   },
+   "**/{*,b} (dot false)": {
+    "record": "finding 6075",
+    "cause": "a star or a `?` that opens a brace option: picomatch 4.0.4 gives it no dot-file guard and lets a star there match an empty segment (so `x/{*,b}` matches `x/`, and a globstar before such an option ends the text or a trailing separator); the native release reads each option as the glob it expands to: a copied stock bug fixed in the native release, an intended difference, the owner's decision in finding 6075 (fixed as finding 4955)",
+    "answer": {
+     ".ts": false,
+     "x/b*/": false,
+     "x/bz/": false,
+     ".a": false,
+     "x/.b": false,
+     "x/a]/": false,
+     "x/": false,
+     ".xa": false,
+     "x/.xa": false,
+     "x/.": false,
+     "x/..": false,
+     ".": false,
+     "..": false,
+     "x/.a.ts": false,
+     "x/.ba": false,
+     ".b": false,
+     "x/.bb": false,
+     "src/.x.spec.ts": false,
+     "src/.x.test.ts": false,
+     ".x.spec.ts": false,
+     "src/a/.y.spec.ts": false,
+     "a/b/.x.md": false,
+     "x/.b.ts": false,
+     ".ab": false,
+     "x/y/.ab": false
+    }
+   },
+   "**/{*,b} (dot true)": {
+    "record": "finding 6075",
+    "cause": "a star or a `?` that opens a brace option: picomatch 4.0.4 gives it no dot-file guard and lets a star there match an empty segment (so `x/{*,b}` matches `x/`, and a globstar before such an option ends the text or a trailing separator); the native release reads each option as the glob it expands to: a copied stock bug fixed in the native release, an intended difference, the owner's decision in finding 6075 (fixed as finding 4955)",
+    "answer": {
+     "x/b*/": false,
+     "x/bz/": false,
+     "x/a]/": false,
+     "x/": false,
+     "x/.": false,
+     "x/..": false,
+     ".": false,
+     "..": false
+    }
+   },
+   "**/{*.spec,*.test}.ts (dot false)": {
+    "record": "finding 6075",
+    "cause": "a star or a `?` that opens a brace option: picomatch 4.0.4 gives it no dot-file guard and lets a star there match an empty segment (so `x/{*,b}` matches `x/`, and a globstar before such an option ends the text or a trailing separator); the native release reads each option as the glob it expands to: a copied stock bug fixed in the native release, an intended difference, the owner's decision in finding 6075 (fixed as finding 4955)",
+    "answer": {
+     "src/.x.spec.ts": false,
+     "src/.x.test.ts": false,
+     ".x.spec.ts": false,
+     "src/a/.y.spec.ts": false
+    }
+   },
+   "x/**/{*,b}* (dot false)": {
+    "record": "finding 6075",
+    "cause": "a star or a `?` that opens a brace option: picomatch 4.0.4 gives it no dot-file guard and lets a star there match an empty segment (so `x/{*,b}` matches `x/`, and a globstar before such an option ends the text or a trailing separator); the native release reads each option as the glob it expands to: a copied stock bug fixed in the native release, an intended difference, the owner's decision in finding 6075 (fixed as finding 4955)",
+    "answer": {
+     "x/.b": false,
+     "x/.xa": false,
+     "x/.": false,
+     "x/..": false,
+     "x/.a.ts": false,
+     "x/.ba": false,
+     "x/.bb": false,
+     "x/.b.ts": false,
+     "x/y/.ab": false
+    }
+   },
+   "x/**/{*,b}* (dot true)": {
+    "record": "finding 6075",
+    "cause": "a star or a `?` that opens a brace option: picomatch 4.0.4 gives it no dot-file guard and lets a star there match an empty segment (so `x/{*,b}` matches `x/`, and a globstar before such an option ends the text or a trailing separator); the native release reads each option as the glob it expands to: a copied stock bug fixed in the native release, an intended difference, the owner's decision in finding 6075 (fixed as finding 4955)",
+    "answer": {
+     "x/.": false,
+     "x/..": false
+    }
+   },
+   "x/**/{b,***}.ts (dot false)": {
+    "record": "finding 6075",
+    "cause": "a star or a `?` that opens a brace option: picomatch 4.0.4 gives it no dot-file guard and lets a star there match an empty segment (so `x/{*,b}` matches `x/`, and a globstar before such an option ends the text or a trailing separator); the native release reads each option as the glob it expands to: a copied stock bug fixed in the native release, an intended difference, the owner's decision in finding 6075 (fixed as finding 4955)",
+    "answer": {
+     "x/.a.ts": false,
+     "x/.b.ts": false
+    }
+   },
+   "x/{*,b} (dot false)": {
+    "record": "finding 6075",
+    "cause": "a star or a `?` that opens a brace option: picomatch 4.0.4 gives it no dot-file guard and lets a star there match an empty segment (so `x/{*,b}` matches `x/`, and a globstar before such an option ends the text or a trailing separator); the native release reads each option as the glob it expands to: a copied stock bug fixed in the native release, an intended difference, the owner's decision in finding 6075 (fixed as finding 4955)",
+    "answer": {
+     "x/.b": false,
+     "x/": false,
+     "x/.xa": false,
+     "x/.": false,
+     "x/..": false,
+     "x/.a.ts": false,
+     "x/.ba": false,
+     "x/.bb": false,
+     "x/.b.ts": false
+    }
+   },
+   "x/{*,b} (dot true)": {
+    "record": "finding 6075",
+    "cause": "a star or a `?` that opens a brace option: picomatch 4.0.4 gives it no dot-file guard and lets a star there match an empty segment (so `x/{*,b}` matches `x/`, and a globstar before such an option ends the text or a trailing separator); the native release reads each option as the glob it expands to: a copied stock bug fixed in the native release, an intended difference, the owner's decision in finding 6075 (fixed as finding 4955)",
+    "answer": {
+     "x/": false,
+     "x/.": false,
+     "x/..": false
+    }
+   },
+   "x/{*a,b} (dot false)": {
+    "record": "finding 6075",
+    "cause": "a star or a `?` that opens a brace option: picomatch 4.0.4 gives it no dot-file guard and lets a star there match an empty segment (so `x/{*,b}` matches `x/`, and a globstar before such an option ends the text or a trailing separator); the native release reads each option as the glob it expands to: a copied stock bug fixed in the native release, an intended difference, the owner's decision in finding 6075 (fixed as finding 4955)",
+    "answer": {
+     "x/.xa": false,
+     "x/.ba": false
+    }
+   },
+   "x/{*a,b}.ts (dot false)": {
+    "record": "finding 6075",
+    "cause": "a star or a `?` that opens a brace option: picomatch 4.0.4 gives it no dot-file guard and lets a star there match an empty segment (so `x/{*,b}` matches `x/`, and a globstar before such an option ends the text or a trailing separator); the native release reads each option as the glob it expands to: a copied stock bug fixed in the native release, an intended difference, the owner's decision in finding 6075 (fixed as finding 4955)",
+    "answer": {
+     "x/.a.ts": false
+    }
+   },
+   "x/{a,{*b,c}} (dot false)": {
+    "record": "finding 6075",
+    "cause": "a star or a `?` that opens a brace option: picomatch 4.0.4 gives it no dot-file guard and lets a star there match an empty segment (so `x/{*,b}` matches `x/`, and a globstar before such an option ends the text or a trailing separator); the native release reads each option as the glob it expands to: a copied stock bug fixed in the native release, an intended difference, the owner's decision in finding 6075 (fixed as finding 4955)",
+    "answer": {
+     "x/.b": false,
+     "x/.bb": false
+    }
+   },
+   "{***,b} (dot false)": {
+    "record": "finding 6075",
+    "cause": "a star or a `?` that opens a brace option: picomatch 4.0.4 gives it no dot-file guard and lets a star there match an empty segment (so `x/{*,b}` matches `x/`, and a globstar before such an option ends the text or a trailing separator); the native release reads each option as the glob it expands to: a copied stock bug fixed in the native release, an intended difference, the owner's decision in finding 6075 (fixed as finding 4955)",
+    "answer": {
+     ".ts": false,
+     ".a": false,
+     ".xa": false,
+     ".": false,
+     "..": false,
+     ".b": false,
+     ".x.spec.ts": false,
+     ".ab": false
+    }
+   },
+   "{***,b} (dot true)": {
+    "record": "finding 6075",
+    "cause": "a star or a `?` that opens a brace option: picomatch 4.0.4 gives it no dot-file guard and lets a star there match an empty segment (so `x/{*,b}` matches `x/`, and a globstar before such an option ends the text or a trailing separator); the native release reads each option as the glob it expands to: a copied stock bug fixed in the native release, an intended difference, the owner's decision in finding 6075 (fixed as finding 4955)",
+    "answer": {
+     ".": false,
+     "..": false
+    }
+   },
+   "{**a,b} (dot false)": {
+    "record": "finding 6075",
+    "cause": "a star or a `?` that opens a brace option: picomatch 4.0.4 gives it no dot-file guard and lets a star there match an empty segment (so `x/{*,b}` matches `x/`, and a globstar before such an option ends the text or a trailing separator); the native release reads each option as the glob it expands to: a copied stock bug fixed in the native release, an intended difference, the owner's decision in finding 6075 (fixed as finding 4955)",
+    "answer": {
+     ".a": false,
+     ".xa": false
+    }
+   },
+   "{*a,b} (dot false)": {
+    "record": "finding 6075",
+    "cause": "a star or a `?` that opens a brace option: picomatch 4.0.4 gives it no dot-file guard and lets a star there match an empty segment (so `x/{*,b}` matches `x/`, and a globstar before such an option ends the text or a trailing separator); the native release reads each option as the glob it expands to: a copied stock bug fixed in the native release, an intended difference, the owner's decision in finding 6075 (fixed as finding 4955)",
+    "answer": {
+     ".a": false,
+     ".xa": false
+    }
+   }
+  }
+ }
+}

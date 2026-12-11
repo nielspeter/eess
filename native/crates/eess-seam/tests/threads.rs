@@ -1,0 +1,193 @@
+//! The library judges on at most `eess_seam::THREADS` threads of its own, however many handles a
+//! host makes and whatever it asks (finding 4286): every dialect's work, `documents` and a request
+//! with a host included, and reads eess-ts's projects on as many of its own (finding 4522). It
+//! starts no other thread: none of rayon's global pool, whose size is the host's (ADR-025 clause
+//! 15). A test program of its own, so no other test's threads are counted. It reads the threads
+//! from `/proc`, so it is Linux's only (finding 4252: elsewhere its imports were unused).
+#![cfg(target_os = "linux")]
+use std::num::NonZeroUsize;
+
+use eess_seam::{Engine, THREADS};
+use serde_json::{Value, json};
+
+#[cfg(target_os = "linux")]
+#[test]
+fn every_request_of_every_handle_is_judged_on_the_librarys_few_threads() {
+    // The process's threads, each by its id and name.
+    let threads = || -> Vec<(String, String)> {
+        std::fs::read_dir("/proc/self/task")
+            .unwrap()
+            .filter_map(Result::ok)
+            .map(|t| {
+                let name = std::fs::read_to_string(t.path().join("comm")).unwrap_or_default();
+                (
+                    t.file_name().to_string_lossy().into_owned(),
+                    name.trim_end().to_string(),
+                )
+            })
+            .collect()
+    };
+    let before: Vec<String> = threads().into_iter().map(|(id, _)| id).collect();
+    let started = || -> Vec<String> {
+        threads()
+            .into_iter()
+            .filter(|(id, _)| !before.contains(id))
+            .map(|(_, name)| name)
+            .collect()
+    };
+    let cores = std::thread::available_parallelism().map_or(1, NonZeroUsize::get);
+    let most = cores.min(THREADS);
+
+    let dir = std::env::temp_dir().join(format!("eess-seam-threads-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(dir.join("src")).unwrap();
+    let dir = std::fs::canonicalize(&dir).unwrap();
+    std::fs::write(
+        dir.join("tsconfig.json"),
+        r#"{"compilerOptions":{"strict":true},"include":["src"]}"#,
+    )
+    .unwrap();
+    for i in 0..64 {
+        std::fs::write(
+            dir.join(format!("src/f{i}.ts")),
+            format!("export const x{i} = {i}\n"),
+        )
+        .unwrap();
+        std::fs::write(
+            dir.join(format!("d{i}.md")),
+            format!("# D{i}\n\n[next](d{}.md)\n", i + 1),
+        )
+        .unwrap();
+    }
+    let request = |dialect: &str, op: &str, body: Value| {
+        let mut r = json!({ "version": "eess-plan/1", "dialect": dialect, "op": op, "cwd": dir.to_string_lossy() });
+        for (k, v) in body.as_object().unwrap() {
+            r[k] = v.clone();
+        }
+        r.to_string()
+    };
+    let strict = json!({ "chain": [
+        { "name": "tsconfig", "from": "@nielspeter/eess-ts", "args": [{ "chain": [
+            { "name": "project", "from": "@nielspeter/eess-ts", "args": ["tsconfig.json"] },
+        ] }] },
+        { "name": "requires", "args": [{ "strict": true }] },
+    ] });
+    let files: Vec<String> = (0..64).map(|i| format!("d{i}.md")).collect();
+    let texts: serde_json::Map<String, Value> = files
+        .iter()
+        .map(|f| {
+            (
+                f.clone(),
+                json!(std::fs::read_to_string(dir.join(f)).unwrap()),
+            )
+        })
+        .collect();
+    let documents: Vec<Value> = files.iter().map(|f| json!([f, false, texts[f]])).collect();
+    let fixture: Value = serde_json::from_str(include_str!("seam/host-callback.json")).unwrap();
+    // `modules(project('tsconfig.json')).should().<last>.rule(…)`: a rule line, whose project is
+    // read in the read pool.
+    let rule = |id: &str, last: Value| {
+        request(
+            "eess-ts",
+            "rule",
+            json!({ "id": id, "collect": true, "plan": { "chain": [
+                { "name": "modules", "from": "@nielspeter/eess-ts", "args": [{ "chain": [
+                    { "name": "project", "from": "@nielspeter/eess-ts", "args": ["tsconfig.json"] },
+                ] }] },
+                { "name": "should", "args": [] },
+                last,
+                { "name": "rule", "args": [{ "id": id, "because": "a reason" }] },
+            ] } }),
+        )
+    };
+    let by_hand = rule(
+        "t/by-hand",
+        json!({ "name": "satisfy", "args": [{ "host": 0, "description": "be looked at by hand" }] }),
+    );
+    let built_in = rule(
+        "t/built-in",
+        json!({ "name": "notImportFrom", "args": ["**/nowhere/**"] }),
+    );
+    let requests = [
+        request(
+            "eess-ts",
+            "check",
+            json!({ "plans": [{ "file": "a.rules.ts", "plan": [{ "id": "t/strict", "plan": strict }] }] }),
+        ),
+        request(
+            "eess-md",
+            "documents",
+            json!({ "files": files, "out": "payload.bin" }),
+        ),
+        request(
+            "eess-md",
+            "corpus",
+            json!({ "id": "c", "root": dir.to_string_lossy(), "documents": documents,
+            "fileIndex": files, "roots": files, "ignore": [], "texts": texts }),
+        ),
+        request(
+            "eess-md",
+            "judge",
+            json!({ "kind": "rule", "plan": { "chain": [
+            { "name": "links", "args": [{ "corpus": "c" }] }, { "name": "should", "args": [] },
+            { "name": "resolve", "args": [] }, { "name": "rule", "args": [{ "id": "t/links" }] },
+        ] } }),
+        ),
+        fixture["corpus"].to_string(),
+    ];
+    // Handles on several threads at once, as a test runner's workers make them.
+    std::thread::scope(|s| {
+        for _ in 0..4 {
+            s.spawn(|| {
+                let engine = Engine::new();
+                let mut host = |text: String| -> Result<String, String> {
+                    let call: Value = serde_json::from_str(&text).map_err(|e| e.to_string())?;
+                    let n = call["elements"].as_array().map_or(0, Vec::len);
+                    Ok(json!({ "values": vec![true; n], "violations": [] }).to_string())
+                };
+                // An eess-ts rule with a hand-written condition first: its project is the first
+                // read, its parallel loops the first run.
+                let a: Value =
+                    serde_json::from_str(&engine.judge_with(&by_hand, &mut host)).unwrap();
+                assert_eq!(a["exit"], 0, "judged: {a}");
+                assert!(
+                    a["stdout"].as_str().unwrap().contains("\"examined\":64"),
+                    "judged by the host: {a}"
+                );
+                for r in requests.iter().chain([&built_in]) {
+                    let a: Value = serde_json::from_str(&engine.judge(r)).unwrap();
+                    assert_eq!(a["exit"], 0, "judged: {a}");
+                }
+                for c in fixture["cases"].as_array().unwrap().iter().take(3) {
+                    engine.judge_with(&c["request"].to_string(), &mut host);
+                }
+                eess_seam::judge(&requests[0]);
+            });
+        }
+    });
+    // The library's own pools' threads, at most `most` in each: `eess-judge-<n>` judge,
+    // `eess-read-<n>` read projects.
+    let own = |name: &str| {
+        ["eess-judge-", "eess-read-"].iter().any(|pool| {
+            name.strip_prefix(pool)
+                .and_then(|n| n.parse::<usize>().ok())
+                .is_some_and(|n| n < most)
+        })
+    };
+    // A joined thread may stay listed a moment after it ended.
+    let mut grown = started();
+    for _ in 0..100 {
+        if grown.iter().all(|name| own(name)) {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(10));
+        grown = started();
+    }
+    std::fs::remove_dir_all(&dir).unwrap();
+    assert!(
+        grown.iter().all(|name| own(name)) && grown.len() <= 2 * most,
+        "the library started {} threads, {grown:?}; it judges on at most {most} and reads on as many",
+        grown.len()
+    );
+    assert_eq!(Engine::new().threads(), most);
+}

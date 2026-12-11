@@ -1,0 +1,150 @@
+{
+  "lints": {
+    "eess-crossvalidate-native": {
+      "too_many_lines": 6,
+      "cognitive_complexity": 0,
+      "cast_possible_truncation": 0,
+      "cast_sign_loss": 0,
+      "cast_possible_wrap": 0,
+      "cast_lossless": 0,
+      "needless_pass_by_value": 0,
+      "redundant_closure_for_method_calls": 0,
+      "implicit_clone": 0,
+      "inefficient_to_string": 0,
+      "manual_string_new": 0
+    },
+    "eess-gherkin-native": {
+      "too_many_lines": 0,
+      "cognitive_complexity": 0,
+      "cast_possible_truncation": 0,
+      "cast_sign_loss": 0,
+      "cast_possible_wrap": 0,
+      "cast_lossless": 0,
+      "needless_pass_by_value": 0,
+      "redundant_closure_for_method_calls": 0,
+      "implicit_clone": 0,
+      "inefficient_to_string": 0,
+      "manual_string_new": 0
+    },
+    "eess-kernel-native": {
+      "too_many_lines": 0,
+      "cognitive_complexity": 0,
+      "cast_possible_truncation": 0,
+      "cast_sign_loss": 0,
+      "cast_possible_wrap": 0,
+      "cast_lossless": 0,
+      "needless_pass_by_value": 0,
+      "redundant_closure_for_method_calls": 0,
+      "implicit_clone": 0,
+      "inefficient_to_string": 0,
+      "manual_string_new": 0
+    },
+    "eess-md-native": {
+      "too_many_lines": 0,
+      "cognitive_complexity": 0,
+      "cast_possible_truncation": 4,
+      "cast_sign_loss": 3,
+      "cast_possible_wrap": 0,
+      "cast_lossless": 0,
+      "needless_pass_by_value": 16,
+      "redundant_closure_for_method_calls": 0,
+      "implicit_clone": 0,
+      "inefficient_to_string": 0,
+      "manual_string_new": 0
+    },
+    "eess-mermaid-native": {
+      "too_many_lines": 1,
+      "cognitive_complexity": 0,
+      "cast_possible_truncation": 0,
+      "cast_sign_loss": 0,
+      "cast_possible_wrap": 0,
+      "cast_lossless": 0,
+      "needless_pass_by_value": 0,
+      "redundant_closure_for_method_calls": 0,
+      "implicit_clone": 0,
+      "inefficient_to_string": 0,
+      "manual_string_new": 0
+    },
+    "eess-seam": {
+      "too_many_lines": 0,
+      "cognitive_complexity": 0,
+      "cast_possible_truncation": 0,
+      "cast_sign_loss": 0,
+      "cast_possible_wrap": 0,
+      "cast_lossless": 0,
+      "needless_pass_by_value": 0,
+      "redundant_closure_for_method_calls": 0,
+      "implicit_clone": 0,
+      "inefficient_to_string": 0,
+      "manual_string_new": 0
+    },
+    "eess-seam-node": {
+      "too_many_lines": 0,
+      "cognitive_complexity": 0,
+      "cast_possible_truncation": 0,
+      "cast_sign_loss": 0,
+      "cast_possible_wrap": 0,
+      "cast_lossless": 0,
+      "needless_pass_by_value": 1,
+      "redundant_closure_for_method_calls": 0,
+      "implicit_clone": 0,
+      "inefficient_to_string": 0,
+      "manual_string_new": 0
+    },
+    "eess-seam-python": {
+      "too_many_lines": 0,
+      "cognitive_complexity": 0,
+      "cast_possible_truncation": 0,
+      "cast_sign_loss": 0,
+      "cast_possible_wrap": 0,
+      "cast_lossless": 0,
+      "needless_pass_by_value": 0,
+      "redundant_closure_for_method_calls": 0,
+      "implicit_clone": 0,
+      "inefficient_to_string": 0,
+      "manual_string_new": 0
+    },
+    "eess-ts-native": {
+      "too_many_lines": 34,
+      "cognitive_complexity": 5,
+      "cast_possible_truncation": 129,
+      "cast_sign_loss": 2,
+      "cast_possible_wrap": 16,
+      "cast_lossless": 0,
+      "needless_pass_by_value": 3,
+      "redundant_closure_for_method_calls": 4,
+      "implicit_clone": 0,
+      "inefficient_to_string": 0,
+      "manual_string_new": 0
+    }
+  },
+  "duplication": {
+    "eess-crossvalidate-native": {
+      "duplicatedLines": 42
+    },
+    "eess-gherkin-native": {
+      "duplicatedLines": 18
+    },
+    "eess-kernel-native": {
+      "duplicatedLines": 202
+    },
+    "eess-md-native": {
+      "duplicatedLines": 1256
+    },
+    "eess-mermaid-native": {
+      "duplicatedLines": 64
+    },
+    "eess-seam": {
+      "duplicatedLines": 21
+    },
+    "eess-seam-node": {
+      "duplicatedLines": 0
+    },
+    "eess-seam-python": {
+      "duplicatedLines": 0
+    },
+    "eess-ts-native": {
+      "duplicatedLines": 1312
+    }
+  }
+}

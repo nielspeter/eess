@@ -1,0 +1,1 @@
+(?:^|\n)[ \t]*(?:\/\/+|\/\*+|\*+)?[ \t]*(?:TODO|FIXME|HACK|XXX|STUB|DEFERRED|PLACEHOLDER)\b|(?:^|\n)[ \t]*(?:\/\/+|\/\*+|\*+)?[ \t]*(?:[Nn][Oo][Tt]\s+[Ii][Mm][Pp][Ll][Ee][Mm][Ee][Nn][Tt][Ee][Dd]|[Cc][Oo][Mm][Ii][Nn][Gg]\s+[Ss][Oo][Oo][Nn])\b

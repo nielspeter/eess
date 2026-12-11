@@ -1,0 +1,435 @@
+//! `path-universe.ts`: every path a project holds, under each name a glob may read it by, and the
+//! views a glob of each kind is matched against.
+use serde::Deserialize;
+
+use crate::glob_site::GlobKind;
+
+/// `PathUniverse`
+#[derive(Debug, Default, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct PathUniverse {
+    pub file_paths: Vec<String>,
+    pub parent_dirs: Vec<String>,
+    pub tsconfig_relative_file_paths: Vec<String>,
+    pub tsconfig_relative_parent_dirs: Vec<String>,
+    pub repo_relative_file_paths: Vec<String>,
+    pub repo_relative_parent_dirs: Vec<String>,
+}
+
+/// `viewsFor(universe, kind, readsRepoRelative)`: a path glob is matched against the absolute and
+/// the tsconfig-relative paths (and the repository-relative ones when the rule reads them); a glob of
+/// any other kind against no path view.
+pub fn views_for(
+    universe: &PathUniverse,
+    kind: GlobKind,
+    reads_repo_relative: bool,
+) -> Vec<&[String]> {
+    let (absolute, tsconfig, repo) = match kind {
+        GlobKind::FilePath => (
+            &universe.file_paths,
+            &universe.tsconfig_relative_file_paths,
+            &universe.repo_relative_file_paths,
+        ),
+        GlobKind::ParentDir => (
+            &universe.parent_dirs,
+            &universe.tsconfig_relative_parent_dirs,
+            &universe.repo_relative_parent_dirs,
+        ),
+        GlobKind::ImportTarget | GlobKind::Specifier | GlobKind::Literal => return Vec::new(),
+    };
+    let mut views: Vec<&[String]> = vec![absolute, tsconfig];
+    if reads_repo_relative {
+        views.push(repo);
+    }
+    views
+}
+
+/// The name of an import target a glob holds by ([`PathGlob::target`]), in `candidatesFor`'s
+/// order: the resolved file as it is (or the specifier of one that resolves to nothing), the
+/// specifier, the resolved file from the tsconfig's folder.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub enum TargetName {
+    Primary,
+    Specifier,
+    FromRoot,
+}
+
+/// `path` named from `root` for [`PathGlob::holds`]: the rest after `root/`, `""` for the root
+/// itself (a path inside it, with no name from it), `None` for a path outside it (finding 6139).
+pub fn name_under<'p>(root: &str, path: &'p str) -> Option<&'p str> {
+    if path == root {
+        return Some("");
+    }
+    let rest = path.strip_prefix(root)?;
+    if root.ends_with('/') {
+        Some(rest)
+    } else {
+        rest.strip_prefix('/')
+    }
+}
+
+/// A path glob as it reads one path (finding 6138): the names of the path it is matched against,
+/// and a leading `!` (an odd run of them, as picomatch reads it) negating the answer over all of
+/// them, not each name's.
+///
+/// The names are eess-ts's (`core/project-relative.ts`, eess's `docs/core-concepts.md` "How a path
+/// glob is matched"), read for the glob without its `!`: the absolute path; the path from the
+/// tsconfig's folder, for a project-relative glob (`src/**`) or a `**/`-led one; the path from the
+/// repository root, for a `**/`-led one (eess bugs 0339 and 0348: a verdict must not be decided by
+/// where the repository sits on disk).
+///
+/// Stock (8595143) negated each name's answer and kept the path where any held: a negated glob held
+/// wherever one name missed what it negates. `!src/**` held for every path (the absolute one is
+/// never `src/…`), and `!**/deep/**` excluded nothing under a folder whose name starts with a dot
+/// (`**` does not cross it, so the absolute name missed `deep`), and excluded `deep` elsewhere: the
+/// same project answered by where it was checked out. Negated over all the names, the answer is the
+/// positive glob's, which the names make the same wherever the checkout sits: the names from the
+/// roots hold what the absolute one holds below a folder with a dot. The native release negates so
+/// (finding 6075: copied stock bugs are fixed in it).
+pub struct PathGlob {
+    glob: crate::glob::Glob,
+    negated: bool,
+    root: bool,
+    repo: bool,
+}
+
+impl PathGlob {
+    /// The glob as written, `!`s included; an error names a glob this reader cannot compile.
+    pub fn new(text: &str) -> Result<PathGlob, String> {
+        let (positive, negated) = crate::glob::negation(text);
+        let relative_segment = positive.starts_with("./")
+            || positive.starts_with("../")
+            || positive.contains("/./")
+            || positive.contains("/../");
+        let globstar_led = positive.starts_with("**/");
+        let project_relative =
+            !crate::glob_syntax::is_anchored(positive) && !positive.starts_with("*/");
+        Ok(PathGlob {
+            glob: crate::glob::Glob::new(positive, false)?,
+            negated,
+            root: !relative_segment && (project_relative || globstar_led),
+            repo: !relative_segment && globstar_led,
+        })
+    }
+    /// An import target's glob as written (`importTargetMatcher`: `dot: true`, eess bug 0349).
+    pub fn import(text: &str) -> Result<PathGlob, String> {
+        let mut glob = PathGlob::new(text)?;
+        glob.glob = crate::glob::Glob::new(crate::glob::negation(text).0, true)?;
+        Ok(glob)
+    }
+    /// Which name of an import target the glob holds by (`candidatesFor`, `matchedCandidate`),
+    /// `None` where it does not hold (finding 6139). `resolved` is the file the import resolves to
+    /// with its names from the roots ([`PathGlob::holds`]); `specifier` the specifier where it is
+    /// one of the target's names (not a relative path). The target's names are the resolved file's
+    /// (the one from the tsconfig's folder read by every glob, as stock reads it) and the
+    /// specifier, or the specifier alone for an import that resolves to nothing; a `!` negates
+    /// over all of them, and a negated glob that holds holds by the primary name.
+    pub fn target(
+        &self,
+        resolved: Option<(&str, Option<&str>, Option<&str>)>,
+        specifier: Option<&str>,
+    ) -> Option<TargetName> {
+        let named = |name: &str| !name.is_empty() && self.glob.is_match(name);
+        let hit = match resolved {
+            None => specifier.is_some_and(named).then_some(TargetName::Primary),
+            Some((absolute, from_root, from_repo)) => {
+                let holds = ((!self.inside(from_root, from_repo) || self.reads_absolute())
+                    && self.glob.is_match(absolute))
+                    || from_root.is_some_and(named)
+                    || (self.repo && from_repo.is_some_and(named))
+                    || self.own_hit(absolute, from_root)
+                    || self.own_hit(absolute, from_repo);
+                // Named as stock names it (its first candidate the glob matches) wherever the
+                // target holds; the resolved file where only a name stock lacks holds.
+                if holds && self.glob.is_match(absolute) {
+                    Some(TargetName::Primary)
+                } else if specifier.is_some_and(named) {
+                    Some(TargetName::Specifier)
+                } else if holds && from_root.is_some_and(named) {
+                    Some(TargetName::FromRoot)
+                } else {
+                    holds.then_some(TargetName::Primary)
+                }
+            }
+        };
+        match (hit, self.negated) {
+            (hit, false) => hit,
+            (None, true) => Some(TargetName::Primary),
+            (Some(_), true) => None,
+        }
+    }
+    /// Whether the glob reads the path from the tsconfig's folder.
+    pub fn reads_root(&self) -> bool {
+        self.root
+    }
+    /// Whether the glob holds for a path by the names it reads (finding 6139). `from_root` and
+    /// `from_repo` are the path's names from the tsconfig's folder and from the repository root
+    /// (`""` for the root itself), each `None` where the path is not under that root, whatever the
+    /// glob reads: a path under either is named from it, and its absolute name, which holds the
+    /// folders the checkout sits under, is read only by a glob that reads neither root (an
+    /// absolute one). A `**/`-led glob also reads the path from each root's parent, the root's own
+    /// name first, so it can name the project's own folder (`**/clean/**` over
+    /// `/clean/tsconfig.json`), but no folder above it.
+    pub fn holds(&self, absolute: &str, from_root: Option<&str>, from_repo: Option<&str>) -> bool {
+        self.hit(absolute, from_root, from_repo, self.root, self.repo) != self.negated
+    }
+    /// [`PathGlob::holds`] for a path on disk, which eess-ts's disk set names from both roots for
+    /// any glob that reads the tsconfig's folder.
+    pub fn holds_named(
+        &self,
+        absolute: &str,
+        from_root: Option<&str>,
+        from_repo: Option<&str>,
+    ) -> bool {
+        let repo = self.repo || self.root;
+        self.hit(absolute, from_root, from_repo, self.root, repo) != self.negated
+    }
+    /// Whether the glob, negated over all of them, holds for this path by the names the dead-glob
+    /// diagnosis reads (`viewsFor`): the one from the tsconfig's folder whatever the glob's
+    /// spelling, the repository's where the glob reads it.
+    pub fn holds_any(
+        &self,
+        absolute: &str,
+        from_root: Option<&str>,
+        from_repo: Option<&str>,
+    ) -> bool {
+        self.hit(absolute, from_root, from_repo, true, self.repo) != self.negated
+    }
+    fn reads_absolute(&self) -> bool {
+        !self.root && !self.repo
+    }
+    /// Whether the path is under a root the glob's spelling reads it from: there it is named from
+    /// that root, and not by the folders the checkout sits under (finding 6139). A project-relative
+    /// glob (`src/**`, `**`) still reads the absolute name of a path outside the tsconfig's folder,
+    /// as stock does, for it has no other name of it.
+    fn inside(&self, from_root: Option<&str>, from_repo: Option<&str>) -> bool {
+        (self.root && from_root.is_some()) || (self.repo && from_repo.is_some())
+    }
+    fn hit(
+        &self,
+        absolute: &str,
+        from_root: Option<&str>,
+        from_repo: Option<&str>,
+        root: bool,
+        repo: bool,
+    ) -> bool {
+        let named = |name: &str| !name.is_empty() && self.glob.is_match(name);
+        ((!self.inside(from_root, from_repo) || self.reads_absolute())
+            && self.glob.is_match(absolute))
+            || (root && from_root.is_some_and(named))
+            || (repo && from_repo.is_some_and(named))
+            || self.own_hit(absolute, from_root)
+            || self.own_hit(absolute, from_repo)
+    }
+    /// A `**/`-led glob over the path named from a root's parent: the suffix of `absolute` that
+    /// starts with the root's own name.
+    fn own_hit(&self, absolute: &str, from_root: Option<&str>) -> bool {
+        let Some(from_root) = from_root.filter(|_| self.repo) else {
+            return false;
+        };
+        let Some(head) = absolute
+            .len()
+            .checked_sub(from_root.len())
+            .and_then(|at| absolute.get(..at))
+        else {
+            return false;
+        };
+        let folder = head.strip_suffix('/').unwrap_or(head);
+        let start = folder.rfind('/').map_or(0, |at| at + 1);
+        start < folder.len()
+            && absolute
+                .get(start..)
+                .is_some_and(|own| self.glob.is_match(own))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::PathGlob;
+
+    /// The same project at a plain path and under a dot folder: `!**/deep/**` leaves `deep` out
+    /// at both, where stock, negating each name alone, kept it under the dot folder (finding 6138).
+    #[test]
+    fn a_negated_glob_answers_the_same_wherever_the_project_sits() {
+        let glob = PathGlob::new("!**/deep/**").unwrap();
+        for checkout in ["/w/plain/repo", "/w/.cache/repo"] {
+            let dir = format!("{checkout}/src/deep/nested");
+            assert!(
+                !glob.holds(&dir, Some("src/deep/nested"), Some("src/deep/nested")),
+                "{checkout}"
+            );
+            let dir = format!("{checkout}/src/shallow");
+            assert!(
+                glob.holds(&dir, Some("src/shallow"), Some("src/shallow")),
+                "{checkout}"
+            );
+        }
+    }
+
+    /// A negated project-relative glob leaves out what it names from the root; stock's absolute
+    /// name, never `src/…`, kept every path.
+    #[test]
+    fn a_negated_project_relative_glob_leaves_out_what_it_names() {
+        let glob = PathGlob::new("!src/**").unwrap();
+        assert!(!glob.holds("/w/p/src/a", Some("src/a"), None));
+        assert!(glob.holds("/w/p/test/a", Some("test/a"), None));
+        assert!(glob.holds("/elsewhere/src/a", None, None));
+    }
+
+    /// A path inside the project is read by its names from the roots, not by the folders the
+    /// checkout sits under (finding 6139): `**/test/**` names no file of a checkout at
+    /// `/home/u/test/app`, and one at `/home/u/app/test/a.ts`; `**/app/**` names the project's own
+    /// folder; a path outside both roots keeps its absolute name, and an absolute glob reads it.
+    #[test]
+    fn the_folders_above_the_checkout_are_no_name_of_its_files() {
+        let test = PathGlob::new("**/test/**").unwrap();
+        assert!(!test.holds(
+            "/home/u/test/app/src/a.ts",
+            Some("src/a.ts"),
+            Some("src/a.ts")
+        ));
+        assert!(!test.holds("/home/u/test/app", Some(""), Some("")));
+        assert!(test.holds(
+            "/home/u/app/test/a.ts",
+            Some("test/a.ts"),
+            Some("test/a.ts")
+        ));
+        assert!(test.holds("/elsewhere/test/a.ts", None, None));
+        let own = PathGlob::new("**/app/**").unwrap();
+        assert!(own.holds(
+            "/home/u/test/app/src/a.ts",
+            Some("src/a.ts"),
+            Some("src/a.ts")
+        ));
+        assert!(own.holds("/home/u/test/app", Some(""), Some("")));
+        assert!(
+            !PathGlob::new("app/**")
+                .unwrap()
+                .holds("/w/app/src/a", Some("src/a"), None)
+        );
+        let absolute = PathGlob::new("/home/u/test/**").unwrap();
+        assert!(absolute.holds(
+            "/home/u/test/app/src/a.ts",
+            Some("src/a.ts"),
+            Some("src/a.ts")
+        ));
+        let negated = PathGlob::new("!**/test/**").unwrap();
+        assert!(negated.holds("/home/u/test/app/src/a.ts", Some("src/a.ts"), None));
+        assert_eq!(super::name_under("/w/p", "/w/p"), Some(""));
+        assert_eq!(super::name_under("/w/p", "/w/p/a"), Some("a"));
+        assert_eq!(super::name_under("/w/p", "/w/pq/a"), None);
+        assert_eq!(super::name_under("/", "/a"), Some("a"));
+    }
+
+    /// An import target is read as a path is (finding 6139): the resolved file by its names from
+    /// the roots, the specifier, a `!` over all of them; the name a message names is
+    /// `candidatesFor`'s first that holds, the primary for a negated glob.
+    #[test]
+    fn an_import_target_is_named_as_a_path_is() {
+        use super::TargetName::{FromRoot, Primary, Specifier};
+        let shared = PathGlob::import("**/shared/**").unwrap();
+        let inside = Some((
+            "/home/u/shared/app/src/a.ts",
+            Some("src/a.ts"),
+            Some("src/a.ts"),
+        ));
+        assert_eq!(shared.target(inside, None), None);
+        let lib = Some((
+            "/home/u/app/src/shared/a.ts",
+            Some("src/shared/a.ts"),
+            Some("src/shared/a.ts"),
+        ));
+        assert_eq!(shared.target(lib, None), Some(Primary));
+        let pnpm = Some((
+            "/r/node_modules/.pnpm/k/shared/i.js",
+            None,
+            Some("node_modules/.pnpm/k/shared/i.js"),
+        ));
+        assert_eq!(shared.target(pnpm, Some("k")), Some(Primary));
+        assert_eq!(shared.target(None, Some("x/shared/y")), Some(Primary));
+        let bare = PathGlob::import("fastify").unwrap();
+        let types = Some((
+            "/r/node_modules/@types/fastify/index.d.ts",
+            None,
+            Some("node_modules/@types/fastify/index.d.ts"),
+        ));
+        assert_eq!(bare.target(types, Some("fastify")), Some(Specifier));
+        let relative = PathGlob::import("src/shared/**").unwrap();
+        assert_eq!(relative.target(lib, None), Some(FromRoot));
+        let not_x = PathGlob::import("!**/x/**").unwrap();
+        let in_x = Some(("/w/p/src/x/a.ts", Some("src/x/a.ts"), Some("src/x/a.ts")));
+        assert_eq!(not_x.target(in_x, Some("@p/x/a")), None);
+        assert_eq!(not_x.target(lib, Some("@p/a")), Some(Primary));
+    }
+
+    /// A `**/`-led glob names an import target by the root's own folder, from either root alone:
+    /// `**/app/**` holds for a file of a project in `app` named from the tsconfig's folder only, and
+    /// from the repository root only.
+    #[test]
+    fn an_import_target_is_named_by_either_root_s_own_folder() {
+        use super::TargetName::Primary;
+        let app = PathGlob::import("**/app/**").unwrap();
+        let from_root = Some(("/home/u/test/app/src/a.ts", Some("src/a.ts"), None));
+        assert_eq!(app.target(from_root, None), Some(Primary));
+        let from_repo = Some(("/r/app/src/a.ts", None, Some("src/a.ts")));
+        assert_eq!(app.target(from_repo, None), Some(Primary));
+    }
+
+    /// A project-relative glob reads a path inside the tsconfig's folder by its name from there,
+    /// never by its absolute name, even where the glob could match that (`{/w/p,x}/**`).
+    #[test]
+    fn a_project_relative_glob_never_reads_the_absolute_name_inside_the_root() {
+        let glob = PathGlob::new("{/w/p,x}/**").unwrap();
+        assert!(glob.reads_root());
+        assert!(!glob.holds("/w/p/a", Some("a"), None));
+        assert!(glob.holds("/w/p/x/a", Some("x/a"), None));
+        assert!(
+            glob.holds("/w/p/a", None, None),
+            "outside: the absolute name"
+        );
+        let import = PathGlob::import("{/w/p,x}/**").unwrap();
+        assert_eq!(import.target(Some(("/w/p/a", Some("a"), None)), None), None);
+    }
+
+    /// A root at `/` has no folder of its own to name: `**//x/**` matches `/x/a` but not `x/a`,
+    /// the name of `/x/a` from that root.
+    #[test]
+    fn a_root_at_the_top_has_no_own_folder_name() {
+        let glob = PathGlob::new("**//x/**").unwrap();
+        assert!(!glob.holds("/x/a", Some("x/a"), Some("x/a")));
+        assert!(glob.holds("/x/a", None, None), "outside: the absolute name");
+        // A root's own folder is named from its own name, not from the separator before it.
+        let own = PathGlob::new("**//app/**").unwrap();
+        assert!(!own.holds("/w/app/src/a", Some("src/a"), Some("src/a")));
+    }
+
+    /// The disk set names a path from both roots for a glob that reads the tsconfig's folder
+    /// ([`PathGlob::holds_named`]); the dead-glob diagnosis reads the name from the tsconfig's
+    /// folder whatever the spelling ([`PathGlob::holds_any`]).
+    #[test]
+    fn the_disk_set_and_the_dead_glob_diagnosis_read_their_own_names() {
+        let project = PathGlob::new("apps/api/**").unwrap();
+        assert!(!project.holds("/r/.w/apps/api/a", Some("a"), Some("apps/api/a")));
+        assert!(project.holds_named("/r/.w/apps/api/a", Some("a"), Some("apps/api/a")));
+        let segment = PathGlob::new("*/x/**").unwrap();
+        assert!(!segment.holds("/abs/q/x/a", Some("q/x/a"), None));
+        assert!(segment.holds_any("/abs/q/x/a", Some("q/x/a"), None));
+    }
+
+    /// Each spelling reads its own names: the absolute path always, the root's for a
+    /// project-relative or `**/`-led glob, the repository's for a `**/`-led one only.
+    #[test]
+    fn each_spelling_reads_its_own_names() {
+        let absolute = PathGlob::new("/w/p/src/**").unwrap();
+        assert!(!absolute.reads_root());
+        assert!(absolute.holds("/w/p/src/a", None, None));
+        let project = PathGlob::new("apps/api/**").unwrap();
+        assert!(project.reads_root());
+        assert!(!project.holds("/r/.w/apps/api/a", Some("a"), Some("apps/api/a")));
+        let anywhere = PathGlob::new("**/apps/api/**").unwrap();
+        assert!(anywhere.holds("/r/.w/apps/api/a", Some("a"), Some("apps/api/a")));
+        assert!(!PathGlob::new("*/x/**").unwrap().reads_root());
+        assert!(!PathGlob::new("../x/**").unwrap().reads_root());
+        assert!(PathGlob::new("!(x)/**").unwrap().reads_root());
+    }
+}

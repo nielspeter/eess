@@ -1,0 +1,1796 @@
+//! The kernel's own rules whose elements are the host's (finding 4630): `correspondence()` and a
+//! builder that extends the kernel's `RuleBuilder` or `TerminalBuilder` outside eess. The kernel
+//! judges them: the selection, `examined`, the undecided findings, the assertion gate, the matching
+//! and the vacuity answers are its own; every function the caller wrote (`getElements()`, a
+//! predicate's `test` and `undecided`, a condition's `evaluate`, `identify`, a key, `matchBy`,
+//! `suggest`, a relation, an overridden `collectViolations()` or hook) is called back on the host
+//! (ADR-025 clause 6). An element is its index in the list the host holds.
+//!
+//! The plan (`rule`, `correspondence.ts`, `rule-builder.ts`, `terminal-builder.ts`):
+//!
+//!   {"kind": "rule" | "collected" | "correspondence", "class", "describe": {"rule", "id"?},
+//!    "reason"?, "id"?, "suggestion"?, "docs"?, "expectEmpty"?, "hooks": [<name>…],
+//!    "rule":  "elements", "predicates": [{"description"}…], "conditions": [{"description",
+//!             "cardinality"}…], "reachedShould", "misplaced": [<text>…], "assertsSomething"?,
+//!             "advice"?, "context"?
+//!    "correspondence": "left"/"right": {"label", "ids": [<identity>…], "sourceEmpty"}, "matchBy",
+//!             "suggest": {"left", "right"}, "checks": [{"check": "complete" | "relations",
+//!             "direction"}…]}
+//!
+//! `hooks` names the methods the builder overrides, which are called back when the kernel would
+//! call them (`sourceEmpty`, `deadGlob`, `fault`, `cardinality`); every other is the kernel's own.
+//! A `RuleBuilder` whose `collectViolations()` is its own (`collected`) has it called back whole.
+//!
+//! The host's calls: `{"call": "select"}` → `{"admitted": [<element>…], "undecided":
+//! [<undecided>…]}`; `{"call": "evaluate", "fn", "elements", "context"}` and `{"call": "collect"}`
+//! → `{"violations", "keys", "evidence"?}`; `{"call": "hook", "name"}` → `{"value"}`;
+//! `{"call": "identify" | "key" | "relations", "side", "elements"}` → `{"values"}`;
+//! `{"call": "match", "pairs": [[l, r]…]}` → `{"values": [bool…]}`; `{"call": "suggest", "side",
+//! "element"}` → `{"value"}`. Any of them → `{"threw"}`: the function threw.
+//!
+//! The answer names each finding as the host's own (`{"host": i}`, the `i`-th finding the host's
+//! functions returned, in the order returned, so the host keeps its object) or one the kernel made
+//! (`{"violation"}`, with its keys).
+use std::collections::{HashMap, HashSet};
+
+use serde_json::{Value, json};
+
+use crate::collect_result::{CollectResult, Evidence, with_source_empty};
+use crate::recorded_rule::{ConditionContext, stopped_answer};
+use crate::terminal::assertion_advice;
+use crate::undecided::Undecided;
+use crate::vacuity::{
+    RuleFacts, cardinality_selector_fault_violation, dead_glob_violation,
+    expired_expect_empty_violation, unmet_expect_non_empty_violation, zero_examined_violation,
+    zero_loaded_source_violation,
+};
+use crate::violation::{Violation, from_host, host_answer, written_keys};
+
+/// The host the caller's functions are called back on: one JSON value in, one out (`Err`: the host
+/// could not answer).
+pub type Host<'a> = dyn FnMut(Value) -> Result<Value, String> + 'a;
+
+/// Why a rule was not judged: refused by name, or a function the caller wrote threw.
+#[derive(Debug)]
+pub enum Stopped {
+    Refused(String),
+    Threw(String),
+}
+
+/// A finding of the receipt: one the host's functions returned (its index among all they returned),
+/// or one the kernel made.
+enum Found {
+    Host(usize, Violation),
+    Made(Violation),
+}
+
+impl Found {
+    fn violation(&self) -> &Violation {
+        match self {
+            Found::Host(_, v) | Found::Made(v) => v,
+        }
+    }
+    fn answer(&self) -> Value {
+        match self {
+            Found::Host(at, _) => json!({ "host": at }),
+            Found::Made(v) => json!({ "violation": host_answer(v) }),
+        }
+    }
+}
+
+struct Asker<'h, 'a> {
+    host: &'h mut Host<'a>,
+    returned: usize,
+}
+
+impl Asker<'_, '_> {
+    fn ask(&mut self, call: Value) -> Result<Value, Stopped> {
+        crate::recorded_rule::ask(self.host, call)
+    }
+
+    /// `values`, one per element asked.
+    fn values(&mut self, call: Value, asked: usize) -> Result<Vec<Value>, Stopped> {
+        let answer = self.ask(call)?;
+        match answer.get("values").and_then(Value::as_array) {
+            Some(values) if values.len() == asked => Ok(values.clone()),
+            _ => Err(refused(format!(
+                "the host answered {asked} elements with something else: {answer}"
+            ))),
+        }
+    }
+
+    /// The findings a host's function returned, each numbered in the order returned.
+    fn findings(&mut self, answer: &Value) -> Result<Vec<Found>, Stopped> {
+        let empty = Vec::new();
+        let given = answer
+            .get("violations")
+            .and_then(Value::as_array)
+            .ok_or_else(|| refused(format!("the host returned no findings: {answer}")))?;
+        let keys = answer
+            .get("keys")
+            .and_then(Value::as_array)
+            .unwrap_or(&empty);
+        let mut out = Vec::with_capacity(given.len());
+        for (i, v) in given.iter().enumerate() {
+            let violation = from_host(v, keys.get(i)).map_err(Stopped::Refused)?;
+            out.push(Found::Host(self.returned, violation));
+            self.returned += 1;
+        }
+        Ok(out)
+    }
+
+    fn hook(&mut self, name: &str) -> Result<Value, Stopped> {
+        Ok(self
+            .ask(json!({ "call": "hook", "name": name }))?
+            .get("value")
+            .cloned()
+            .unwrap_or(Value::Null))
+    }
+}
+
+/// A number of elements as a receipt counts it (`examined`, `undecided`).
+fn count(elements: usize) -> i64 {
+    i64::try_from(elements).unwrap_or(i64::MAX)
+}
+
+fn refused(detail: impl Into<String>) -> Stopped {
+    Stopped::Refused(detail.into())
+}
+
+fn text(plan: &Value, key: &str) -> Option<String> {
+    plan.get(key).and_then(Value::as_str).map(str::to_string)
+}
+
+/// What the terminal reads of the builder: its facts, its declaration, its overridden hooks.
+struct Rule {
+    class: String,
+    describe: String,
+    describe_id: Option<String>,
+    reason: Option<String>,
+    id: Option<String>,
+    suggestion: Option<String>,
+    docs: Option<String>,
+    expect_empty: Option<bool>,
+    hooks: HashSet<String>,
+}
+
+impl Rule {
+    fn of(plan: &Value) -> Self {
+        let describe = plan.get("describe").unwrap_or(&Value::Null);
+        Rule {
+            class: text(plan, "class").unwrap_or_default(),
+            describe: text(describe, "rule").unwrap_or_default(),
+            describe_id: text(describe, "id"),
+            reason: text(plan, "reason"),
+            id: text(plan, "id"),
+            suggestion: text(plan, "suggestion"),
+            docs: text(plan, "docs"),
+            expect_empty: plan.get("expectEmpty").and_then(Value::as_bool),
+            hooks: plan
+                .get("hooks")
+                .and_then(Value::as_array)
+                .into_iter()
+                .flatten()
+                .filter_map(Value::as_str)
+                .map(str::to_string)
+                .collect(),
+        }
+    }
+    fn facts(&self) -> RuleFacts<'_> {
+        RuleFacts {
+            rule: Some(&self.describe),
+            id: self.describe_id.as_deref(),
+            class_name: &self.class,
+            reason: self.reason.as_deref(),
+        }
+    }
+    fn overrides(&self, hook: &str) -> bool {
+        self.hooks.contains(hook)
+    }
+}
+
+/// `ConditionContext`, as `conditionContextFrom` makes it (or as an overriding builder made it).
+#[derive(Clone, Default)]
+struct Context {
+    rule: String,
+    because: Option<String>,
+    rule_id: Option<String>,
+    suggestion: Option<String>,
+    docs: Option<String>,
+}
+
+impl Context {
+    fn json(&self) -> Value {
+        ConditionContext {
+            rule: &self.rule,
+            because: self.because.as_deref(),
+            rule_id: self.rule_id.as_deref(),
+            suggestion: self.suggestion.as_deref(),
+            docs: self.docs.as_deref(),
+        }
+        .json()
+    }
+}
+
+/// `violationFor`'s keys (`correspondence.ts`), in its order.
+const VIOLATION_FOR: [&str; 7] = [
+    "rule",
+    "ruleId",
+    "element",
+    "file",
+    "line",
+    "message",
+    "codeFrame",
+];
+
+/// `undecidedViolations(undecided, context, already)`: one unsuppressable finding per cause, but for
+/// one an unsuppressable finding of `already` (or an earlier cause) already says.
+fn undecided_violations(
+    undecided: &[Undecided],
+    context: &Context,
+    already: &[Found],
+) -> Vec<Found> {
+    let already: Vec<&Violation> = already.iter().map(Found::violation).collect();
+    let rule = crate::undecided::RuleOf {
+        rule: &context.rule,
+        rule_id: context.rule_id.as_deref(),
+        because: context.because.as_deref(),
+        docs: context.docs.as_deref(),
+    };
+    crate::undecided::undecided_violations(undecided, &rule, &already)
+        .into_iter()
+        .map(Found::Made)
+        .collect()
+}
+
+/// `assertionLessViolation(ruleId, advice)`
+fn assertion_less(rule_id: &str, advice: &str) -> Found {
+    Found::Made(crate::terminal::assertion_less_violation(rule_id, advice))
+}
+
+/// `ruleDescriptionOf(predicates, conditions)`
+fn description_of(predicates: &[String], conditions: &[String]) -> String {
+    rule_description_of(predicates, conditions, None)
+}
+
+/// `ruleDescriptionOf(predicates, conditions, subject?)`: the rule's English sentence from the
+/// descriptions it declared, opened by the builder's noun where it has one (`schema`,
+/// `resolvers`); an empty list contributes no clause.
+pub fn rule_description_of(
+    predicates: &[String],
+    conditions: &[String],
+    subject: Option<&str>,
+) -> String {
+    let mut parts: Vec<String> = subject.map(str::to_string).into_iter().collect();
+    let p = predicates.join(" and ");
+    if !p.is_empty() {
+        parts.push(format!("that {p}"));
+    }
+    let c = conditions.join(" and ");
+    if !c.is_empty() {
+        parts.push(format!("should {c}"));
+    }
+    parts.join(" ")
+}
+
+fn descriptions(plan: &Value, key: &str) -> Vec<String> {
+    plan.get(key)
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .map(|p| text(p, "description").unwrap_or_default())
+        .collect()
+}
+
+fn index_list(elements: &[usize]) -> Value {
+    Value::from(elements.to_vec())
+}
+
+fn undecided_of(value: &Value) -> Result<Undecided, Stopped> {
+    let field = |k: &str| {
+        value
+            .get(k)
+            .and_then(Value::as_str)
+            .map(str::to_string)
+            .ok_or_else(|| refused(format!("an undecided cause with no `{k}`: {value}")))
+    };
+    Ok(Undecided {
+        file: field("file")?,
+        line: value
+            .get("line")
+            .and_then(Value::as_u64)
+            .and_then(|n| u32::try_from(n).ok())
+            .ok_or_else(|| refused(format!("an undecided cause with no line: {value}")))?,
+        element: field("element")?,
+        message: field("message")?,
+    })
+}
+
+/// What `collectViolations()` collected: its findings and its evidence.
+type Collected = (Vec<Found>, Evidence);
+
+/// `partition(getElements(), predicates)`: the elements every predicate admits, and the causes of
+/// those no predicate could judge, asked of the host whole (`{"call": "select"}`, finding 5586). The
+/// host's `partition` runs the kernel's instruction list for it (`undecided::list`, as JavaScript,
+/// ADR-025 amendment 3), which calls the caller's functions element by element, in stock's order and
+/// number, so a predicate that throws, counts or logs its calls sees what it sees under stock eess.
+fn partition(
+    plan: &Value,
+    asker: &mut Asker<'_, '_>,
+) -> Result<(Vec<usize>, Vec<Undecided>), Stopped> {
+    let elements = plan
+        .get("elements")
+        .and_then(Value::as_u64)
+        .and_then(|n| usize::try_from(n).ok())
+        .ok_or_else(|| refused("a rule with no element count"))?;
+    let answer = asker.ask(json!({ "call": "select" }))?;
+    let list = |key: &str| {
+        answer
+            .get(key)
+            .and_then(Value::as_array)
+            .ok_or_else(|| refused(format!("the host selected with no `{key}`: {answer}")))
+    };
+    let admitted = list("admitted")?
+        .iter()
+        .map(|v| {
+            v.as_u64()
+                .and_then(|n| usize::try_from(n).ok())
+                .filter(|n| *n < elements)
+                .ok_or_else(|| refused(format!("the host admitted no element of the rule: {v}")))
+        })
+        .collect::<Result<Vec<_>, _>>()?;
+    let undecided = list("undecided")?
+        .iter()
+        .map(undecided_of)
+        .collect::<Result<Vec<_>, _>>()?;
+    Ok((admitted, undecided))
+}
+
+/// `RuleBuilder.collectViolations()`, the kernel's own, over the host's `getElements()`.
+fn collect_rule(
+    rule: &Rule,
+    plan: &Value,
+    asker: &mut Asker<'_, '_>,
+) -> Result<Collected, Stopped> {
+    let (filtered, undecided) = partition(plan, asker)?;
+    let predicates = descriptions(plan, "predicates");
+    let condition_names = descriptions(plan, "conditions");
+    let examined = count(filtered.len());
+    let description = description_of(&predicates, &condition_names);
+    let context = context_of(rule, plan, &description);
+    let unread = undecided_violations(&undecided, &context, &[]);
+    // Nothing was admitted: `examined` is 0, the default, in both receipts below.
+    if filtered.is_empty() {
+        if !unread.is_empty() {
+            let n = unread.len();
+            return Ok(receipt(unread, 0, n));
+        }
+        return nothing_selected(rule, asker);
+    }
+    let misplaced: Vec<String> = plan
+        .get("misplaced")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(Value::as_str)
+        .map(str::to_string)
+        .collect();
+    let asserts_something = plan
+        .get("assertsSomething")
+        .and_then(Value::as_bool)
+        .unwrap_or(!condition_names.is_empty() && misplaced.is_empty());
+    if !asserts_something && rule.expect_empty.is_none() {
+        let n = unread.len();
+        let mut out = vec![asserts_nothing(
+            rule,
+            plan,
+            &description,
+            &misplaced,
+            condition_names.len(),
+        )];
+        out.extend(unread);
+        return Ok(receipt(out, examined, n));
+    }
+    let mut violations = Vec::new();
+    for fn_at in 0..condition_names.len() {
+        let answer = asker.ask(json!({
+            "call": "evaluate",
+            "fn": fn_at,
+            "elements": index_list(&filtered),
+            "context": context.json(),
+        }))?;
+        violations.extend(asker.findings(&answer)?);
+    }
+    let fresh = undecided_violations(&undecided, &context, &violations);
+    let n = fresh.len();
+    violations.extend(fresh);
+    Ok(receipt(violations, examined, n))
+}
+
+/// What a receipt holds: its findings, `examined`, and how many subjects were undecided.
+fn receipt(found: Vec<Found>, examined: i64, undecided: usize) -> Collected {
+    (
+        found,
+        Evidence {
+            examined,
+            undecided: count(undecided),
+            ..Evidence::default()
+        },
+    )
+}
+
+/// The `ConditionContext` the conditions are evaluated with: the one the plan carries (an
+/// overriding builder made it), or `conditionContextFrom` the rule.
+fn context_of(rule: &Rule, plan: &Value, description: &str) -> Context {
+    match plan.get("context") {
+        Some(given) if given.is_object() => Context {
+            rule: text(given, "rule").unwrap_or_default(),
+            because: text(given, "because"),
+            rule_id: text(given, "ruleId"),
+            suggestion: text(given, "suggestion"),
+            docs: text(given, "docs"),
+        },
+        _ => Context {
+            rule: description.to_string(),
+            because: rule.reason.clone(),
+            rule_id: rule.id.clone(),
+            suggestion: rule.suggestion.clone(),
+            docs: rule.docs.clone(),
+        },
+    }
+}
+
+/// A selection that admitted nothing and left nothing undecided: no finding, and what the
+/// builder's own hooks say of its source (`sourceEmpty`, then `deadGlob`).
+fn nothing_selected(rule: &Rule, asker: &mut Asker<'_, '_>) -> Result<Collected, Stopped> {
+    let source_empty = rule.overrides("sourceEmpty") && asker.hook("sourceEmpty")? == true;
+    let dead_glob = if source_empty || !rule.overrides("deadGlob") {
+        None
+    } else {
+        asker.hook("deadGlob")?.as_str().map(str::to_string)
+    };
+    Ok((
+        Vec::new(),
+        Evidence {
+            source_empty,
+            dead_glob,
+            ..Evidence::default()
+        },
+    ))
+}
+
+/// `assertionLessViolation` for a rule that selects subjects and asserts nothing about them, named
+/// by its id or its description, with the plan's advice or `assertionAdviceFor`'s.
+fn asserts_nothing(
+    rule: &Rule,
+    plan: &Value,
+    description: &str,
+    misplaced: &[String],
+    conditions: usize,
+) -> Found {
+    let rule_id = rule.id.clone().unwrap_or_else(|| {
+        if description.is_empty() {
+            "unnamed".to_string()
+        } else {
+            description.to_string()
+        }
+    });
+    let advice = text(plan, "advice").unwrap_or_else(|| {
+        assertion_advice(
+            plan.get("reachedShould").and_then(Value::as_bool) == Some(true),
+            misplaced,
+            conditions,
+        )
+    });
+    assertion_less(&rule_id, &advice)
+}
+
+/// An overridden `collectViolations()`, called back whole: its findings and its evidence.
+fn collect_host(asker: &mut Asker<'_, '_>) -> Result<Collected, Stopped> {
+    let answer = asker.ask(json!({ "call": "collect" }))?;
+    let evidence: Evidence = match answer.get("evidence") {
+        Some(e) if e.get("examined").is_some_and(Value::is_number) => {
+            serde_json::from_value(e.clone()).map_err(|e| refused(e.to_string()))?
+        }
+        _ => {
+            return Err(refused(
+                "a collectViolations() the caller wrote returned no receipt (no `examined`)",
+            ));
+        }
+    };
+    Ok((asker.findings(&answer)?, evidence))
+}
+
+/// One side of a correspondence.
+struct Side {
+    name: &'static str,
+    label: String,
+    /// Each element's identity: equal for the same object given twice.
+    ids: Vec<u64>,
+    source_empty: bool,
+}
+
+impl Side {
+    fn of(plan: &Value, name: &'static str) -> Result<Self, Stopped> {
+        let side = plan
+            .get(name)
+            .ok_or_else(|| refused(format!("a correspondence with no {name} side")))?;
+        Ok(Side {
+            name,
+            label: text(side, "label").unwrap_or_default(),
+            ids: side
+                .get("ids")
+                .and_then(Value::as_array)
+                .ok_or_else(|| refused(format!("a {name} side with no elements")))?
+                .iter()
+                .map(|i| i.as_u64().unwrap_or(0))
+                .collect(),
+            source_empty: side.get("sourceEmpty").and_then(Value::as_bool) == Some(true),
+        })
+    }
+}
+
+/// `ElementInfo`: `identify(element)`.
+#[derive(Clone)]
+struct Info {
+    name: String,
+    file: Option<String>,
+    line: Option<u32>,
+}
+
+/// What the host's functions answered of a correspondence, each asked once.
+struct Asked {
+    infos: HashMap<(&'static str, usize), Info>,
+}
+
+impl Asked {
+    fn identify(
+        &mut self,
+        asker: &mut Asker<'_, '_>,
+        side: &Side,
+        elements: &[usize],
+    ) -> Result<(), Stopped> {
+        let wanted: Vec<usize> = elements
+            .iter()
+            .copied()
+            .filter(|e| !self.infos.contains_key(&(side.name, *e)))
+            .collect::<std::collections::BTreeSet<_>>()
+            .into_iter()
+            .collect();
+        if wanted.is_empty() {
+            return Ok(());
+        }
+        let values = asker.values(
+            json!({ "call": "identify", "side": side.name, "elements": index_list(&wanted) }),
+            wanted.len(),
+        )?;
+        for (e, v) in wanted.into_iter().zip(values) {
+            let name = v
+                .get("name")
+                .and_then(Value::as_str)
+                .ok_or_else(|| refused(format!("an identify() that named no string: {v}")))?;
+            self.infos.insert(
+                (side.name, e),
+                Info {
+                    name: name.to_string(),
+                    file: v.get("file").and_then(Value::as_str).map(str::to_string),
+                    line: v
+                        .get("line")
+                        .and_then(Value::as_u64)
+                        .and_then(|n| u32::try_from(n).ok()),
+                },
+            );
+        }
+        Ok(())
+    }
+    fn info(&self, side: &Side, element: usize) -> Info {
+        self.infos
+            .get(&(side.name, element))
+            .cloned()
+            .unwrap_or(Info {
+                name: String::new(),
+                file: None,
+                line: None,
+            })
+    }
+}
+
+/// `matchSelections(left, right, …)`: the pairs, in order, and which elements of each side are
+/// unmatched or (left) ambiguous. A set is by identity, as JavaScript's `Set` of objects is.
+type Matched = crate::matching::Paired;
+
+fn strings(values: Vec<Value>, what: &str) -> Result<Vec<String>, Stopped> {
+    values
+        .into_iter()
+        .map(|v| match v {
+            Value::String(s) => Ok(s),
+            other => Err(refused(format!("{what} that is not a string: {other}"))),
+        })
+        .collect()
+}
+
+fn match_sides(
+    asker: &mut Asker<'_, '_>,
+    left: &Side,
+    right: &Side,
+    match_by: bool,
+) -> Result<Matched, Stopped> {
+    let (nl, nr) = (left.ids.len(), right.ids.len());
+    if match_by {
+        let mut asked = Vec::with_capacity(nl * nr);
+        for l in 0..nl {
+            for r in 0..nr {
+                asked.push(json!([l, r]));
+            }
+        }
+        let values = asker.values(json!({ "call": "match", "pairs": asked }), nl * nr)?;
+        let matched: Vec<bool> = values.iter().map(|v| *v == Value::Bool(true)).collect();
+        return Ok(crate::matching::pair_by_predicate(
+            &left.ids, &right.ids, &matched,
+        ));
+    }
+    let keys = |asker: &mut Asker<'_, '_>, side: &Side| -> Result<Vec<String>, Stopped> {
+        let all: Vec<usize> = (0..side.ids.len()).collect();
+        let values = asker.values(
+            json!({ "call": "key", "side": side.name, "elements": index_list(&all) }),
+            all.len(),
+        )?;
+        strings(values, "a key")
+    };
+    let left_keys = keys(asker, left)?;
+    let right_keys = keys(asker, right)?;
+    Ok(crate::matching::pair_by_keys(&left_keys, &right_keys))
+}
+
+fn correspondence_violation(info: &Info, message: String, rule_id: Option<&str>) -> Found {
+    let mut v = Violation {
+        rule: "correspondence".to_string(),
+        rule_id: rule_id.map(str::to_string),
+        element: info.name.clone(),
+        file: info
+            .file
+            .clone()
+            .unwrap_or_else(|| "<selection>".to_string()),
+        line: info.line.unwrap_or(0),
+        message,
+        ..Violation::default()
+    };
+    v.keys = Some(written_keys(&VIOLATION_FOR, &v));
+    Found::Made(v)
+}
+
+#[derive(Clone, Copy, PartialEq)]
+enum Direction {
+    LeftToRight,
+    RightToLeft,
+    Both,
+}
+
+fn direction_of(check: &Value) -> Result<Direction, Stopped> {
+    match check.get("direction").and_then(Value::as_str) {
+        None | Some("both") => Ok(Direction::Both),
+        Some("left-to-right") => Ok(Direction::LeftToRight),
+        Some("right-to-left") => Ok(Direction::RightToLeft),
+        // `completeness` compares to the two one-way names only: any other reads as both.
+        Some(_) => Ok(Direction::Both),
+    }
+}
+
+/// `CorrespondenceBuilder.collectViolations()`: each check over the two sides, summed, and a side
+/// whose source loaded nothing outranking what the join examined.
+fn collect_correspondence(
+    rule: &Rule,
+    plan: &Value,
+    asker: &mut Asker<'_, '_>,
+) -> Result<Collected, Stopped> {
+    let match_by = plan.get("matchBy").and_then(Value::as_bool) == Some(true);
+    let suggests = |side: &str| plan["suggest"][side].as_bool() == Some(true);
+    let checks = plan
+        .get("checks")
+        .and_then(Value::as_array)
+        .cloned()
+        .unwrap_or_default();
+    let mut join = Join {
+        left: Side::of(plan, "left")?,
+        right: Side::of(plan, "right")?,
+        suggests: (suggests("left"), suggests("right")),
+        rule_id: rule.id.as_deref(),
+        asked: Asked {
+            infos: HashMap::new(),
+        },
+        out: Vec::new(),
+        examined: 0,
+    };
+    // The sides are matched once, when the first check asks for it.
+    let mut matched: Option<Matched> = None;
+    for check in &checks {
+        let direction = direction_of(check)?;
+        let m = match matched.take() {
+            Some(m) => m,
+            None => match_sides(asker, &join.left, &join.right, match_by)?,
+        };
+        match check.get("check").and_then(Value::as_str) {
+            Some("complete") => join.complete(asker, &m, direction)?,
+            Some("relations") if direction != Direction::RightToLeft => {
+                let at = check.get("fn").cloned().unwrap_or(Value::Null);
+                join.related(asker, &m, &at)?;
+            }
+            Some("relations") => {}
+            other => return Err(refused(format!("not a correspondence check: {other:?}"))),
+        }
+        matched = Some(m);
+    }
+    Ok(join.receipt())
+}
+
+/// A correspondence being judged: its two sides, what the host has told of their elements, and
+/// the findings and count so far.
+struct Join<'r> {
+    left: Side,
+    right: Side,
+    /// Whether each side (left, right) has a `suggest` the host answers.
+    suggests: (bool, bool),
+    rule_id: Option<&'r str>,
+    asked: Asked,
+    out: Vec<Found>,
+    examined: i64,
+}
+
+impl Join<'_> {
+    /// `completeness`: an unmatched or ambiguous left element, an unmatched right one, as the
+    /// direction asks; every element of a side checked counts as examined.
+    fn complete(
+        &mut self,
+        asker: &mut Asker<'_, '_>,
+        m: &Matched,
+        direction: Direction,
+    ) -> Result<(), Stopped> {
+        let (left, right) = (&self.left, &self.right);
+        if direction != Direction::RightToLeft {
+            let mut wanted = m.left_unmatched.clone();
+            wanted.extend(&m.left_ambiguous);
+            self.asked.identify(asker, left, &wanted)?;
+            for &l in &m.left_unmatched {
+                let info = self.asked.info(left, l);
+                let extra = suggestion(asker, self.suggests.0, "left", l)?;
+                self.out.push(correspondence_violation(
+                    &info,
+                    format!(
+                        "{} \"{}\" has no matching {}{extra}",
+                        left.label, info.name, right.label
+                    ),
+                    self.rule_id,
+                ));
+            }
+            for &l in &m.left_ambiguous {
+                let info = self.asked.info(left, l);
+                self.out.push(correspondence_violation(
+                    &info,
+                    format!(
+                        "{} \"{}\" matches multiple {}s — the correspondence is ambiguous",
+                        left.label, info.name, right.label
+                    ),
+                    self.rule_id,
+                ));
+            }
+        }
+        if direction != Direction::LeftToRight {
+            self.asked.identify(asker, right, &m.right_unmatched)?;
+            for &r in &m.right_unmatched {
+                let info = self.asked.info(right, r);
+                let extra = suggestion(asker, self.suggests.1, "right", r)?;
+                self.out.push(correspondence_violation(
+                    &info,
+                    format!(
+                        "{} \"{}\" has no matching {}{extra}",
+                        right.label, info.name, left.label
+                    ),
+                    self.rule_id,
+                ));
+            }
+        }
+        if direction != Direction::RightToLeft {
+            self.examined += count(left.ids.len());
+        }
+        if direction != Direction::LeftToRight {
+            self.examined += count(right.ids.len());
+        }
+        Ok(())
+    }
+
+    /// `relations`, left to right: each relation of a matched left element that none of its right
+    /// counterparts has; every left element compared counts as examined.
+    fn related(
+        &mut self,
+        asker: &mut Asker<'_, '_>,
+        m: &Matched,
+        at: &Value,
+    ) -> Result<(), Stopped> {
+        let (left, right) = (&self.left, &self.right);
+        // The right counterparts of each left element, by identity, in pair order.
+        let mut by_left: HashMap<u64, Vec<usize>> = HashMap::new();
+        for (l, r) in &m.pairs {
+            by_left.entry(left.ids[*l]).or_default().push(*r);
+        }
+        let compared: Vec<usize> = (0..left.ids.len())
+            .filter(|l| by_left.get(&left.ids[*l]).is_some_and(|c| !c.is_empty()))
+            .collect();
+        if compared.is_empty() {
+            return Ok(());
+        }
+        let rights: Vec<usize> = compared
+            .iter()
+            .flat_map(|l| by_left[&left.ids[*l]].iter().copied())
+            .collect::<std::collections::BTreeSet<_>>()
+            .into_iter()
+            .collect();
+        let right_relations = relations(asker, at, "right", &rights)?;
+        let left_relations = relations(asker, at, "left", &compared)?;
+        self.asked.identify(asker, left, &compared)?;
+        for (k, l) in compared.iter().enumerate() {
+            self.examined += 1;
+            let theirs: HashSet<&str> = by_left[&left.ids[*l]]
+                .iter()
+                .filter_map(|r| rights.iter().position(|x| x == r))
+                .flat_map(|i| right_relations[i].iter().map(String::as_str))
+                .collect();
+            let info = self.asked.info(left, *l);
+            for rel in &left_relations[k] {
+                if !theirs.contains(rel.as_str()) {
+                    self.out.push(correspondence_violation(
+                        &info,
+                        format!(
+                            "{} \"{}\" relates to \"{rel}\" but its {} counterpart does not",
+                            left.label, info.name, right.label
+                        ),
+                        self.rule_id,
+                    ));
+                }
+            }
+        }
+        Ok(())
+    }
+
+    /// The joined findings and count, a side whose source loaded nothing outranking them.
+    fn receipt(mut self) -> Collected {
+        let joined = CollectResult::new(
+            self.out.iter().map(|f| f.violation().clone()).collect(),
+            Evidence::examined(self.examined),
+        );
+        let merged = with_source_empty(self.left.source_empty || self.right.source_empty, joined);
+        // `withSourceEmpty` keeps the joined findings first, in order, and may append its own.
+        let added: Vec<Found> = merged.violations[self.out.len()..]
+            .iter()
+            .cloned()
+            .map(Found::Made)
+            .collect();
+        self.out.extend(added);
+        (self.out, merged.evidence.unwrap_or_default())
+    }
+}
+
+fn suggestion(
+    asker: &mut Asker<'_, '_>,
+    given: bool,
+    side: &str,
+    element: usize,
+) -> Result<String, Stopped> {
+    if !given {
+        return Ok(String::new());
+    }
+    let answer = asker.ask(json!({ "call": "suggest", "side": side, "element": element }))?;
+    match answer.get("value") {
+        Some(Value::String(s)) => Ok(format!("\n  {s}")),
+        other => Err(refused(format!(
+            "a suggest() that answered no string: {other:?}"
+        ))),
+    }
+}
+
+fn relations(
+    asker: &mut Asker<'_, '_>,
+    at: &Value,
+    side: &str,
+    elements: &[usize],
+) -> Result<Vec<Vec<String>>, Stopped> {
+    let values = asker.values(
+        json!({ "call": "relations", "fn": at, "side": side, "elements": index_list(elements) }),
+        elements.len(),
+    )?;
+    values
+        .into_iter()
+        .map(|v| match v {
+            Value::Array(items) => strings(items, "a relation"),
+            other => Err(refused(format!("relations that are not a list: {other}"))),
+        })
+        .collect()
+}
+
+/// `TerminalBuilder.evidencedViolations()` over what was collected: the declared-empty precedence
+/// and the vacuity findings (ADR-010, ADR-021, bug 0460).
+fn evidenced(
+    rule: &Rule,
+    (mut found, collected): Collected,
+    asserts_cardinality: &mut dyn FnMut(&mut Asker<'_, '_>) -> Result<bool, Stopped>,
+    asker: &mut Asker<'_, '_>,
+) -> Result<(Vec<Found>, Evidence), Stopped> {
+    let examined = collected.examined;
+    let undecided = collected.undecided != 0;
+    let fault = if examined != 0 || collected.source_empty || !asserts_cardinality(asker)? {
+        None
+    } else if rule.overrides("fault") {
+        let given = asker.hook("fault")?;
+        given.is_object().then_some(given)
+    } else {
+        None
+    };
+    let declared_empty = fault.is_none()
+        && !undecided
+        && (rule.expect_empty == Some(true) || (examined == 0 && asserts_cardinality(asker)?));
+    let evidence = Evidence {
+        examined,
+        source_empty: collected.source_empty,
+        declared_empty,
+        not_run: false,
+        dead_glob: collected.dead_glob.clone(),
+        undecided: collected.undecided,
+    };
+    let facts = rule.facts();
+    let finding = if examined == 0 {
+        if collected.source_empty {
+            Some(zero_loaded_source_violation(&facts))
+        } else if let Some(fault) = &fault {
+            let part = |k: &str| fault.get(k).and_then(Value::as_str).unwrap_or("");
+            Some(cardinality_selector_fault_violation(
+                &facts,
+                part("origin"),
+                part("cause"),
+                part("remedy"),
+            ))
+        } else if rule.expect_empty == Some(true) {
+            None
+        } else if rule.expect_empty == Some(false) {
+            Some(unmet_expect_non_empty_violation(&facts))
+        } else if asserts_cardinality(asker)? {
+            None
+        } else if let Some(dead) = &collected.dead_glob {
+            Some(dead_glob_violation(&facts, dead))
+        } else if undecided {
+            None
+        } else {
+            Some(zero_examined_violation(&facts))
+        }
+    } else if rule.expect_empty == Some(true) {
+        Some(expired_expect_empty_violation(&facts, examined))
+    } else {
+        None
+    };
+    found.extend(finding.map(Found::Made));
+    Ok((found, evidence))
+}
+
+/// The rule `plan` describes, judged: the answer line (`eess-kernel-rule-said`). With `"select":
+/// true`, `RuleBuilder.select()`'s door instead: the elements every predicate admits, or, when one
+/// could not be judged, `refuseUndecided`'s configuration error (`{"subject", "message"}`). With
+/// `"collect": true`, what `collectViolations()` collects, with no evidence gate.
+pub fn judge(plan: &Value, host: &mut Host<'_>) -> Value {
+    let mut asker = Asker { host, returned: 0 };
+    if plan.get("select").and_then(Value::as_bool) == Some(true) {
+        return match partition(plan, &mut asker) {
+            Ok((admitted, undecided)) => {
+                match crate::undecided::refuse_undecided(
+                    &undecided,
+                    crate::undecided::Door::named("select()"),
+                ) {
+                    Ok(()) => json!({ "judged": true, "elements": admitted }),
+                    Err(e) => json!({
+                        "judged": false,
+                        "configError": { "subject": e.subject, "message": e.message },
+                    }),
+                }
+            }
+            Err(stopped) => stopped_answer(stopped),
+        };
+    }
+    // `"collect": true`: the builder's own `collectViolations()` (a correspondence's checks), what it
+    // collects as it is, without the evidence gate of a terminal (finding 5291).
+    let said = if plan.get("collect").and_then(Value::as_bool) == Some(true) {
+        collected(&Rule::of(plan), plan, &mut asker)
+    } else {
+        judged(plan, &mut asker)
+    };
+    match said {
+        Ok((found, evidence)) => json!({
+            "judged": true,
+            "violations": found.iter().map(Found::answer).collect::<Vec<_>>(),
+            "evidence": evidence,
+        }),
+        Err(stopped) => stopped_answer(stopped),
+    }
+}
+
+/// What the builder's `collectViolations()` collects, before the terminal's evidence gate.
+fn collected(rule: &Rule, plan: &Value, asker: &mut Asker<'_, '_>) -> Result<Collected, Stopped> {
+    match plan.get("kind").and_then(Value::as_str) {
+        Some("rule") => collect_rule(rule, plan, asker),
+        Some("collected") => collect_host(asker),
+        Some("correspondence") => collect_correspondence(rule, plan, asker),
+        other => Err(refused(format!("not a kernel rule: {other:?}"))),
+    }
+}
+
+/// `CorrespondenceBuilder.assertsCardinality()`: a correspondence is satisfied by an empty side when
+/// it has checks and every one is an absence assertion (`beComplete()`: no element lacks a
+/// counterpart; `preserveRelations()`: no matched pair disagrees). A check the kernel did not make
+/// (`null`) is not one; no checks assert nothing yet.
+pub fn correspondence_asserts_cardinality(checks: &[Value]) -> bool {
+    !checks.is_empty()
+        && checks.iter().all(|c| {
+            matches!(
+                c.get("check").and_then(Value::as_str),
+                Some("complete" | "relations")
+            )
+        })
+}
+
+fn judged(plan: &Value, asker: &mut Asker<'_, '_>) -> Result<(Vec<Found>, Evidence), Stopped> {
+    let rule = Rule::of(plan);
+    let kind = plan.get("kind").and_then(Value::as_str);
+    let collected = collected(&rule, plan, asker)?;
+    // `assertsCardinality()`: the builder's own when it overrides it, asked once; otherwise the
+    // kernel's: every condition (or every correspondence check) asserts cardinality, and there is one.
+    let native = match kind {
+        Some("rule") => {
+            let flags: Vec<bool> = plan
+                .get("conditions")
+                .and_then(Value::as_array)
+                .into_iter()
+                .flatten()
+                .map(|c| c.get("cardinality").and_then(Value::as_bool) == Some(true))
+                .collect();
+            !flags.is_empty() && flags.iter().all(|f| *f)
+        }
+        Some("correspondence") => correspondence_asserts_cardinality(
+            plan.get("checks")
+                .and_then(Value::as_array)
+                .map_or(&[], Vec::as_slice),
+        ),
+        _ => false,
+    };
+    let overridden = rule.overrides("cardinality");
+    let mut known: Option<bool> = None;
+    let mut asserts = |asker: &mut Asker<'_, '_>| -> Result<bool, Stopped> {
+        if let Some(k) = known {
+            return Ok(k);
+        }
+        let k = if overridden {
+            asker.hook("cardinality")? == true
+        } else {
+            native
+        };
+        known = Some(k);
+        Ok(k)
+    };
+    evidenced(&rule, collected, &mut asserts, asker)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::violation::UNSUPPRESSABLE;
+
+    /// The elements a host call names, by index.
+    fn elements_of(call: &Value) -> Vec<usize> {
+        call["elements"]
+            .as_array()
+            .map(|a| {
+                a.iter()
+                    .filter_map(Value::as_u64)
+                    .filter_map(|n| usize::try_from(n).ok())
+                    .collect()
+            })
+            .unwrap_or_default()
+    }
+
+    /// A host over `names`, each predicate `test` a prefix, each condition flagging every element.
+    fn widgets(names: &'static [&'static str]) -> impl FnMut(Value) -> Result<Value, String> {
+        move |call: Value| {
+            let elements = elements_of(&call);
+            Ok(match call["call"].as_str() {
+                Some("select") => json!({
+                    "admitted": (0..names.len()).filter(|e| names[*e].starts_with('a')).collect::<Vec<_>>(),
+                    "undecided": [],
+                }),
+                Some("evaluate") => json!({
+                    "violations": elements.iter().map(|e| json!({ "rule": call["context"]["rule"], "element": names[*e], "file": "w.ts", "line": 1, "message": "no" })).collect::<Vec<_>>(),
+                }),
+                _ => json!({ "threw": "not asked" }),
+            })
+        }
+    }
+
+    fn plan(conditions: Value) -> Value {
+        json!({ "kind": "rule", "class": "WidgetRules", "describe": { "rule": "that start with a" },
+                "elements": 3, "predicates": [{ "description": "start with a" }],
+                "conditions": conditions, "reachedShould": true, "misplaced": [] })
+    }
+
+    #[test]
+    fn a_rule_over_host_elements_selects_evaluates_and_names_the_hosts_findings() {
+        let mut host = widgets(&["alpha", "beta", "apex"]);
+        let said = judge(
+            &plan(json!([{ "description": "be gone", "cardinality": false }])),
+            &mut host,
+        );
+        assert_eq!(said["judged"], true, "{said}");
+        assert_eq!(said["evidence"], json!({ "examined": 2 }));
+        assert_eq!(said["violations"], json!([{ "host": 0 }, { "host": 1 }]));
+    }
+
+    #[test]
+    fn a_rule_with_no_condition_is_one_assertion_less_finding_and_an_empty_one_is_zero_examined() {
+        let mut host = widgets(&["alpha", "beta", "apex"]);
+        let said = judge(&plan(json!([])), &mut host);
+        let made = &said["violations"][0]["violation"];
+        assert_eq!(made["element"], "that start with a");
+        assert_eq!(made["bypassFilters"], true);
+        let mut none = widgets(&["beta"]);
+        let mut empty = plan(json!([{ "description": "be gone", "cardinality": false }]));
+        empty["elements"] = json!(1);
+        let said = judge(&empty, &mut none);
+        assert_eq!(said["evidence"]["examined"], 0);
+        let message = said["violations"][0]["violation"]["message"]
+            .as_str()
+            .unwrap_or("");
+        assert!(
+            message.starts_with("this rule examined zero units"),
+            "{said}"
+        );
+        // A condition that asserts cardinality is satisfied by emptiness: declared, no finding.
+        empty["conditions"][0]["cardinality"] = json!(true);
+        let said = judge(&empty, &mut none);
+        assert_eq!(said["violations"], json!([]));
+        assert_eq!(
+            said["evidence"],
+            json!({ "examined": 0, "declaredEmpty": true })
+        );
+    }
+
+    #[test]
+    fn an_undecided_subject_is_one_unsuppressable_finding_and_a_throw_stops_the_rule() {
+        let mut host = |call: Value| -> Result<Value, String> {
+            Ok(match call["call"].as_str() {
+                Some("select") => {
+                    json!({ "admitted": [], "undecided": [{ "file": "x.ts", "line": 2, "element": "x", "message": "cannot read x" }] })
+                }
+                _ => json!({ "threw": "boom" }),
+            })
+        };
+        let mut p = plan(json!([{ "description": "be gone", "cardinality": false }]));
+        p["elements"] = json!(2);
+        let said = judge(&p, &mut host);
+        assert_eq!(said["evidence"], json!({ "examined": 0, "undecided": 1 }));
+        assert_eq!(
+            said["violations"][0]["violation"]["message"],
+            "cannot read x"
+        );
+        let mut throws = |_: Value| -> Result<Value, String> { Ok(json!({ "threw": "boom" })) };
+        assert_eq!(
+            judge(&p, &mut throws),
+            json!({ "judged": false, "threw": "boom" })
+        );
+    }
+
+    #[test]
+    fn select_answers_the_admitted_elements_or_refuses_an_undecided_one() {
+        let mut host = widgets(&["alpha", "beta", "apex"]);
+        let mut p = plan(json!([]));
+        p["select"] = json!(true);
+        assert_eq!(
+            judge(&p, &mut host),
+            json!({ "judged": true, "elements": [0, 2] })
+        );
+        let mut unread = |_: Value| -> Result<Value, String> {
+            Ok(
+                json!({ "admitted": [1], "undecided": [{ "file": "x.ts", "line": 2, "element": "x", "message": "cannot read x" }] }),
+            )
+        };
+        let said = judge(&p, &mut unread);
+        assert_eq!(said["configError"]["subject"], "select()");
+        assert!(
+            said["configError"]["message"]
+                .as_str()
+                .is_some_and(|m| m.starts_with("select() cannot answer: ")),
+            "{said}"
+        );
+    }
+
+    #[test]
+    fn a_correspondence_matches_by_key_and_reports_each_unmatched_side() {
+        let left = ["A", "B"];
+        let right = ["B", "C", "C"];
+        let mut host = move |call: Value| -> Result<Value, String> {
+            let side = if call["side"] == "left" {
+                &left[..]
+            } else {
+                &right[..]
+            };
+            let elements = elements_of(&call);
+            Ok(match call["call"].as_str() {
+                Some("key") => {
+                    json!({ "values": elements.iter().map(|e| side[*e]).collect::<Vec<_>>() })
+                }
+                Some("identify") => {
+                    json!({ "values": elements.iter().map(|e| json!({ "name": side[*e] })).collect::<Vec<_>>() })
+                }
+                _ => json!({ "threw": "not asked" }),
+            })
+        };
+        let said = judge(
+            &json!({ "kind": "correspondence", "class": "CorrespondenceBuilder", "describe": { "rule": "unnamed" },
+                     "left": { "label": "class", "ids": [0, 1] }, "right": { "label": "table", "ids": [2, 3, 4] },
+                     "checks": [{ "check": "complete", "direction": "both" }] }),
+            &mut host,
+        );
+        let messages: Vec<&str> = said["violations"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(|v| v["violation"]["message"].as_str())
+            .collect();
+        assert_eq!(
+            messages,
+            [
+                "class \"A\" has no matching table",
+                "table \"C\" has no matching class",
+                "table \"C\" has no matching class"
+            ]
+        );
+        assert_eq!(said["evidence"], json!({ "examined": 5 }));
+        assert_eq!(said["violations"][0]["violation"]["file"], "<selection>");
+    }
+
+    /// Finding 5586: the selection is asked of the host whole, once, and an admitted element the
+    /// rule does not have is refused.
+    #[test]
+    fn the_selection_is_asked_of_the_host_whole() {
+        let mut calls = Vec::new();
+        let mut host = |call: Value| -> Result<Value, String> {
+            calls.push(call.clone());
+            Ok(json!({ "admitted": [1, 2], "undecided": [] }))
+        };
+        let mut p = plan(json!([]));
+        p["select"] = json!(true);
+        assert_eq!(
+            judge(&p, &mut host),
+            json!({ "judged": true, "elements": [1, 2] })
+        );
+        assert_eq!(calls, vec![json!({ "call": "select" })]);
+        let mut past =
+            |_: Value| -> Result<Value, String> { Ok(json!({ "admitted": [3], "undecided": [] })) };
+        let said = judge(&p, &mut past);
+        assert_eq!(said["judged"], false, "{said}");
+    }
+
+    /// Finding 5291: `"collect": true` answers what the checks collect, before the evidence gate
+    /// that declares an empty correspondence empty.
+    #[test]
+    fn collect_answers_what_the_checks_collect_without_the_evidence_gate() {
+        let mut none = |_: Value| -> Result<Value, String> { Ok(json!({ "values": [] })) };
+        let plan = json!({ "kind": "correspondence", "class": "CorrespondenceBuilder", "describe": { "rule": "unnamed" },
+                           "left": { "label": "l", "ids": [] }, "right": { "label": "r", "ids": [] },
+                           "checks": [{ "check": "complete", "direction": "both" }], "collect": true });
+        assert_eq!(
+            judge(&plan, &mut none),
+            json!({ "judged": true, "violations": [], "evidence": { "examined": 0 } })
+        );
+    }
+
+    /// The element indices a call asks about.
+    fn asked(call: &Value) -> Vec<usize> {
+        call["elements"]
+            .as_array()
+            .map(|a| {
+                a.iter()
+                    .filter_map(|v| v.as_u64())
+                    .map(|n| n as usize)
+                    .collect()
+            })
+            .unwrap_or_default()
+    }
+
+    /// The message of each finding the kernel made, in order.
+    fn made_messages(said: &Value) -> Vec<String> {
+        said["violations"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(|v| v["violation"]["message"].as_str())
+            .map(str::to_string)
+            .collect()
+    }
+
+    #[test]
+    fn a_host_that_answers_a_selection_with_no_admitted_elements_is_refused() {
+        let mut short =
+            |_: Value| -> Result<Value, String> { Ok(json!({ "values": [true, true] })) };
+        let said = judge(&plan(json!([])), &mut short);
+        assert_eq!(said["judged"], false, "{said}");
+        assert!(
+            said["reason"]
+                .as_str()
+                .is_some_and(|r| r.starts_with("the host selected with no `admitted`")),
+            "{said}"
+        );
+    }
+
+    #[test]
+    fn an_undecided_finding_carries_the_rules_name_id_line_reason_and_docs() {
+        let mut host = |call: Value| -> Result<Value, String> {
+            Ok(match call["call"].as_str() {
+                Some("select") => {
+                    json!({ "admitted": [1], "undecided": [{ "file": "x.ts", "line": 7, "element": "x", "message": "cannot read x" }] })
+                }
+                Some("evaluate") => json!({ "violations": [] }),
+                _ => json!({ "threw": "not asked" }),
+            })
+        };
+        let mut p = plan(json!([{ "description": "be gone", "cardinality": false }]));
+        p["id"] = json!("widgets/gone");
+        p["reason"] = json!("widgets go");
+        p["docs"] = json!("https://example.org/gone");
+        p["suggestion"] = json!("the rule's own, never an undecided finding's");
+        let said = judge(&p, &mut host);
+        assert_eq!(said["evidence"], json!({ "examined": 1, "undecided": 1 }));
+        assert_eq!(
+            said["violations"],
+            json!([{ "violation": {
+                "rule": "that start with a should be gone",
+                "ruleId": "widgets/gone",
+                "element": "x",
+                "file": "x.ts",
+                "line": 7,
+                "message": "cannot read x",
+                "because": "widgets go",
+                "suggestion": format!("Fix the cause the message names, so the rule can judge this subject. {UNSUPPRESSABLE}"),
+                "docs": "https://example.org/gone",
+                "bypassFilters": true,
+                "keys": ["rule", "ruleId", "element", "file", "line", "message", "because", "suggestion", "docs", "bypassFilters"],
+            } }])
+        );
+    }
+
+    #[test]
+    fn the_assertion_advice_names_what_the_rule_lacks() {
+        let advice = |reached: bool, misplaced: Value, conditions: Value| {
+            let mut p = plan(conditions);
+            p["reachedShould"] = json!(reached);
+            p["misplaced"] = misplaced;
+            let said = judge(&p, &mut widgets(&["alpha", "beta", "apex"]));
+            said["violations"][0]["violation"]["suggestion"]
+                .as_str()
+                .unwrap_or_default()
+                .to_string()
+        };
+        assert!(
+            advice(false, json!([]), json!([]))
+                .starts_with("This rule never reached .should(), so it asserts nothing"),
+        );
+        assert!(
+            advice(true, json!([]), json!([]))
+                .starts_with("This rule reached .should() but no condition follows")
+        );
+        let after = advice(
+            true,
+            json!(["start with b"]),
+            json!([{ "description": "be gone", "cardinality": false }]),
+        );
+        assert!(
+            after.starts_with("This rule's \"start with b\" is a predicate, which filters subjects rather than asserting anything about them, and it comes after .should() — so it narrowed"),
+            "{after}"
+        );
+        let alone = advice(true, json!(["start with b", "end with c"]), json!([]));
+        assert!(
+            alone.starts_with("This rule asserts nothing: \"start with b\", \"end with c\" are predicates, which filter subjects rather than asserting anything about them. Move them before .should(), then add a condition."),
+            "{alone}"
+        );
+    }
+
+    #[test]
+    fn an_assertion_less_rule_counts_its_undecided_subjects() {
+        let mut host = |_: Value| -> Result<Value, String> {
+            Ok(
+                json!({ "admitted": [1, 2], "undecided": [{ "file": "x.ts", "line": 2, "element": "x", "message": "cannot read x" }] }),
+            )
+        };
+        let said = judge(&plan(json!([])), &mut host);
+        assert_eq!(said["evidence"], json!({ "examined": 2, "undecided": 1 }));
+        assert_eq!(
+            made_messages(&said)[1..],
+            ["cannot read x".to_string()],
+            "{said}"
+        );
+    }
+
+    #[test]
+    fn an_empty_selection_asks_the_builders_own_source_empty_and_dead_glob() {
+        let run = |source_empty: bool| {
+            let mut host = move |call: Value| -> Result<Value, String> {
+                Ok(match (call["call"].as_str(), call["name"].as_str()) {
+                    (Some("select"), _) => json!({ "admitted": [], "undecided": [] }),
+                    (Some("hook"), Some("sourceEmpty")) => json!({ "value": source_empty }),
+                    (Some("hook"), Some("deadGlob")) => {
+                        json!({ "value": "src/**/*.w matched no file" })
+                    }
+                    _ => json!({ "threw": "not asked" }),
+                })
+            };
+            let mut p = plan(json!([{ "description": "be gone", "cardinality": false }]));
+            p["hooks"] = json!(["sourceEmpty", "deadGlob"]);
+            judge(&p, &mut host)
+        };
+        let dead = run(false);
+        assert_eq!(
+            dead["evidence"],
+            json!({ "examined": 0, "deadGlob": "src/**/*.w matched no file" })
+        );
+        assert_eq!(
+            made_messages(&dead),
+            ["this rule examined zero units — src/**/*.w matched no file"]
+        );
+        let empty = run(true);
+        assert_eq!(
+            empty["evidence"],
+            json!({ "examined": 0, "sourceEmpty": true })
+        );
+        assert!(
+            made_messages(&empty)[0].starts_with("this rule's source loaded zero units"),
+            "{empty}"
+        );
+    }
+
+    #[test]
+    fn an_overridden_collect_violations_is_judged_by_the_receipt_it_returns() {
+        let collected = |evidence: Value| {
+            let mut host = move |call: Value| -> Result<Value, String> {
+                Ok(match call["call"].as_str() {
+                    Some("collect") => json!({
+                        "violations": [{ "rule": "r", "element": "e", "file": "f.ts", "line": 1, "message": "m" }],
+                        "evidence": evidence,
+                    }),
+                    _ => json!({ "threw": "not asked" }),
+                })
+            };
+            judge(
+                &json!({ "kind": "collected", "class": "OwnRules", "describe": { "rule": "own" } }),
+                &mut host,
+            )
+        };
+        assert_eq!(
+            collected(json!({ "examined": 4 })),
+            json!({ "judged": true, "violations": [{ "host": 0 }], "evidence": { "examined": 4 } })
+        );
+        for without in [json!({}), json!({ "examined": "4" }), Value::Null] {
+            let said = collected(without);
+            assert_eq!(
+                said["reason"],
+                "a collectViolations() the caller wrote returned no receipt (no `examined`)",
+                "{said}"
+            );
+        }
+    }
+
+    /// A correspondence host: `left` and `right` are each element's key (or name); `pairs` the
+    /// (left, right) pairs `matchBy` admits; `relations` each element's relations, by name.
+    fn sides(
+        left: &'static [&'static str],
+        right: &'static [&'static str],
+        pairs: &'static [(usize, usize)],
+        relations: &'static [(&'static str, &'static [&'static str])],
+    ) -> impl FnMut(Value) -> Result<Value, String> {
+        move |call: Value| {
+            let side = if call["side"] == "left" { left } else { right };
+            let names = |at: &[usize]| at.iter().map(|e| side[*e]).collect::<Vec<_>>();
+            Ok(match call["call"].as_str() {
+                Some("key") => json!({ "values": names(&asked(&call)) }),
+                Some("identify") => json!({ "values": asked(&call).iter().map(|e| json!({
+                    "name": side[*e], "file": format!("{}.ts", side[*e]), "line": e + 10,
+                })).collect::<Vec<_>>() }),
+                Some("match") => {
+                    json!({ "values": call["pairs"].as_array().into_iter().flatten().map(|p| {
+                    let at = (p[0].as_u64().unwrap_or(99) as usize, p[1].as_u64().unwrap_or(99) as usize);
+                    pairs.contains(&at)
+                }).collect::<Vec<_>>() })
+                }
+                Some("relations") => json!({ "values": names(&asked(&call)).iter().map(|n| {
+                    relations.iter().find(|(k, _)| k == n).map_or(&[][..], |(_, r)| *r)
+                }).collect::<Vec<_>>() }),
+                _ => json!({ "threw": "not asked" }),
+            })
+        }
+    }
+
+    fn correspondence(left: Value, right: Value, extra: Value) -> Value {
+        let mut p = json!({ "kind": "correspondence", "class": "CorrespondenceBuilder",
+                            "describe": { "rule": "unnamed" }, "id": "classes/tables",
+                            "left": { "label": "class", "ids": left },
+                            "right": { "label": "table", "ids": right } });
+        for (k, v) in extra.as_object().into_iter().flatten() {
+            p[k] = v.clone();
+        }
+        p
+    }
+
+    #[test]
+    fn a_correspondence_matched_by_a_function_finds_unmatched_ambiguous_and_where_each_is() {
+        // A matches two, C one (not ambiguous), B and D none; z is matched by nothing.
+        let mut host = sides(
+            &["A", "B", "C", "D"],
+            &["x", "y", "z"],
+            &[(0, 0), (0, 1), (2, 1)],
+            &[],
+        );
+        let said = judge(
+            &correspondence(
+                json!([0, 1, 2, 3]),
+                json!([4, 5, 6]),
+                json!({ "matchBy": true, "checks": [{ "check": "complete" }] }),
+            ),
+            &mut host,
+        );
+        assert_eq!(
+            made_messages(&said),
+            [
+                "class \"B\" has no matching table",
+                "class \"D\" has no matching table",
+                "class \"A\" matches multiple tables — the correspondence is ambiguous",
+                "table \"z\" has no matching class",
+            ],
+            "{said}"
+        );
+        let first = &said["violations"][0]["violation"];
+        assert_eq!(
+            (
+                &first["rule"],
+                &first["ruleId"],
+                &first["element"],
+                &first["file"],
+                &first["line"]
+            ),
+            (
+                &json!("correspondence"),
+                &json!("classes/tables"),
+                &json!("B"),
+                &json!("B.ts"),
+                &json!(11)
+            )
+        );
+        assert_eq!(said["evidence"], json!({ "examined": 7 }));
+    }
+
+    #[test]
+    fn a_correspondence_of_relations_compares_each_matched_left_element() {
+        let mut host = sides(
+            &["A", "B", "C"],
+            &["A", "B"],
+            &[],
+            &[("A", &["r1", "r2"]), ("B", &["r3"]), ("C", &["r4"])],
+        );
+        let said = judge(
+            &correspondence(
+                json!([0, 1, 2]),
+                json!([3, 4]),
+                json!({ "checks": [{ "check": "relations", "fn": 0, "direction": "left-to-right" }] }),
+            ),
+            &mut host,
+        );
+        // On the right, A relates to r1 and r2 as well (the host answers by name); C has no
+        // counterpart, so it is not compared.
+        assert_eq!(made_messages(&said), Vec::<String>::new(), "{said}");
+        assert_eq!(said["evidence"], json!({ "examined": 2 }));
+        let mut host = sides(
+            &["A", "B", "C"],
+            &["A2", "B"],
+            &[],
+            &[("A", &["r1", "r2"]), ("A2", &["r1"]), ("B", &["r3"])],
+        );
+        let said = judge(
+            &correspondence(
+                json!([0, 1, 2]),
+                json!([3, 4]),
+                json!({ "matchBy": true, "checks": [{ "check": "relations", "fn": 0 }] }),
+            ),
+            &mut host,
+        );
+        assert_eq!(made_messages(&said), Vec::<String>::new());
+        assert_eq!(
+            said["evidence"],
+            json!({ "examined": 0, "declaredEmpty": true })
+        );
+    }
+
+    #[test]
+    fn a_left_relation_its_counterpart_lacks_is_a_finding() {
+        let mut host = sides(
+            &["A", "B"],
+            &["a", "b"],
+            &[(0, 0), (1, 1)],
+            &[
+                ("A", &["r1", "r2"]),
+                ("a", &["r1"]),
+                ("B", &["r3"]),
+                ("b", &["r3"]),
+            ],
+        );
+        let said = judge(
+            &correspondence(
+                json!([0, 1]),
+                json!([2, 3]),
+                json!({ "matchBy": true, "checks": [{ "check": "relations", "fn": 0 }] }),
+            ),
+            &mut host,
+        );
+        assert_eq!(
+            made_messages(&said),
+            ["class \"A\" relates to \"r2\" but its table counterpart does not"],
+            "{said}"
+        );
+        assert_eq!(said["evidence"], json!({ "examined": 2 }));
+    }
+
+    #[test]
+    fn a_correspondence_with_a_side_that_loaded_nothing_says_so() {
+        for (left, right) in [(true, false), (false, true)] {
+            let mut host = sides(&["A"], &["A"], &[], &[]);
+            let mut p = correspondence(
+                json!([0]),
+                json!([1]),
+                json!({ "checks": [{ "check": "complete" }] }),
+            );
+            p["left"]["sourceEmpty"] = json!(left);
+            p["right"]["sourceEmpty"] = json!(right);
+            let said = judge(&p, &mut host);
+            assert_eq!(
+                said["violations"][0]["violation"]["rule"], "emitter/source-empty",
+                "{said}"
+            );
+        }
+    }
+
+    #[test]
+    fn an_empty_correspondence_is_declared_empty_by_its_checks() {
+        let mut host = sides(&[], &[], &[], &[]);
+        let said = judge(
+            &correspondence(
+                json!([]),
+                json!([]),
+                json!({ "checks": [{ "check": "complete" }] }),
+            ),
+            &mut host,
+        );
+        assert_eq!(
+            said,
+            json!({ "judged": true, "violations": [], "evidence": { "examined": 0, "declaredEmpty": true } })
+        );
+    }
+
+    #[test]
+    fn the_builders_own_cardinality_and_fault_are_asked_only_when_nothing_was_examined() {
+        // Examined: neither the fault hook nor (with conditions of its own) cardinality is asked,
+        // and a host that throws on them changes nothing.
+        let mut host = widgets(&["alpha", "beta", "apex"]);
+        let mut p = plan(json!([{ "description": "be gone", "cardinality": true }]));
+        p["hooks"] = json!(["fault"]);
+        let said = judge(&p, &mut host);
+        assert_eq!(said["evidence"], json!({ "examined": 2 }), "{said}");
+        // Nothing examined and no cardinality asserted: not a selector fault, so not asked.
+        let mut none = widgets(&["beta"]);
+        let mut empty = plan(json!([{ "description": "be gone", "cardinality": false }]));
+        empty["elements"] = json!(1);
+        empty["hooks"] = json!(["fault"]);
+        let said = judge(&empty, &mut none);
+        assert!(
+            made_messages(&said)[0].starts_with("this rule examined zero units"),
+            "{said}"
+        );
+        // The builder's own `assertsCardinality()` answers for the rule.
+        for (asserts, declared) in [(false, false), (true, true)] {
+            let mut host = move |call: Value| -> Result<Value, String> {
+                Ok(match (call["call"].as_str(), call["name"].as_str()) {
+                    (Some("select"), _) => json!({ "admitted": [], "undecided": [] }),
+                    (Some("hook"), Some("cardinality")) => json!({ "value": asserts }),
+                    _ => json!({ "threw": "not asked" }),
+                })
+            };
+            let mut own = empty.clone();
+            own["hooks"] = json!(["cardinality"]);
+            let said = judge(&own, &mut host);
+            assert_eq!(
+                said["evidence"]["declaredEmpty"] == true,
+                declared,
+                "{said}"
+            );
+            assert_eq!(
+                said["violations"].as_array().map(Vec::len),
+                Some(usize::from(!declared))
+            );
+        }
+    }
+
+    #[test]
+    fn an_undecided_cause_an_unsuppressable_finding_already_says_is_not_said_again() {
+        let mut host = |call: Value| -> Result<Value, String> {
+            Ok(match call["call"].as_str() {
+                Some("select") => {
+                    json!({ "admitted": [1], "undecided": [{ "file": "x.ts", "line": 2, "element": "x", "message": "cannot read x" }] })
+                }
+                Some("evaluate") => json!({ "violations": [
+                    { "rule": "r", "element": "x", "file": "x.ts", "line": 2, "message": "cannot read x", "bypassFilters": true }
+                ] }),
+                _ => json!({ "threw": "not asked" }),
+            })
+        };
+        let mut p = plan(json!([{ "description": "be gone", "cardinality": false }]));
+        p["elements"] = json!(2);
+        let said = judge(&p, &mut host);
+        assert_eq!(said["violations"], json!([{ "host": 0 }]), "{said}");
+        assert_eq!(said["evidence"], json!({ "examined": 1 }));
+    }
+
+    #[test]
+    fn a_condition_context_is_the_builders_own_only_when_it_gave_one() {
+        let undecided_rule = |context: Value| {
+            let mut host = |call: Value| -> Result<Value, String> {
+                Ok(match call["call"].as_str() {
+                    Some("select") => {
+                        json!({ "admitted": [1], "undecided": [{ "file": "x.ts", "line": 2, "element": "x", "message": "cannot read x" }] })
+                    }
+                    Some("evaluate") => json!({ "violations": [] }),
+                    _ => json!({ "threw": "not asked" }),
+                })
+            };
+            let mut p = plan(json!([{ "description": "be gone", "cardinality": false }]));
+            p["elements"] = json!(2);
+            p["context"] = context;
+            let said = judge(&p, &mut host);
+            said["violations"][0]["violation"]["rule"].clone()
+        };
+        assert_eq!(
+            undecided_rule(Value::Null),
+            "that start with a should be gone"
+        );
+        assert_eq!(
+            undecided_rule(json!("not a context")),
+            "that start with a should be gone"
+        );
+        assert_eq!(
+            undecided_rule(json!({ "rule": "the builder's own" })),
+            "the builder's own"
+        );
+    }
+
+    #[test]
+    fn an_unmatched_element_carries_the_suggestion_its_side_gives() {
+        let mut keys = sides(&["A", "B"], &["A"], &[], &[]);
+        let mut host = move |call: Value| -> Result<Value, String> {
+            if call["call"] == "suggest" {
+                return Ok(
+                    json!({ "value": format!("add a table for element {}", call["element"]) }),
+                );
+            }
+            keys(call)
+        };
+        let mut p = correspondence(
+            json!([0, 1]),
+            json!([2]),
+            json!({ "checks": [{ "check": "complete" }] }),
+        );
+        p["suggest"] = json!({ "left": true });
+        let said = judge(&p, &mut host);
+        assert_eq!(
+            made_messages(&said),
+            ["class \"B\" has no matching table\n  add a table for element 1"],
+            "{said}"
+        );
+    }
+}

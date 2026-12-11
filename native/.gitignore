@@ -1,0 +1,5 @@
+# Rust build output; stock eess 8595143 as the conformance runners read it (a link to a clone
+# outside the checkout, native/README.md). The runners stage outside the repository
+# (conformance/replay/scratch.rs).
+/target
+/eess-stock

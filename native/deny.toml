@@ -1,0 +1,30 @@
+# cargo-deny: the dependency audit (code-quality/run.sh deny, offline; run.sh advisories, network).
+# Every target's dependencies are judged (the Windows crates as well), not only this machine's.
+
+[licenses]
+# The licenses the lock needs today: for an `A OR B` crate one allowed license is enough, so the
+# alternatives some crates also offer (BSL-1.0, Unlicense, GPL-2.0-only for self_cell) are not
+# allowed here. A new license is a deliberate edit of this list.
+allow = [
+  "Apache-2.0",
+  "Apache-2.0 WITH LLVM-exception",
+  "ISC",
+  "MIT",
+  "Unicode-3.0",
+  "Zlib",
+]
+confidence-threshold = 0.93
+# Our own crates have no license field: they are `publish = false` (shipped through npm and PyPI, never
+# crates.io), and private crates are not judged.
+private = { ignore = true }
+
+[bans]
+# Two versions of one crate are reported, never failed: they come with the dependencies' own pins.
+multiple-versions = "warn"
+wildcards = "allow"
+
+[advisories]
+# RustSec: needs the network to fetch the database (run.sh advisories). Unmaintained crates are
+# reported for the whole graph; a yanked version fails.
+unmaintained = "all"
+yanked = "deny"

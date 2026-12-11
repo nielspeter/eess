@@ -1,0 +1,103 @@
+//! A whole source file's walk, rebuilt natively, against ts-morph's `sourceFile.getDescendants()` as
+//! recorded in `native/conformance/cases/ts-walk/walks.json` (`node proto/conformance/record/ts-walk.mjs`):
+//! each node's kind, full start, start, end, parent and walk parent (the node whose `getChildren()`
+//! holds it: what the native view's `getChildren()` and roles read, finding 4413). What
+//! `getElementName` and `comment()` read off a node is this, so a body match is named from it
+//! (finding 3925). Every file must come out identical, node for node, or be declined by a reason
+//! listed in `DECLINED`.
+
+use std::path::Path;
+
+use serde_json::Value;
+
+/// Files this engine declines to rebuild, by the reason it gives: never a guess. None since
+/// finding 4940 rebuilt a dotted namespace name (`forms/dotted-namespace.ts`, declined before).
+const DECLINED: [(&str, &str); 0] = [];
+
+/// A node as recorded: kind, full start, start, end, parent, walk parent.
+type Node = (String, u64, u64, u64, Option<u64>, Option<u64>);
+
+#[test]
+fn every_recorded_file_walks_as_ts_morph_walks_it() {
+    let path =
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../conformance/cases/ts-walk/walks.json");
+    let text = std::fs::read_to_string(&path).expect("the recorded walks");
+    let recorded: Value = serde_json::from_str(&text).expect("JSON");
+    let (mut identical, mut declined, mut nodes) = (0, 0, 0);
+    let mut differing: Vec<String> = Vec::new();
+    for file in recorded["files"].as_array().expect("files") {
+        let name = file["name"].as_str().expect("name");
+        let source = file["text"].as_str().expect("text");
+        let wanted: Vec<Node> = file["nodes"]
+            .as_array()
+            .expect("nodes")
+            .iter()
+            .map(|n| {
+                (
+                    n[0].as_str().expect("kind").to_string(),
+                    n[1].as_u64().expect("pos"),
+                    n[2].as_u64().expect("start"),
+                    n[3].as_u64().expect("end"),
+                    n[4].as_u64(),
+                    n[5].as_u64(),
+                )
+            })
+            .collect();
+        let file_name = if name.ends_with(".json") {
+            "f.json"
+        } else if name.ends_with('x') {
+            "f.tsx"
+        } else {
+            "f.ts"
+        };
+        match eess_ts_native::ts_kinds::file_tree(file_name, source) {
+            Err(reason) => {
+                declined += 1;
+                if !DECLINED.contains(&(name, reason.as_str())) {
+                    differing.push(format!("{name}: declined, not listed: {reason}"));
+                }
+            }
+            Ok(tree) => {
+                let got: Vec<Node> = tree
+                    .nodes
+                    .iter()
+                    .enumerate()
+                    .map(|(i, n)| {
+                        (
+                            n.kind.to_string(),
+                            u64::from(n.pos),
+                            u64::from(n.start),
+                            u64::from(n.end),
+                            n.parent.map(|p| p as u64),
+                            tree.walk_parent(i).map(|p| p as u64),
+                        )
+                    })
+                    .collect();
+                let differs = |i: usize| wanted.get(i) != got.get(i);
+                match (0..wanted.len().max(got.len())).find(|&i| differs(i)) {
+                    None => {
+                        identical += 1;
+                        nodes += got.len();
+                    }
+                    Some(at) => differing.push(format!(
+                        "{name}: node {at} of {} (native {}): native {:?}, ts-morph {:?}; before: {:?}",
+                        wanted.len(),
+                        got.len(),
+                        got.get(at),
+                        wanted.get(at),
+                        wanted.get(at.saturating_sub(2)..at)
+                    )),
+                }
+            }
+        }
+    }
+    println!(
+        "ts-walk: {identical} files identical, {nodes} nodes, {declined} declined, {} differing",
+        differing.len()
+    );
+    for d in &differing {
+        println!("  {d}");
+    }
+    assert!(identical > 0, "no file was compared");
+    assert!(differing.is_empty(), "{} file(s) differ", differing.len());
+}

@@ -1,0 +1,48 @@
+[package]
+name = "eess-seam"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+description = "The one seam of eess's native engines for every host language: judge(request) -> answer, strings across."
+
+[features]
+# Which dialects the library carries. The host libraries build with all of them (finding 4150).
+default = ["ts", "md", "mermaid", "gherkin", "crossvalidate"]
+ts = ["dep:eess-ts-native"]
+md = ["dep:eess-md-native"]
+mermaid = ["dep:eess-mermaid-native"]
+gherkin = ["dep:eess-gherkin-native"]
+crossvalidate = ["dep:eess-crossvalidate-native"]
+# The planted panics the panic proof judges (finding 4159): an operation of the seam's own that
+# panics on purpose. Never on in a published library: the proof builds it into its own folder.
+planted-panic = []
+# The engine mutants of eess's non-vacuity rows (finding 4850): eess-md's and eess-mermaid's, and the
+# variables that name them in `ENV_READ`. Never on in a published library: `check:nonvacuity`
+# builds one of its own with them, and `version()` says `"mutants": true`.
+nonvacuity-mutants = ["eess-md-native?/nonvacuity-mutants", "eess-mermaid-native?/nonvacuity-mutants"]
+
+[dependencies]
+eess-kernel-native = { workspace = true }
+eess-ts-native = { path = "../eess-ts-native", optional = true }
+eess-md-native = { path = "../eess-md-native", default-features = false, optional = true }
+eess-mermaid-native = { path = "../eess-mermaid-native", optional = true }
+eess-gherkin-native = { path = "../eess-gherkin-native", optional = true }
+eess-crossvalidate-native = { path = "../eess-crossvalidate-native", default-features = false, optional = true }
+# The engines judge in parallel on rayon: the seam asks it whether a panicking thread is one of its
+# workers (src/quiet.rs), and every handle judges in a pool of the library's own (finding 4286).
+rayon = { workspace = true }
+serde_json = { workspace = true }
+
+[dev-dependencies]
+# The tests judge the planted panics too (finding 4159): the seam's own test build turns them on.
+eess-seam = { path = ".", features = ["planted-panic"] }
+regress = { workspace = true }
+
+[lints]
+workspace = true
+
+# glibc's malloc_trim: freed memory given back before a large host call (src/trim.rs, finding 4610).
+[target.'cfg(all(target_os = "linux", target_env = "gnu"))'.dependencies]
+libc = "0.2.191"

@@ -1,0 +1,1783 @@
+{
+ "entry": "ErDiagram​",
+ "maxLookahead": 3,
+ "tokens": [
+  {
+   "idx": 35,
+   "name": "erDiagram",
+   "pattern": {
+    "string": "erDiagram"
+   },
+   "group": null,
+   "longerAlt": [
+    46
+   ],
+   "expected": "Expecting token of type 'erDiagram' but found `"
+  },
+  {
+   "idx": 36,
+   "name": "note",
+   "pattern": {
+    "string": "note"
+   },
+   "group": null,
+   "longerAlt": [
+    46
+   ],
+   "expected": "Expecting token of type 'note' but found `"
+  },
+  {
+   "idx": 37,
+   "name": "for",
+   "pattern": {
+    "string": "for"
+   },
+   "group": null,
+   "longerAlt": [
+    46
+   ],
+   "expected": "Expecting token of type 'for' but found `"
+  },
+  {
+   "idx": 38,
+   "name": "PK",
+   "pattern": {
+    "string": "PK"
+   },
+   "group": null,
+   "longerAlt": [
+    46
+   ],
+   "expected": "Expecting token of type 'PK' but found `"
+  },
+  {
+   "idx": 39,
+   "name": "FK",
+   "pattern": {
+    "string": "FK"
+   },
+   "group": null,
+   "longerAlt": [
+    46
+   ],
+   "expected": "Expecting token of type 'FK' but found `"
+  },
+  {
+   "idx": 40,
+   "name": "UK",
+   "pattern": {
+    "string": "UK"
+   },
+   "group": null,
+   "longerAlt": [
+    46
+   ],
+   "expected": "Expecting token of type 'UK' but found `"
+  },
+  {
+   "idx": 41,
+   "name": "{",
+   "pattern": {
+    "string": "{"
+   },
+   "group": null,
+   "longerAlt": [],
+   "expected": "Expecting token of type '{' but found `"
+  },
+  {
+   "idx": 42,
+   "name": "}",
+   "pattern": {
+    "string": "}"
+   },
+   "group": null,
+   "longerAlt": [
+    45
+   ],
+   "expected": "Expecting token of type '}' but found `"
+  },
+  {
+   "idx": 43,
+   "name": ",",
+   "pattern": {
+    "string": ","
+   },
+   "group": null,
+   "longerAlt": [],
+   "expected": "Expecting token of type ',' but found `"
+  },
+  {
+   "idx": 44,
+   "name": ":",
+   "pattern": {
+    "string": ":"
+   },
+   "group": null,
+   "longerAlt": [],
+   "expected": "Expecting token of type ':' but found `"
+  },
+  {
+   "idx": 45,
+   "name": "CARDINALITY",
+   "pattern": {
+    "regex": "(\\|o|\\|\\||\\}o|\\}\\|)(--|\\.\\.)(o\\||\\|\\||o\\{|\\|\\{)",
+    "flags": ""
+   },
+   "group": null,
+   "longerAlt": [],
+   "expected": "Expecting token of type 'CARDINALITY' but found `"
+  },
+  {
+   "idx": 46,
+   "name": "ID",
+   "pattern": {
+    "regex": "[A-Za-z_][A-Za-z0-9_-]*",
+    "flags": ""
+   },
+   "group": null,
+   "longerAlt": [],
+   "expected": "Expecting token of type 'ID' but found `"
+  },
+  {
+   "idx": 47,
+   "name": "STRING",
+   "pattern": {
+    "regex": "\"[^\"]*\"",
+    "flags": ""
+   },
+   "group": null,
+   "longerAlt": [],
+   "expected": "Expecting token of type 'STRING' but found `"
+  },
+  {
+   "idx": 48,
+   "name": "WS",
+   "pattern": {
+    "regex": "\\s+",
+    "flags": ""
+   },
+   "group": "skipped",
+   "longerAlt": [],
+   "expected": "Expecting token of type 'WS' but found `"
+  },
+  {
+   "idx": 49,
+   "name": "SL_COMMENT",
+   "pattern": {
+    "regex": "%%[^\\n\\r]*",
+    "flags": ""
+   },
+   "group": "hidden",
+   "longerAlt": [],
+   "expected": "Expecting token of type 'SL_COMMENT' but found `"
+  }
+ ],
+ "eof": {
+  "idx": 1,
+  "expected": "Expecting token of type 'EOF' but found `",
+  "redundant": [
+   "Expecting end of file but found `",
+   "`."
+  ]
+ },
+ "grammar": [
+  {
+   "type": "Rule",
+   "name": "ErDiagram​",
+   "definition": [
+    {
+     "type": "Terminal",
+     "name": "erDiagram",
+     "idx": 1
+    },
+    {
+     "type": "Repetition",
+     "idx": 1,
+     "definition": [
+      {
+       "type": "Alternation",
+       "idx": 1,
+       "definition": [
+        {
+         "type": "Alternative",
+         "definition": [
+          {
+           "type": "NonTerminal",
+           "name": "ErEntityDef​",
+           "idx": 1
+          }
+         ]
+        },
+        {
+         "type": "Alternative",
+         "definition": [
+          {
+           "type": "NonTerminal",
+           "name": "ErRelationship​",
+           "idx": 2
+          }
+         ]
+        },
+        {
+         "type": "Alternative",
+         "definition": [
+          {
+           "type": "NonTerminal",
+           "name": "ErNote​",
+           "idx": 3
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "Rule",
+   "name": "ErNote​",
+   "definition": [
+    {
+     "type": "Terminal",
+     "name": "note",
+     "idx": 1
+    },
+    {
+     "type": "Option",
+     "idx": 1,
+     "definition": [
+      {
+       "type": "Terminal",
+       "name": "for",
+       "idx": 2
+      },
+      {
+       "type": "Terminal",
+       "name": "ID",
+       "idx": 3
+      }
+     ]
+    },
+    {
+     "type": "Terminal",
+     "name": "STRING",
+     "idx": 4
+    }
+   ]
+  },
+  {
+   "type": "Rule",
+   "name": "ErEntityDef​",
+   "definition": [
+    {
+     "type": "Terminal",
+     "name": "ID",
+     "idx": 1
+    },
+    {
+     "type": "Option",
+     "idx": 1,
+     "definition": [
+      {
+       "type": "Terminal",
+       "name": "{",
+       "idx": 2
+      },
+      {
+       "type": "Repetition",
+       "idx": 1,
+       "definition": [
+        {
+         "type": "NonTerminal",
+         "name": "ErAttribute​",
+         "idx": 1
+        }
+       ]
+      },
+      {
+       "type": "Terminal",
+       "name": "}",
+       "idx": 3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "Rule",
+   "name": "ErAttribute​",
+   "definition": [
+    {
+     "type": "Terminal",
+     "name": "ID",
+     "idx": 1
+    },
+    {
+     "type": "Terminal",
+     "name": "ID",
+     "idx": 2
+    },
+    {
+     "type": "Option",
+     "idx": 1,
+     "definition": [
+      {
+       "type": "NonTerminal",
+       "name": "ErKey​",
+       "idx": 1
+      },
+      {
+       "type": "Repetition",
+       "idx": 1,
+       "definition": [
+        {
+         "type": "Terminal",
+         "name": ",",
+         "idx": 3
+        },
+        {
+         "type": "NonTerminal",
+         "name": "ErKey​",
+         "idx": 2
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "Option",
+     "idx": 2,
+     "definition": [
+      {
+       "type": "Terminal",
+       "name": "STRING",
+       "idx": 4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "Rule",
+   "name": "ErKey​",
+   "definition": [
+    {
+     "type": "Alternation",
+     "idx": 1,
+     "definition": [
+      {
+       "type": "Alternative",
+       "definition": [
+        {
+         "type": "Terminal",
+         "name": "PK",
+         "idx": 1
+        }
+       ]
+      },
+      {
+       "type": "Alternative",
+       "definition": [
+        {
+         "type": "Terminal",
+         "name": "FK",
+         "idx": 2
+        }
+       ]
+      },
+      {
+       "type": "Alternative",
+       "definition": [
+        {
+         "type": "Terminal",
+         "name": "UK",
+         "idx": 3
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "Rule",
+   "name": "ErRelationship​",
+   "definition": [
+    {
+     "type": "Terminal",
+     "name": "ID",
+     "idx": 1
+    },
+    {
+     "type": "Terminal",
+     "name": "CARDINALITY",
+     "idx": 2
+    },
+    {
+     "type": "Terminal",
+     "name": "ID",
+     "idx": 3
+    },
+    {
+     "type": "Option",
+     "idx": 1,
+     "definition": [
+      {
+       "type": "Terminal",
+       "name": ":",
+       "idx": 4
+      },
+      {
+       "type": "Alternation",
+       "idx": 1,
+       "definition": [
+        {
+         "type": "Alternative",
+         "definition": [
+          {
+           "type": "Terminal",
+           "name": "ID",
+           "idx": 5
+          }
+         ]
+        },
+        {
+         "type": "Alternative",
+         "definition": [
+          {
+           "type": "Terminal",
+           "name": "STRING",
+           "idx": 6
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "tokenIdxByName": {
+  "erDiagram": 35,
+  "note": 36,
+  "for": 37,
+  "PK": 38,
+  "FK": 39,
+  "UK": 40,
+  "{": 41,
+  "}": 42,
+  ",": 43,
+  ":": 44,
+  "CARDINALITY": 45,
+  "ID": 46,
+  "STRING": 47,
+  "WS": 48,
+  "SL_COMMENT": 49
+ },
+ "states": [
+  {
+   "id": 0,
+   "n": 0,
+   "type": 2,
+   "eps": true,
+   "rule": "ErDiagram​",
+   "transitions": [
+    {
+     "eps": 1
+    }
+   ]
+  },
+  {
+   "id": 1,
+   "n": 12,
+   "type": 1,
+   "eps": false,
+   "rule": "ErDiagram​",
+   "transitions": [
+    {
+     "atom": 35,
+     "target": 2
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "n": 24,
+   "type": 10,
+   "eps": true,
+   "rule": "ErDiagram​",
+   "transitions": [
+    {
+     "eps": 3
+    },
+    {
+     "eps": 82
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "n": 14,
+   "type": 5,
+   "eps": true,
+   "rule": "ErDiagram​",
+   "transitions": [
+    {
+     "eps": 4
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "n": 15,
+   "type": 1,
+   "eps": true,
+   "rule": "ErDiagram​",
+   "transitions": [
+    {
+     "eps": 5
+    },
+    {
+     "eps": 54
+    },
+    {
+     "eps": 70
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "n": 16,
+   "type": 1,
+   "eps": true,
+   "rule": "ErDiagram​",
+   "transitions": [
+    {
+     "rule": 6,
+     "follow": 50
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "n": 4,
+   "type": 2,
+   "eps": true,
+   "rule": "ErEntityDef​",
+   "transitions": [
+    {
+     "eps": 7
+    }
+   ]
+  },
+  {
+   "id": 7,
+   "n": 34,
+   "type": 1,
+   "eps": false,
+   "rule": "ErEntityDef​",
+   "transitions": [
+    {
+     "atom": 46,
+     "target": 8
+    }
+   ]
+  },
+  {
+   "id": 8,
+   "n": 36,
+   "type": 1,
+   "eps": true,
+   "rule": "ErEntityDef​",
+   "transitions": [
+    {
+     "eps": 9
+    },
+    {
+     "eps": 48
+    }
+   ]
+  },
+  {
+   "id": 9,
+   "n": 37,
+   "type": 1,
+   "eps": false,
+   "rule": "ErEntityDef​",
+   "transitions": [
+    {
+     "atom": 41,
+     "target": 10
+    }
+   ]
+  },
+  {
+   "id": 10,
+   "n": 43,
+   "type": 10,
+   "eps": true,
+   "rule": "ErEntityDef​",
+   "transitions": [
+    {
+     "eps": 11
+    },
+    {
+     "eps": 45
+    }
+   ]
+  },
+  {
+   "id": 11,
+   "n": 39,
+   "type": 5,
+   "eps": true,
+   "rule": "ErEntityDef​",
+   "transitions": [
+    {
+     "eps": 12
+    }
+   ]
+  },
+  {
+   "id": 12,
+   "n": 40,
+   "type": 1,
+   "eps": true,
+   "rule": "ErEntityDef​",
+   "transitions": [
+    {
+     "rule": 13,
+     "follow": 42
+    }
+   ]
+  },
+  {
+   "id": 13,
+   "n": 6,
+   "type": 2,
+   "eps": true,
+   "rule": "ErAttribute​",
+   "transitions": [
+    {
+     "eps": 14
+    }
+   ]
+  },
+  {
+   "id": 14,
+   "n": 47,
+   "type": 1,
+   "eps": false,
+   "rule": "ErAttribute​",
+   "transitions": [
+    {
+     "atom": 46,
+     "target": 15
+    }
+   ]
+  },
+  {
+   "id": 15,
+   "n": 49,
+   "type": 1,
+   "eps": false,
+   "rule": "ErAttribute​",
+   "transitions": [
+    {
+     "atom": 46,
+     "target": 16
+    }
+   ]
+  },
+  {
+   "id": 16,
+   "n": 51,
+   "type": 1,
+   "eps": true,
+   "rule": "ErAttribute​",
+   "transitions": [
+    {
+     "eps": 17
+    },
+    {
+     "eps": 36
+    }
+   ]
+  },
+  {
+   "id": 17,
+   "n": 52,
+   "type": 1,
+   "eps": true,
+   "rule": "ErAttribute​",
+   "transitions": [
+    {
+     "rule": 18,
+     "follow": 28
+    }
+   ]
+  },
+  {
+   "id": 18,
+   "n": 8,
+   "type": 2,
+   "eps": true,
+   "rule": "ErKey​",
+   "transitions": [
+    {
+     "eps": 19
+    }
+   ]
+  },
+  {
+   "id": 19,
+   "n": 64,
+   "type": 1,
+   "eps": true,
+   "rule": "ErKey​",
+   "transitions": [
+    {
+     "eps": 20
+    },
+    {
+     "eps": 24
+    },
+    {
+     "eps": 26
+    }
+   ]
+  },
+  {
+   "id": 20,
+   "n": 65,
+   "type": 1,
+   "eps": false,
+   "rule": "ErKey​",
+   "transitions": [
+    {
+     "atom": 38,
+     "target": 21
+    }
+   ]
+  },
+  {
+   "id": 21,
+   "n": 66,
+   "type": 1,
+   "eps": true,
+   "rule": "ErKey​",
+   "transitions": [
+    {
+     "eps": 22
+    }
+   ]
+  },
+  {
+   "id": 22,
+   "n": 71,
+   "type": 8,
+   "eps": true,
+   "rule": "ErKey​",
+   "transitions": [
+    {
+     "eps": 23
+    }
+   ]
+  },
+  {
+   "id": 23,
+   "n": 9,
+   "type": 7,
+   "eps": false,
+   "rule": "ErKey​",
+   "transitions": []
+  },
+  {
+   "id": 24,
+   "n": 67,
+   "type": 1,
+   "eps": false,
+   "rule": "ErKey​",
+   "transitions": [
+    {
+     "atom": 39,
+     "target": 25
+    }
+   ]
+  },
+  {
+   "id": 25,
+   "n": 68,
+   "type": 1,
+   "eps": true,
+   "rule": "ErKey​",
+   "transitions": [
+    {
+     "eps": 22
+    }
+   ]
+  },
+  {
+   "id": 26,
+   "n": 69,
+   "type": 1,
+   "eps": false,
+   "rule": "ErKey​",
+   "transitions": [
+    {
+     "atom": 40,
+     "target": 27
+    }
+   ]
+  },
+  {
+   "id": 27,
+   "n": 70,
+   "type": 1,
+   "eps": true,
+   "rule": "ErKey​",
+   "transitions": [
+    {
+     "eps": 22
+    }
+   ]
+  },
+  {
+   "id": 28,
+   "n": 59,
+   "type": 10,
+   "eps": true,
+   "rule": "ErAttribute​",
+   "transitions": [
+    {
+     "eps": 29
+    },
+    {
+     "eps": 35
+    }
+   ]
+  },
+  {
+   "id": 29,
+   "n": 54,
+   "type": 5,
+   "eps": true,
+   "rule": "ErAttribute​",
+   "transitions": [
+    {
+     "eps": 30
+    }
+   ]
+  },
+  {
+   "id": 30,
+   "n": 55,
+   "type": 1,
+   "eps": false,
+   "rule": "ErAttribute​",
+   "transitions": [
+    {
+     "atom": 43,
+     "target": 31
+    }
+   ]
+  },
+  {
+   "id": 31,
+   "n": 57,
+   "type": 1,
+   "eps": true,
+   "rule": "ErAttribute​",
+   "transitions": [
+    {
+     "rule": 18,
+     "follow": 32
+    }
+   ]
+  },
+  {
+   "id": 32,
+   "n": 58,
+   "type": 1,
+   "eps": true,
+   "rule": "ErAttribute​",
+   "transitions": [
+    {
+     "eps": 33
+    }
+   ]
+  },
+  {
+   "id": 33,
+   "n": 58,
+   "type": 8,
+   "eps": true,
+   "rule": "ErAttribute​",
+   "transitions": [
+    {
+     "eps": 34
+    }
+   ]
+  },
+  {
+   "id": 34,
+   "n": 61,
+   "type": 9,
+   "eps": true,
+   "rule": "ErAttribute​",
+   "transitions": [
+    {
+     "eps": 28
+    }
+   ]
+  },
+  {
+   "id": 35,
+   "n": 60,
+   "type": 12,
+   "eps": true,
+   "rule": "ErAttribute​",
+   "transitions": [
+    {
+     "eps": 36
+    }
+   ]
+  },
+  {
+   "id": 36,
+   "n": 61,
+   "type": 8,
+   "eps": true,
+   "rule": "ErAttribute​",
+   "transitions": [
+    {
+     "eps": 37
+    }
+   ]
+  },
+  {
+   "id": 37,
+   "n": 62,
+   "type": 1,
+   "eps": true,
+   "rule": "ErAttribute​",
+   "transitions": [
+    {
+     "eps": 38
+    },
+    {
+     "eps": 40
+    }
+   ]
+  },
+  {
+   "id": 38,
+   "n": 63,
+   "type": 1,
+   "eps": false,
+   "rule": "ErAttribute​",
+   "transitions": [
+    {
+     "atom": 47,
+     "target": 39
+    }
+   ]
+  },
+  {
+   "id": 39,
+   "n": 64,
+   "type": 1,
+   "eps": true,
+   "rule": "ErAttribute​",
+   "transitions": [
+    {
+     "eps": 40
+    }
+   ]
+  },
+  {
+   "id": 40,
+   "n": 65,
+   "type": 8,
+   "eps": true,
+   "rule": "ErAttribute​",
+   "transitions": [
+    {
+     "eps": 41
+    }
+   ]
+  },
+  {
+   "id": 41,
+   "n": 7,
+   "type": 7,
+   "eps": false,
+   "rule": "ErAttribute​",
+   "transitions": []
+  },
+  {
+   "id": 42,
+   "n": 41,
+   "type": 1,
+   "eps": true,
+   "rule": "ErEntityDef​",
+   "transitions": [
+    {
+     "eps": 43
+    }
+   ]
+  },
+  {
+   "id": 43,
+   "n": 42,
+   "type": 8,
+   "eps": true,
+   "rule": "ErEntityDef​",
+   "transitions": [
+    {
+     "eps": 44
+    }
+   ]
+  },
+  {
+   "id": 44,
+   "n": 45,
+   "type": 9,
+   "eps": true,
+   "rule": "ErEntityDef​",
+   "transitions": [
+    {
+     "eps": 10
+    }
+   ]
+  },
+  {
+   "id": 45,
+   "n": 44,
+   "type": 12,
+   "eps": true,
+   "rule": "ErEntityDef​",
+   "transitions": [
+    {
+     "eps": 46
+    }
+   ]
+  },
+  {
+   "id": 46,
+   "n": 46,
+   "type": 1,
+   "eps": false,
+   "rule": "ErEntityDef​",
+   "transitions": [
+    {
+     "atom": 42,
+     "target": 47
+    }
+   ]
+  },
+  {
+   "id": 47,
+   "n": 47,
+   "type": 1,
+   "eps": true,
+   "rule": "ErEntityDef​",
+   "transitions": [
+    {
+     "eps": 48
+    }
+   ]
+  },
+  {
+   "id": 48,
+   "n": 47,
+   "type": 8,
+   "eps": true,
+   "rule": "ErEntityDef​",
+   "transitions": [
+    {
+     "eps": 49
+    }
+   ]
+  },
+  {
+   "id": 49,
+   "n": 5,
+   "type": 7,
+   "eps": false,
+   "rule": "ErEntityDef​",
+   "transitions": []
+  },
+  {
+   "id": 50,
+   "n": 17,
+   "type": 1,
+   "eps": true,
+   "rule": "ErDiagram​",
+   "transitions": [
+    {
+     "eps": 51
+    }
+   ]
+  },
+  {
+   "id": 51,
+   "n": 22,
+   "type": 8,
+   "eps": true,
+   "rule": "ErDiagram​",
+   "transitions": [
+    {
+     "eps": 52
+    }
+   ]
+  },
+  {
+   "id": 52,
+   "n": 23,
+   "type": 8,
+   "eps": true,
+   "rule": "ErDiagram​",
+   "transitions": [
+    {
+     "eps": 53
+    }
+   ]
+  },
+  {
+   "id": 53,
+   "n": 26,
+   "type": 9,
+   "eps": true,
+   "rule": "ErDiagram​",
+   "transitions": [
+    {
+     "eps": 2
+    }
+   ]
+  },
+  {
+   "id": 54,
+   "n": 18,
+   "type": 1,
+   "eps": true,
+   "rule": "ErDiagram​",
+   "transitions": [
+    {
+     "rule": 55,
+     "follow": 69
+    }
+   ]
+  },
+  {
+   "id": 55,
+   "n": 10,
+   "type": 2,
+   "eps": true,
+   "rule": "ErRelationship​",
+   "transitions": [
+    {
+     "eps": 56
+    }
+   ]
+  },
+  {
+   "id": 56,
+   "n": 72,
+   "type": 1,
+   "eps": false,
+   "rule": "ErRelationship​",
+   "transitions": [
+    {
+     "atom": 46,
+     "target": 57
+    }
+   ]
+  },
+  {
+   "id": 57,
+   "n": 74,
+   "type": 1,
+   "eps": false,
+   "rule": "ErRelationship​",
+   "transitions": [
+    {
+     "atom": 45,
+     "target": 58
+    }
+   ]
+  },
+  {
+   "id": 58,
+   "n": 76,
+   "type": 1,
+   "eps": false,
+   "rule": "ErRelationship​",
+   "transitions": [
+    {
+     "atom": 46,
+     "target": 59
+    }
+   ]
+  },
+  {
+   "id": 59,
+   "n": 78,
+   "type": 1,
+   "eps": true,
+   "rule": "ErRelationship​",
+   "transitions": [
+    {
+     "eps": 60
+    },
+    {
+     "eps": 65
+    }
+   ]
+  },
+  {
+   "id": 60,
+   "n": 79,
+   "type": 1,
+   "eps": false,
+   "rule": "ErRelationship​",
+   "transitions": [
+    {
+     "atom": 44,
+     "target": 61
+    }
+   ]
+  },
+  {
+   "id": 61,
+   "n": 81,
+   "type": 1,
+   "eps": true,
+   "rule": "ErRelationship​",
+   "transitions": [
+    {
+     "eps": 62
+    },
+    {
+     "eps": 67
+    }
+   ]
+  },
+  {
+   "id": 62,
+   "n": 82,
+   "type": 1,
+   "eps": false,
+   "rule": "ErRelationship​",
+   "transitions": [
+    {
+     "atom": 46,
+     "target": 63
+    }
+   ]
+  },
+  {
+   "id": 63,
+   "n": 83,
+   "type": 1,
+   "eps": true,
+   "rule": "ErRelationship​",
+   "transitions": [
+    {
+     "eps": 64
+    }
+   ]
+  },
+  {
+   "id": 64,
+   "n": 86,
+   "type": 8,
+   "eps": true,
+   "rule": "ErRelationship​",
+   "transitions": [
+    {
+     "eps": 65
+    }
+   ]
+  },
+  {
+   "id": 65,
+   "n": 86,
+   "type": 8,
+   "eps": true,
+   "rule": "ErRelationship​",
+   "transitions": [
+    {
+     "eps": 66
+    }
+   ]
+  },
+  {
+   "id": 66,
+   "n": 11,
+   "type": 7,
+   "eps": false,
+   "rule": "ErRelationship​",
+   "transitions": []
+  },
+  {
+   "id": 67,
+   "n": 84,
+   "type": 1,
+   "eps": false,
+   "rule": "ErRelationship​",
+   "transitions": [
+    {
+     "atom": 47,
+     "target": 68
+    }
+   ]
+  },
+  {
+   "id": 68,
+   "n": 85,
+   "type": 1,
+   "eps": true,
+   "rule": "ErRelationship​",
+   "transitions": [
+    {
+     "eps": 64
+    }
+   ]
+  },
+  {
+   "id": 69,
+   "n": 19,
+   "type": 1,
+   "eps": true,
+   "rule": "ErDiagram​",
+   "transitions": [
+    {
+     "eps": 51
+    }
+   ]
+  },
+  {
+   "id": 70,
+   "n": 20,
+   "type": 1,
+   "eps": true,
+   "rule": "ErDiagram​",
+   "transitions": [
+    {
+     "rule": 71,
+     "follow": 81
+    }
+   ]
+  },
+  {
+   "id": 71,
+   "n": 2,
+   "type": 2,
+   "eps": true,
+   "rule": "ErNote​",
+   "transitions": [
+    {
+     "eps": 72
+    }
+   ]
+  },
+  {
+   "id": 72,
+   "n": 26,
+   "type": 1,
+   "eps": false,
+   "rule": "ErNote​",
+   "transitions": [
+    {
+     "atom": 36,
+     "target": 73
+    }
+   ]
+  },
+  {
+   "id": 73,
+   "n": 28,
+   "type": 1,
+   "eps": true,
+   "rule": "ErNote​",
+   "transitions": [
+    {
+     "eps": 74
+    },
+    {
+     "eps": 77
+    }
+   ]
+  },
+  {
+   "id": 74,
+   "n": 29,
+   "type": 1,
+   "eps": false,
+   "rule": "ErNote​",
+   "transitions": [
+    {
+     "atom": 37,
+     "target": 75
+    }
+   ]
+  },
+  {
+   "id": 75,
+   "n": 31,
+   "type": 1,
+   "eps": false,
+   "rule": "ErNote​",
+   "transitions": [
+    {
+     "atom": 46,
+     "target": 76
+    }
+   ]
+  },
+  {
+   "id": 76,
+   "n": 32,
+   "type": 1,
+   "eps": true,
+   "rule": "ErNote​",
+   "transitions": [
+    {
+     "eps": 77
+    }
+   ]
+  },
+  {
+   "id": 77,
+   "n": 32,
+   "type": 8,
+   "eps": true,
+   "rule": "ErNote​",
+   "transitions": [
+    {
+     "eps": 78
+    }
+   ]
+  },
+  {
+   "id": 78,
+   "n": 33,
+   "type": 1,
+   "eps": false,
+   "rule": "ErNote​",
+   "transitions": [
+    {
+     "atom": 47,
+     "target": 79
+    }
+   ]
+  },
+  {
+   "id": 79,
+   "n": 34,
+   "type": 1,
+   "eps": true,
+   "rule": "ErNote​",
+   "transitions": [
+    {
+     "eps": 80
+    }
+   ]
+  },
+  {
+   "id": 80,
+   "n": 3,
+   "type": 7,
+   "eps": false,
+   "rule": "ErNote​",
+   "transitions": []
+  },
+  {
+   "id": 81,
+   "n": 21,
+   "type": 1,
+   "eps": true,
+   "rule": "ErDiagram​",
+   "transitions": [
+    {
+     "eps": 51
+    }
+   ]
+  },
+  {
+   "id": 82,
+   "n": 25,
+   "type": 12,
+   "eps": true,
+   "rule": "ErDiagram​",
+   "transitions": [
+    {
+     "eps": 83
+    }
+   ]
+  },
+  {
+   "id": 83,
+   "n": 1,
+   "type": 7,
+   "eps": false,
+   "rule": "ErDiagram​",
+   "transitions": []
+  }
+ ],
+ "decisions": {
+  "ErDiagram​_Repetition_1": {
+   "state": 2,
+   "decision": 2,
+   "fast": {
+    "36": true,
+    "46": true
+   }
+  },
+  "ErDiagram​_Alternation_1": {
+   "state": 4,
+   "decision": 1,
+   "fast": null
+  },
+  "ErNote​_Option_1": {
+   "state": 73,
+   "decision": 3,
+   "fast": {
+    "37": true
+   }
+  },
+  "ErEntityDef​_Option_1": {
+   "state": 8,
+   "decision": 4,
+   "fast": {
+    "41": true
+   }
+  },
+  "ErEntityDef​_Repetition_1": {
+   "state": 10,
+   "decision": 6,
+   "fast": {
+    "46": true
+   }
+  },
+  "ErAttribute​_Option_1": {
+   "state": 16,
+   "decision": 7,
+   "fast": {
+    "38": true,
+    "39": true,
+    "40": true
+   }
+  },
+  "ErAttribute​_Repetition_1": {
+   "state": 28,
+   "decision": 9,
+   "fast": {
+    "43": true
+   }
+  },
+  "ErAttribute​_Option_2": {
+   "state": 37,
+   "decision": 10,
+   "fast": {
+    "47": true
+   }
+  },
+  "ErKey​_Alternation_1": {
+   "state": 19,
+   "decision": 11,
+   "fast": {
+    "38": 0,
+    "39": 1,
+    "40": 2
+   }
+  },
+  "ErRelationship​_Option_1": {
+   "state": 59,
+   "decision": 12,
+   "fast": {
+    "44": true
+   }
+  },
+  "ErRelationship​_Alternation_1": {
+   "state": 61,
+   "decision": 13,
+   "fast": {
+    "46": 0,
+    "47": 1
+   }
+  }
+ },
+ "noAlt": {
+  "ErDiagram​_1": [
+   "Expecting: one of these possible Token sequences:\n  1. [ID, {]\n  2. [ID]\n  3. [ID, CARDINALITY]\n  4. [note]\nbut found: '",
+   "'"
+  ],
+  "ErKey​_1": [
+   "Expecting: one of these possible Token sequences:\n  1. [PK]\n  2. [FK]\n  3. [UK]\nbut found: '",
+   "'"
+  ],
+  "ErRelationship​_1": [
+   "Expecting: one of these possible Token sequences:\n  1. [ID]\n  2. [STRING]\nbut found: '",
+   "'"
+  ]
+ },
+ "afterRep": {
+  "ErDiagram​_1": {
+   "token": null,
+   "occurrence": null,
+   "isEndOfRule": true
+  },
+  "ErEntityDef​_1": {
+   "token": 42,
+   "occurrence": 3,
+   "isEndOfRule": false
+  },
+  "ErAttribute​_1": {
+   "token": null,
+   "occurrence": null,
+   "isEndOfRule": false
+  }
+ },
+ "follows": {
+  "ErDiagram​|0|35|1": [
+   46,
+   36
+  ],
+  "ErDiagram​/ErEntityDef​|0/1|46|1": [
+   41,
+   46,
+   36
+  ],
+  "ErDiagram​/ErEntityDef​|0/1|41|2": [
+   46,
+   42
+  ],
+  "ErDiagram​/ErEntityDef​|0/1|42|3": [
+   46,
+   36
+  ],
+  "ErDiagram​/ErEntityDef​/ErAttribute​|0/1/1|46|1": [
+   46
+  ],
+  "ErDiagram​/ErEntityDef​/ErAttribute​|0/1/1|46|2": [
+   38,
+   39,
+   40,
+   47,
+   46,
+   42
+  ],
+  "ErDiagram​/ErEntityDef​/ErAttribute​|0/1/1|43|3": [
+   38,
+   39,
+   40
+  ],
+  "ErDiagram​/ErEntityDef​/ErAttribute​|0/1/1|47|4": [
+   46,
+   42
+  ],
+  "ErDiagram​/ErEntityDef​/ErAttribute​/ErKey​|0/1/1/1|38|1": [
+   43,
+   47,
+   46,
+   42
+  ],
+  "ErDiagram​/ErEntityDef​/ErAttribute​/ErKey​|0/1/1/1|39|2": [
+   43,
+   47,
+   46,
+   42
+  ],
+  "ErDiagram​/ErEntityDef​/ErAttribute​/ErKey​|0/1/1/1|40|3": [
+   43,
+   47,
+   46,
+   42
+  ],
+  "ErDiagram​/ErEntityDef​/ErAttribute​/ErKey​|0/1/1/2|38|1": [
+   43,
+   47,
+   46,
+   42
+  ],
+  "ErDiagram​/ErEntityDef​/ErAttribute​/ErKey​|0/1/1/2|39|2": [
+   43,
+   47,
+   46,
+   42
+  ],
+  "ErDiagram​/ErEntityDef​/ErAttribute​/ErKey​|0/1/1/2|40|3": [
+   43,
+   47,
+   46,
+   42
+  ],
+  "ErDiagram​/ErRelationship​|0/2|46|1": [
+   45
+  ],
+  "ErDiagram​/ErRelationship​|0/2|45|2": [
+   46
+  ],
+  "ErDiagram​/ErRelationship​|0/2|46|3": [
+   44,
+   46,
+   36
+  ],
+  "ErDiagram​/ErRelationship​|0/2|44|4": [
+   46,
+   47
+  ],
+  "ErDiagram​/ErRelationship​|0/2|46|5": [
+   46,
+   36
+  ],
+  "ErDiagram​/ErRelationship​|0/2|47|6": [
+   46,
+   36
+  ],
+  "ErDiagram​/ErNote​|0/3|36|1": [
+   37,
+   47
+  ],
+  "ErDiagram​/ErNote​|0/3|37|2": [
+   46
+  ],
+  "ErDiagram​/ErNote​|0/3|46|3": [
+   47
+  ],
+  "ErDiagram​/ErNote​|0/3|47|4": [
+   46,
+   36
+  ]
+ },
+ "resyncFollows": {
+  "ErEntityDef​1_~IN~_ErDiagram​": [
+   46,
+   36
+  ],
+  "ErRelationship​2_~IN~_ErDiagram​": [
+   46,
+   36
+  ],
+  "ErNote​3_~IN~_ErDiagram​": [
+   46,
+   36
+  ],
+  "ErAttribute​1_~IN~_ErEntityDef​": [
+   46,
+   42
+  ],
+  "ErKey​1_~IN~_ErAttribute​": [
+   43,
+   47
+  ],
+  "ErKey​2_~IN~_ErAttribute​": [
+   43,
+   47
+  ]
+ }
+}

@@ -1,0 +1,916 @@
+{
+ "schema": "eess-picomatch-sources/1",
+ "recordedBy": "crates/eess-kernel-native/tests/picomatch_pool/record-sources.mjs",
+ "picomatch": "4.0.4",
+ "cases": [
+  {
+   "glob": "[[:alnum:]]",
+   "dot": false,
+   "source": "^(?:(?=.)[a-zA-Z0-9]\\/?)$",
+   "compiles": true
+  },
+  {
+   "glob": "x/[[:alnum:]a]*",
+   "dot": false,
+   "source": "^(?:x\\/[a-zA-Z0-9a][^/]*?\\/?)$",
+   "compiles": true
+  },
+  {
+   "glob": "[[:alpha:]]",
+   "dot": false,
+   "source": "^(?:(?=.)[a-zA-Z]\\/?)$",
+   "compiles": true
+  },
+  {
+   "glob": "[[:ascii:]]",
+   "dot": false,
+   "source": "^(?:(?=.)[\\x00-\\x7F]\\/?)$",
+   "compiles": true
+  },
+  {
+   "glob": "[[:blank:]]",
+   "dot": false,
+   "source": "^(?:(?=.)(?:\\[ \\t\\]|[ \\t])\\/?)$",
+   "compiles": true
+  },
+  {
+   "glob": "[[:cntrl:]]",
+   "dot": false,
+   "source": "^(?:(?=.)[\\x00-\\x1F\\x7F]\\/?)$",
+   "compiles": true
+  },
+  {
+   "glob": "[[:digit:]]",
+   "dot": false,
+   "source": "^(?:(?=.)[0-9]\\/?)$",
+   "compiles": true
+  },
+  {
+   "glob": "[[:graph:]]",
+   "dot": false,
+   "source": "^(?:(?=.)[\\x21-\\x7E]\\/?)$",
+   "compiles": true
+  },
+  {
+   "glob": "[[:lower:]]",
+   "dot": false,
+   "source": "^(?:(?=.)[a-z]\\/?)$",
+   "compiles": true
+  },
+  {
+   "glob": "[[:print:]]",
+   "dot": false,
+   "source": "^(?:(?=.)[\\x20-\\x7E ]\\/?)$",
+   "compiles": true
+  },
+  {
+   "glob": "[[:punct:]]",
+   "dot": false,
+   "source": "^(?:(?=.)[\\-!\"#$%&'()\\*+,./:;<=>?@[\\]^_`{|}~]\\/?)$",
+   "compiles": true
+  },
+  {
+   "glob": "[[:space:]]",
+   "dot": false,
+   "source": "^(?:(?=.)(?:\\[ \\t\\r\\n\\v\\f\\]|[ \\t\\r\\n\\v\\f])\\/?)$",
+   "compiles": true
+  },
+  {
+   "glob": "[[:upper:]]",
+   "dot": false,
+   "source": "^(?:(?=.)[A-Z]\\/?)$",
+   "compiles": true
+  },
+  {
+   "glob": "[[:word:]]",
+   "dot": false,
+   "source": "^(?:(?=.)[A-Za-z0-9_]\\/?)$",
+   "compiles": true
+  },
+  {
+   "glob": "[[:xdigit:]]",
+   "dot": false,
+   "source": "^(?:(?=.)[A-Fa-f0-9]\\/?)$",
+   "compiles": true
+  },
+  {
+   "glob": "[[:foo:]]",
+   "dot": false,
+   "source": "^(?:[[:foo:]\\])$",
+   "compiles": true
+  },
+  {
+   "glob": "x/[[:foo:]a]*",
+   "dot": false,
+   "source": "^(?:x\\/[[:foo:]a\\][^/]*?\\/?)$",
+   "compiles": true
+  },
+  {
+   "glob": "*(*(a))",
+   "dot": false,
+   "source": "^(?:(?=.)a*)$",
+   "compiles": true
+  },
+  {
+   "glob": "*(*(a)*(b))",
+   "dot": false,
+   "source": "^(?:(?=.)[ab]*)$",
+   "compiles": true
+  },
+  {
+   "glob": "+(+(a))",
+   "dot": false,
+   "source": "^(?:\\+\\(\\+\\(a\\)\\))$",
+   "compiles": true
+  },
+  {
+   "glob": "*(a|aa)",
+   "dot": false,
+   "source": "^(?:\\*\\(a\\|aa\\))$",
+   "compiles": true
+  },
+  {
+   "glob": "*(?|a)",
+   "dot": false,
+   "source": "^(?:(?!\\.)(?=.)[^/]*?(\\?|a))$",
+   "compiles": true
+  },
+  {
+   "glob": "*(?|a)",
+   "dot": true,
+   "source": "^(?:(?!\\.{1,2}(?:\\/|$))(?=.)[^/]*?(\\?|a))$",
+   "compiles": true
+  },
+  {
+   "glob": "*(*(a|b))",
+   "dot": false,
+   "source": "^(?:\\*\\(\\*\\(a\\|b\\)\\))$",
+   "compiles": true
+  },
+  {
+   "glob": "*(*(\\a))",
+   "dot": false,
+   "source": "^(?:(?=.)a*)$",
+   "compiles": true
+  },
+  {
+   "glob": "*(*([ab]))",
+   "dot": false,
+   "source": "^(?:\\*\\(\\*\\(\\[ab\\]\\)\\))$",
+   "compiles": true
+  },
+  {
+   "glob": "*(*(\"a\"))",
+   "dot": false,
+   "source": "^(?:\\*\\(\\*\\(\"a\"\\)\\))$",
+   "compiles": true
+  },
+  {
+   "glob": "*(*(a)b)",
+   "dot": false,
+   "source": "^(?:(?=.)(?:(?:a)*b)*)$",
+   "compiles": true
+  },
+  {
+   "glob": "*(@(a))",
+   "dot": false,
+   "source": "^(?:(?=.)(?:(a))*)$",
+   "compiles": true
+  },
+  {
+   "glob": "*(@(a)|@(aa))",
+   "dot": false,
+   "source": "^(?:\\*\\(@\\(a\\)\\|@\\(aa\\)\\))$",
+   "compiles": true
+  },
+  {
+   "glob": "*(@(@(a))|aa)",
+   "dot": false,
+   "source": "^(?:(?=.)(?:((a))|aa)*)$",
+   "compiles": true
+  },
+  {
+   "glob": "+(+(+(a)))",
+   "dot": false,
+   "source": "^(?:\\+\\(\\+\\(\\+\\(a\\)\\)\\))$",
+   "compiles": true
+  },
+  {
+   "glob": "*(*([a)])",
+   "dot": false,
+   "source": "^(?:(?=.)(?:\\(?:[a)])*)$",
+   "compiles": true
+  },
+  {
+   "glob": "*(**|a)",
+   "dot": false,
+   "source": "^(?:\\*\\(\\*\\*\\|a\\))$",
+   "compiles": true
+  },
+  {
+   "glob": "{a..c}",
+   "dot": false,
+   "source": "^(?:[a-c])$",
+   "compiles": true
+  },
+  {
+   "glob": "{]..[}",
+   "dot": false,
+   "source": "^(?:[\\[-]])$",
+   "compiles": true
+  },
+  {
+   "glob": "{^..a}",
+   "dot": false,
+   "source": "^(?:[\\^-a])$",
+   "compiles": true
+  },
+  {
+   "glob": "x/{!..#}",
+   "dot": false,
+   "source": "^(?:x\\/[!-#])$",
+   "compiles": true
+  },
+  {
+   "glob": "(?<!a)b",
+   "dot": false,
+   "source": "^(?:(?<!a)b)$",
+   "compiles": true
+  },
+  {
+   "glob": "(?<name>a)",
+   "dot": false,
+   "source": "^(?:(?<name>a))$",
+   "compiles": true
+  },
+  {
+   "glob": "<=a",
+   "dot": false,
+   "source": "^(?:^(?:\\<\\=a)$)$",
+   "compiles": true
+  },
+  {
+   "glob": "a/**/**b",
+   "dot": false,
+   "source": "^(?:a(?:\\/(?!\\.)(?:(?:(?!(?:^|\\/)\\.).)*?)\\/|\\/|$)(?!\\.)[^/]*?b)$",
+   "compiles": true
+  },
+  {
+   "glob": "a/**/**/b",
+   "dot": false,
+   "source": "^(?:a(?:\\/(?!\\.)(?:(?:(?!(?:^|\\/)\\.).)*?)\\/|\\/|$)b)$",
+   "compiles": true
+  },
+  {
+   "glob": "**/**b",
+   "dot": false,
+   "source": "^(?:(?:^|\\/|(?:(?:(?!(?:^|\\/)\\.).)*?)\\/)(?!\\.)[^/]*?b)$",
+   "compiles": true
+  },
+  {
+   "glob": "x/**/**",
+   "dot": false,
+   "source": "^(?:x(?:\\/(?!\\.)(?:(?:(?!(?:^|\\/)\\.).)*?)|$))$",
+   "compiles": true
+  },
+  {
+   "glob": "!**",
+   "dot": false,
+   "source": "^(?!^(?:(?:(?:(?!(?:^|\\/)\\.).)*?))$).*$",
+   "compiles": true
+  },
+  {
+   "glob": "!./**",
+   "dot": false,
+   "source": "^(?!^(?:(?:(?:(?!(?:^|\\/)\\.).)*?))$).*$",
+   "compiles": true
+  },
+  {
+   "glob": "././a",
+   "dot": false,
+   "source": "^(?:a)$",
+   "compiles": true
+  },
+  {
+   "glob": "./.",
+   "dot": false,
+   "source": "^(?:^(?:\\.)$)$",
+   "compiles": true
+  },
+  {
+   "glob": "./**/*.*",
+   "dot": false,
+   "source": "^(?:(?:(?!\\.)(?:(?:(?!(?:^|\\/)\\.).)*?)\\/)?(?!\\.)[^/]*?\\.(?=.)[^/]*?\\/?)$",
+   "compiles": true
+  },
+  {
+   "glob": "./**/.*",
+   "dot": false,
+   "source": "^(?:(?:(?!\\.)(?:(?:(?!(?:^|\\/)\\.).)*?)\\/)?\\.(?=.)[^/]*?\\/?)$",
+   "compiles": true
+  },
+  {
+   "glob": "!**/*.*",
+   "dot": false,
+   "source": "^(?!^(?:(?:^|\\/|(?:(?:(?!(?:^|\\/)\\.).)*?)\\/)(?!\\.)(?=.)[^/]*?\\.[^/]*?\\/?)$).*$",
+   "compiles": true
+  },
+  {
+   "glob": ".*.ts",
+   "dot": false,
+   "source": "^(?:\\.(?=.)[^/]*?\\.ts\\/?)$",
+   "compiles": true
+  },
+  {
+   "glob": "**/*.ts",
+   "dot": false,
+   "source": "^(?:(?:(?!\\.)(?:(?:(?!(?:^|\\/)\\.).)*?)\\/)?(?!\\.)(?=.)[^/]*?\\.ts\\/?)$",
+   "compiles": true
+  },
+  {
+   "glob": "*.ts",
+   "dot": false,
+   "source": "^(?:(?!\\.)(?=.)[^/]*?\\.ts\\/?)$",
+   "compiles": true
+  },
+  {
+   "glob": "./!(a)",
+   "dot": false,
+   "source": "^(?:(?=.)(?:(?!(?:a)$))[^/]*?)$",
+   "compiles": true
+  },
+  {
+   "glob": "x/\u0000*",
+   "dot": false,
+   "source": "^(?:x\\/(?!\\.)(?=.)[^/]*?\\/?)$",
+   "compiles": true
+  },
+  {
+   "glob": "?(a/b|c)",
+   "dot": false,
+   "source": "^(?:(?=.)(?:a\\/b|c)?)$",
+   "compiles": true
+  },
+  {
+   "glob": "!(a/b|c)",
+   "dot": false,
+   "source": "^(?:(?=.)(?:(?!(?:a\\/b|c)$))(?:(?:(?!(?:^|\\/)\\.).)*?))$",
+   "compiles": true
+  },
+  {
+   "glob": "!(a/**|c)",
+   "dot": false,
+   "source": "^(?:(?=.)(?:(?!(?:a\\/(?!\\.)[^/]*?|c)$))(?:(?:(?!(?:^|\\/)\\.).)*?))$",
+   "compiles": true
+  },
+  {
+   "glob": "!(a/**|c)/*.md",
+   "dot": false,
+   "source": "^(?:(?=.)(?:(?!(?:a\\/(?!\\.)[^/]*?|c)$))(?:(?:(?!(?:^|\\/)\\.).)*?)\\/(?!\\.)(?=.)[^/]*?\\.md)$",
+   "compiles": true
+  },
+  {
+   "glob": "!(a/**|c).md",
+   "dot": false,
+   "source": "^(?:(?=.)(?:(?!(?:a\\/(?!\\.)[^/]*?|c)\\.md)(?:(?:(?!(?:^|\\/)\\.).)*?))\\.md)$",
+   "compiles": true
+  },
+  {
+   "glob": "!(**)/*.md",
+   "dot": false,
+   "source": "^(?:(?=.)(?:(?!(?:(?:(?:(?!(?:^|\\/)\\.).)*?)))[^/]*?)\\/(?!\\.)(?=.)[^/]*?\\.md)$",
+   "compiles": true
+  },
+  {
+   "glob": "@({a,b}",
+   "dot": false,
+   "source": "^(?:(\\(a|b))$",
+   "compiles": true
+  },
+  {
+   "glob": "@(a\\",
+   "dot": false,
+   "source": "^(?:\\(a\\\\)$",
+   "compiles": true
+  },
+  {
+   "glob": "@(?",
+   "dot": false,
+   "source": "^(?:@\\(\\?)$",
+   "compiles": true
+  },
+  {
+   "glob": "?(?",
+   "dot": false,
+   "source": "^(?:[^.\\/]\\(\\?)$",
+   "compiles": true
+  },
+  {
+   "glob": "?(?",
+   "dot": true,
+   "source": "^(?:[^/]\\(\\?)$",
+   "compiles": true
+  },
+  {
+   "glob": "+(?",
+   "dot": false,
+   "source": "^(?:\\+\\(\\?)$",
+   "compiles": true
+  },
+  {
+   "glob": "!!(?",
+   "dot": false,
+   "source": "^(?:\\(\\?)$",
+   "compiles": true
+  },
+  {
+   "glob": "**/{***,b}",
+   "dot": false,
+   "source": "^(?:(?!\\.)(?:^|\\/|(?:(?:(?!(?:^|\\/)\\.).)*?)\\/)([^/]*?|b))$",
+   "compiles": true
+  },
+  {
+   "glob": "\\",
+   "dot": false,
+   "source": "^(?:^(?:\\)$)$",
+   "compiles": false
+  },
+  {
+   "glob": "\\b",
+   "dot": false,
+   "source": "^(?:^(?:\\b)$)$",
+   "compiles": true
+  },
+  {
+   "glob": "\\/b",
+   "dot": false,
+   "source": "^(?:\\/b)$",
+   "compiles": true
+  },
+  {
+   "glob": "\\*",
+   "dot": false,
+   "source": "^(?:^(?:\\*)$)$",
+   "compiles": true
+  },
+  {
+   "glob": "\\\\*",
+   "dot": false,
+   "source": "^(?:^(?:\\\\[^/]*?)$)$",
+   "compiles": true
+  },
+  {
+   "glob": "\\\\\\\\/b",
+   "dot": false,
+   "source": "^(?:\\\\/b)$",
+   "compiles": true
+  },
+  {
+   "glob": "\\\\\\\\\\/b",
+   "dot": false,
+   "source": "^(?:\\/b)$",
+   "compiles": true
+  },
+  {
+   "glob": "?0",
+   "dot": false,
+   "source": "^(?:^(?:[^.\\/]0)$)$",
+   "compiles": true
+  },
+  {
+   "glob": "{",
+   "dot": false,
+   "source": "^(?:()$",
+   "compiles": false
+  },
+  {
+   "glob": ":\\/-a,",
+   "dot": false,
+   "source": "^(?::\\/-a,)$",
+   "compiles": true
+  },
+  {
+   "glob": "}$a(?^(u2+wdx",
+   "dot": false,
+   "source": "^(?:}\\$a\\(\\?\\^\\(u2+wdx)$",
+   "compiles": true
+  },
+  {
+   "glob": "2?",
+   "dot": false,
+   "source": "^(?:^(?:2[^/])$)$",
+   "compiles": true
+  },
+  {
+   "glob": "\n0b**//:*]b,",
+   "dot": false,
+   "source": "^(?:\n0b[^/]*?\\/\\/:[^/]*?\\]b,)$",
+   "compiles": true
+  },
+  {
+   "glob": "|\\?@=ac",
+   "dot": false,
+   "source": "^(?:^(?:\\|\\?\\@\\=ac)$)$",
+   "compiles": true
+  },
+  {
+   "glob": "2u<{B\\,k}[{<^",
+   "dot": false,
+   "source": "^(?:2u<\\{B\\,k\\}\\[(<\\^)$",
+   "compiles": false
+  },
+  {
+   "glob": "\\<",
+   "dot": false,
+   "source": "^(?:^(?:\\<)$)$",
+   "compiles": true
+  },
+  {
+   "glob": "[] \"w^dBc^?",
+   "dot": false,
+   "source": "^(?:\\[\\] \"w^dBc^?\\/?)$",
+   "compiles": false
+  },
+  {
+   "glob": "**",
+   "dot": false,
+   "source": "^(?:(?!\\.)(?:(?:(?!(?:^|\\/)\\.).)*?)\\/?)$",
+   "compiles": true
+  },
+  {
+   "glob": "(+k#d.)^?\"",
+   "dot": false,
+   "source": "^(?:(\\+k#d\\.)\\^[^/])$",
+   "compiles": true
+  },
+  {
+   "glob": "(.*k(\"",
+   "dot": false,
+   "source": "^(?:(\\.(?!\\.{0,1}(?:\\/|$))\\(?=.)[^/]*?k\\()$",
+   "compiles": true
+  },
+  {
+   "glob": "[d-:1k]{c[0bw",
+   "dot": false,
+   "source": "^(?:[d-:1k](c\\[0bw)$",
+   "compiles": false
+  },
+  {
+   "glob": "c![=\\\\}]} 1.=:",
+   "dot": false,
+   "source": "^(?:c![=\\\\}]} 1\\.=:)$",
+   "compiles": true
+  },
+  {
+   "glob": "*$[w-?()+w",
+   "dot": false,
+   "source": "^(?:(?!\\.)(?=.)[^/]*?\\$\\[w-(?:)?+w)$",
+   "compiles": false
+  },
+  {
+   "glob": "][[#][\\ac,?d",
+   "dot": false,
+   "source": "^(?:\\][\\[#]\\[\\ac,[^/]d)$",
+   "compiles": true
+  },
+  {
+   "glob": "[^$Ba[*{a]",
+   "dot": false,
+   "source": "^(?:[^$Ba\\[*{a/]\\/?)$",
+   "compiles": true
+  },
+  {
+   "glob": "=#:(?<*",
+   "dot": false,
+   "source": "^(?:=#:\\(\\?<[^/]*?\\/?)$",
+   "compiles": true
+  },
+  {
+   "glob": "*/*",
+   "dot": false,
+   "source": "^(?:(?!\\.)[^/]*?\\/(?=.)(?!\\.)[^/]*?\\/?)$",
+   "compiles": true
+  },
+  {
+   "glob": ":|)u#Bc/**/",
+   "dot": false,
+   "source": "^(?::|\\)u#Bc(?:\\/(?!\\.)(?:(?:(?!(?:^|\\/)\\.).)*?)\\/|\\/))$",
+   "compiles": true
+  },
+  {
+   "glob": "x/😀",
+   "dot": false,
+   "source": "^(?:x\\/😀)$",
+   "compiles": true
+  },
+  {
+   "repeat": [
+    "a",
+    65537
+   ],
+   "dot": false,
+   "threw": "SyntaxError: Input length: 65537, exceeds maximum allowed length: 65536"
+  },
+  {
+   "repeat": [
+    "*",
+    65537
+   ],
+   "dot": false,
+   "threw": "SyntaxError: Input length: 65537, exceeds maximum allowed length: 65536"
+  },
+  {
+   "glob": "*.*",
+   "dot": false,
+   "source": "^(?:(?!\\.)[^/]*?\\.(?=.)[^/]*?\\/?)$",
+   "compiles": true
+  },
+  {
+   "glob": "**/**",
+   "dot": false,
+   "source": "^(?:(?!\\.)(?:(?:(?!(?:^|\\/)\\.).)*?)\\/?)$",
+   "compiles": true
+  },
+  {
+   "glob": "***",
+   "dot": false,
+   "source": "^(?:(?!\\.)(?=.)[^/]*?\\/?)$",
+   "compiles": true
+  },
+  {
+   "glob": "{bz..c}",
+   "dot": false,
+   "source": "^(?:bz..c)$",
+   "compiles": true
+  },
+  {
+   "glob": "",
+   "dot": false,
+   "threw": "TypeError: Expected a non-empty string"
+  },
+  {
+   "glob": "*(*(a[))",
+   "dot": false,
+   "source": "^(?:(?=.)(?:(?:a\\[)*)*)$",
+   "compiles": true
+  },
+  {
+   "glob": "**,",
+   "dot": true,
+   "source": "^(?:(?!\\.{1,2}(?:\\/|$))[^/]*?,)$",
+   "compiles": true
+  },
+  {
+   "glob": " |+([a]|)",
+   "dot": true,
+   "source": "^(?: |\\+\\(\\[a\\]\\|\\))$",
+   "compiles": true
+  },
+  {
+   "glob": "\"?",
+   "dot": true,
+   "source": "^(?:\\?)$",
+   "compiles": true
+  },
+  {
+   "glob": "!(?",
+   "dot": true,
+   "source": "^(?:(?=.)(?:(?!\\(?:\\?)$",
+   "compiles": false
+  },
+  {
+   "glob": "*.!",
+   "dot": true,
+   "source": "^(?:(?!\\.{1,2}(?:\\/|$))(?=.)[^/]*?\\.!)$",
+   "compiles": true
+  },
+  {
+   "glob": "!(/)",
+   "dot": true,
+   "source": "^(?:(?=.)(?:(?!(?:\\/)$))[^/]*?)$",
+   "compiles": true
+  },
+  {
+   "glob": "?(!**)",
+   "dot": true,
+   "source": "^(?:(?=.)(?:![^/]*?)?)$",
+   "compiles": true
+  },
+  {
+   "glob": "￿",
+   "dot": true,
+   "source": "^(?:^(?:\\￿)$)$",
+   "compiles": true
+  },
+  {
+   "glob": "|=(+,**",
+   "dot": true,
+   "source": "^(?:|=\\(\\+,[^/]*?\\/?)$",
+   "compiles": true
+  },
+  {
+   "glob": "adu{.**}+/",
+   "dot": true,
+   "source": "^(?:adu\\{\\.(?!\\.{0,1}(?:\\/|$))[^/]*?*\\}+\\/)$",
+   "compiles": false
+  },
+  {
+   "glob": "**a+(*(*)).",
+   "dot": true,
+   "source": "^(?:(?!\\.{1,2}(?:\\/|$))[^/]*?a\\+\\(\\*\\(\\*\\)\\)\\.)$",
+   "compiles": true
+  },
+  {
+   "glob": "cw<*([x1\t.|)$",
+   "dot": true,
+   "source": "^(?:cw<(?:\\[x1\t\\.|)*\\$)$",
+   "compiles": true
+  },
+  {
+   "glob": "-\"",
+   "dot": true,
+   "source": "^(?:-\")$",
+   "compiles": true
+  },
+  {
+   "glob": "*{",
+   "dot": true,
+   "source": "^(?:(?!\\.\\{1,2}(?:\\/|$))(?=.)[^/]*?()$",
+   "compiles": false
+  },
+  {
+   "glob": "!!",
+   "dot": true,
+   "source": "^(?:)$",
+   "compiles": true
+  },
+  {
+   "glob": "|\"",
+   "dot": true,
+   "source": "^(?:|)$",
+   "compiles": true
+  },
+  {
+   "glob": "..\"",
+   "dot": true,
+   "source": "^(?:\\.\\.)$",
+   "compiles": true
+  },
+  {
+   "glob": "{.}",
+   "dot": true,
+   "source": "^(?:\\{\\.\\})$",
+   "compiles": true
+  },
+  {
+   "glob": "/**",
+   "dot": true,
+   "source": "^(?:\\/(?!\\.{1,2}(?:\\/|$))(?:(?:(?!(?:^|\\/)\\.{1,2}(?:\\/|$)).)*?))$",
+   "compiles": true
+  },
+  {
+   "glob": "[^]",
+   "dot": true,
+   "source": "^(?:\\[^\\]\\/?)$",
+   "compiles": true
+  },
+  {
+   "glob": "0*()",
+   "dot": true,
+   "source": "^(?:0(?:)*)$",
+   "compiles": true
+  },
+  {
+   "glob": "\\<\"",
+   "dot": true,
+   "source": "^(?:\\<)$",
+   "compiles": true
+  },
+  {
+   "glob": "({.*c",
+   "dot": true,
+   "source": "^(?:((\\.(?!\\.\\{0,1}(?:\\/|$))\\(?=.)[^/]*?c)$",
+   "compiles": false
+  },
+  {
+   "glob": "!(.!)",
+   "dot": true,
+   "source": "^(?:(?=.)(?:(?!(?:\\.!)$))[^/]*?)$",
+   "compiles": true
+  },
+  {
+   "glob": "+(/|.)",
+   "dot": true,
+   "source": "^(?:(?=.)(?:\\/|\\.)+)$",
+   "compiles": true
+  },
+  {
+   "glob": "!(**))",
+   "dot": true,
+   "source": "^(?:(?=.)(?:(?!(?:(?:(?:(?!(?:^|\\/)\\.{1,2}(?:\\/|$)).)*?))$))[^/]*?\\))$",
+   "compiles": true
+  },
+  {
+   "glob": "!(a*).",
+   "dot": true,
+   "source": "^(?:(?=.)(?:(?!(?:a[^/]*?))[^/]*?)\\.)$",
+   "compiles": true
+  },
+  {
+   "glob": "**@(**)",
+   "dot": true,
+   "source": "^(?:(?!\\.{1,2}(?:\\/|$))(?:(?:(?!(?:^|\\/)\\.{1,2}(?:\\/|$)).)*?)((?:(?:(?!(?:^|\\/)\\.{1,2}(?:\\/|$)).)*?)))$",
+   "compiles": true
+  },
+  {
+   "glob": "+(*(aa))",
+   "dot": true,
+   "source": "^(?:\\+\\(\\*\\(aa\\)\\))$",
+   "compiles": true
+  },
+  {
+   "glob": "*(*;:\"w|)u|",
+   "dot": true,
+   "source": "^(?:(?=.)(?:[^/]*?;:\"w|)*u|)$",
+   "compiles": true
+  },
+  {
+   "glob": "]()\r)?<>=!/B>]u@a|.\t.",
+   "dot": true,
+   "source": "^(?:\\]()\r\\)\\?<>=!\\/B>\\]u@a|\\.\t\\.)$",
+   "compiles": true
+  },
+  {
+   "repeat": [
+    "a",
+    1100
+   ],
+   "dot": true,
+   "source": "^(?:^(?:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa)$)$",
+   "compiles": true
+  },
+  {
+   "glob": "././*",
+   "dot": false,
+   "source": "^(?:(?!\\.)(?=.)[^/]*?\\/?)$",
+   "compiles": true
+  },
+  {
+   "glob": "+(*(\"(\"))",
+   "dot": false,
+   "source": "^(?:\\+\\(\\*\\(\"\\(\"\\)\\))$",
+   "compiles": true
+  },
+  {
+   "glob": "+(*([a))",
+   "dot": false,
+   "source": "^(?:(?=.)(?:(?:\\[a)*)+)$",
+   "compiles": true
+  },
+  {
+   "glob": "!!!*",
+   "dot": false,
+   "source": "^(?!^(?:(?!\\.)(?=.)[^/]*?\\/?)$).*$",
+   "compiles": true
+  },
+  {
+   "repeat": [
+    "*",
+    65536
+   ],
+   "dot": false,
+   "source": "^(?:(?!\\.)[^/]*?\\/?)$",
+   "compiles": true
+  },
+  {
+   "glob": "*([])|a])",
+   "dot": false,
+   "source": "^(?:(?=.)(?:[\\])|a])*)$",
+   "compiles": true
+  },
+  {
+   "glob": "+(*(]a))",
+   "dot": false,
+   "source": "^(?:\\+\\(\\*\\(\\]a\\)\\))$",
+   "compiles": true
+  },
+  {
+   "glob": "+(a\\ |b)",
+   "dot": false,
+   "source": "^(?:(?=.)(?:a\\ |b)+)$",
+   "compiles": true
+  },
+  {
+   "glob": "*(a$|ad\\\t\r)>",
+   "dot": false,
+   "source": "^(?:(?=.)(?:a\\$|ad\\\t\r)*>)$",
+   "compiles": true
+  },
+  {
+   "glob": "**{a,b}",
+   "dot": false,
+   "source": "^(?:(?!\\.)(?:(?:(?!(?:^|\\/)\\.).)*?)(a|b))$",
+   "compiles": true
+  }
+ ]
+}

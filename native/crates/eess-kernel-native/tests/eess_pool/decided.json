@@ -1,0 +1,403 @@
+{
+ "about": "Decided answers (SCHEMA.md \"Decided answers\", finding 6127): each a comparison the native release answers otherwise than stock 8595143 on purpose, keyed as known-differences.json beside it keys it, with the record that decided the change (`record`), its cause, and native's answer as the runner compares it (`answer`; `answers` when the runner compares the key more than once). The runner compares native's answer with the pinned one and fails, naming the record, when it changes, when it equals stock's, when the record is missing, and when no comparison is keyed by it. Stock's recorded answer is never edited; a pinned answer changes only in the change that makes the engine change, under its record.",
+ "filters": {
+  "20": {
+   "record": "finding 6092",
+   "cause": "eess bug 0233, fixed in the native release: the rule's .excluding() suppressed every finding it produced, which is a configuration finding unless the rule declares .expectAllExcluded(); eess 8595143 kept nothing and said nothing (finding 6092)",
+   "answer": {
+    "kept": [
+     [
+      [
+       "rule",
+       "r"
+      ],
+      [
+       "ruleId",
+       "r"
+      ],
+      [
+       "element",
+       "r"
+      ],
+      [
+       "file",
+       ""
+      ],
+      [
+       "line",
+       0
+      ],
+      [
+       "message",
+       "this rule found 3 violation(s) and its .excluding() suppressed every one of them, so its pass reports nothing it found; an exclusion that matches everything would keep it passing whatever the code does. If each excluded finding is an exception you accept, declare it with .expectAllExcluded(); otherwise narrow the exclusions to the findings you mean to accept. Do not suppress this finding."
+      ],
+      [
+       "suggestion",
+       "this rule found 3 violation(s) and its .excluding() suppressed every one of them, so its pass reports nothing it found; an exclusion that matches everything would keep it passing whatever the code does. If each excluded finding is an exception you accept, declare it with .expectAllExcluded(); otherwise narrow the exclusions to the findings you mean to accept. Do not suppress this finding."
+      ],
+      [
+       "because",
+       null
+      ],
+      [
+       "bypassFilters",
+       true
+      ]
+     ]
+    ],
+    "stderr": [
+     "[eess] Unused exclusion 'nothing' in rule 'r'. It matched zero violations — it may be stale after a rename.\n",
+     "[eess] Unused exclusion '/zz/g' in rule 'r'. It matched zero violations — it may be stale after a rename.\n"
+    ],
+    "suppressions": [],
+    "same": false
+   }
+  },
+  "21": {
+   "record": "finding 6092",
+   "cause": "eess bug 0233, fixed in the native release: the rule's .excluding() suppressed every finding it produced, which is a configuration finding unless the rule declares .expectAllExcluded(); eess 8595143 kept nothing and said nothing (finding 6092)",
+   "answer": {
+    "kept": [
+     [
+      [
+       "rule",
+       "r"
+      ],
+      [
+       "ruleId",
+       "r"
+      ],
+      [
+       "element",
+       "r"
+      ],
+      [
+       "file",
+       ""
+      ],
+      [
+       "line",
+       0
+      ],
+      [
+       "message",
+       "this rule found 3 violation(s) and its .excluding() suppressed every one of them, so its pass reports nothing it found; an exclusion that matches everything would keep it passing whatever the code does. If each excluded finding is an exception you accept, declare it with .expectAllExcluded(); otherwise narrow the exclusions to the findings you mean to accept. Do not suppress this finding."
+      ],
+      [
+       "suggestion",
+       "this rule found 3 violation(s) and its .excluding() suppressed every one of them, so its pass reports nothing it found; an exclusion that matches everything would keep it passing whatever the code does. If each excluded finding is an exception you accept, declare it with .expectAllExcluded(); otherwise narrow the exclusions to the findings you mean to accept. Do not suppress this finding."
+      ],
+      [
+       "because",
+       null
+      ],
+      [
+       "bypassFilters",
+       true
+      ]
+     ]
+    ],
+    "stderr": [
+     "[eess] Unused exclusion 'nothing' in rule 'r'. It matched zero violations — it may be stale after a rename.\n",
+     "[eess] Unused exclusion '/zz/g' in rule 'r'. It matched zero violations — it may be stale after a rename.\n"
+    ],
+    "suppressions": []
+   }
+  },
+  "32": {
+   "record": "finding 6092",
+   "cause": "eess bug 0233, fixed in the native release: the rule's .excluding() suppressed every finding it produced, which is a configuration finding unless the rule declares .expectAllExcluded(); eess 8595143 kept nothing and said nothing (finding 6092)",
+   "answer": {
+    "kept": [
+     [
+      [
+       "rule",
+       ""
+      ],
+      [
+       "ruleId",
+       null
+      ],
+      [
+       "element",
+       ""
+      ],
+      [
+       "file",
+       ""
+      ],
+      [
+       "line",
+       0
+      ],
+      [
+       "message",
+       "this rule found 3 violation(s) and its .excluding() suppressed every one of them, so its pass reports nothing it found; an exclusion that matches everything would keep it passing whatever the code does. If each excluded finding is an exception you accept, declare it with .expectAllExcluded(); otherwise narrow the exclusions to the findings you mean to accept. Do not suppress this finding."
+      ],
+      [
+       "suggestion",
+       "this rule found 3 violation(s) and its .excluding() suppressed every one of them, so its pass reports nothing it found; an exclusion that matches everything would keep it passing whatever the code does. If each excluded finding is an exception you accept, declare it with .expectAllExcluded(); otherwise narrow the exclusions to the findings you mean to accept. Do not suppress this finding."
+      ],
+      [
+       "because",
+       null
+      ],
+      [
+       "bypassFilters",
+       true
+      ]
+     ]
+    ],
+    "stderr": [],
+    "suppressions": [],
+    "same": false
+   }
+  },
+  "33": {
+   "record": "finding 6092",
+   "cause": "eess bug 0233, fixed in the native release: the rule's .excluding() suppressed every finding it produced, which is a configuration finding unless the rule declares .expectAllExcluded(); eess 8595143 kept nothing and said nothing (finding 6092)",
+   "answer": {
+    "kept": [
+     [
+      [
+       "rule",
+       ""
+      ],
+      [
+       "ruleId",
+       null
+      ],
+      [
+       "element",
+       ""
+      ],
+      [
+       "file",
+       ""
+      ],
+      [
+       "line",
+       0
+      ],
+      [
+       "message",
+       "this rule found 3 violation(s) and its .excluding() suppressed every one of them, so its pass reports nothing it found; an exclusion that matches everything would keep it passing whatever the code does. If each excluded finding is an exception you accept, declare it with .expectAllExcluded(); otherwise narrow the exclusions to the findings you mean to accept. Do not suppress this finding."
+      ],
+      [
+       "suggestion",
+       "this rule found 3 violation(s) and its .excluding() suppressed every one of them, so its pass reports nothing it found; an exclusion that matches everything would keep it passing whatever the code does. If each excluded finding is an exception you accept, declare it with .expectAllExcluded(); otherwise narrow the exclusions to the findings you mean to accept. Do not suppress this finding."
+      ],
+      [
+       "because",
+       null
+      ],
+      [
+       "bypassFilters",
+       true
+      ]
+     ]
+    ],
+    "stderr": [
+     "[eess] Exclusion '/[pqr] ->/' in rule 'unnamed' matched 2 distinct cycle edges (p -> q, q -> r). A pattern matching more than one edge silently absorbs any future cycle among the edges it matches — name each edge separately: .excluding('p -> q', 'q -> r').\n"
+    ],
+    "suppressions": []
+   }
+  },
+  "34": {
+   "record": "finding 6092",
+   "cause": "eess bug 0233, fixed in the native release: the rule's .excluding() suppressed every finding it produced, which is a configuration finding unless the rule declares .expectAllExcluded(); eess 8595143 kept nothing and said nothing (finding 6092)",
+   "answer": {
+    "kept": [
+     [
+      [
+       "rule",
+       ""
+      ],
+      [
+       "ruleId",
+       null
+      ],
+      [
+       "element",
+       ""
+      ],
+      [
+       "file",
+       ""
+      ],
+      [
+       "line",
+       0
+      ],
+      [
+       "message",
+       "this rule found 2 violation(s) and its .excluding() suppressed every one of them, so its pass reports nothing it found; an exclusion that matches everything would keep it passing whatever the code does. If each excluded finding is an exception you accept, declare it with .expectAllExcluded(); otherwise narrow the exclusions to the findings you mean to accept. Do not suppress this finding."
+      ],
+      [
+       "suggestion",
+       "this rule found 2 violation(s) and its .excluding() suppressed every one of them, so its pass reports nothing it found; an exclusion that matches everything would keep it passing whatever the code does. If each excluded finding is an exception you accept, declare it with .expectAllExcluded(); otherwise narrow the exclusions to the findings you mean to accept. Do not suppress this finding."
+      ],
+      [
+       "because",
+       null
+      ],
+      [
+       "bypassFilters",
+       true
+      ]
+     ]
+    ],
+    "stderr": [],
+    "suppressions": [],
+    "same": false
+   }
+  },
+  "35": {
+   "record": "finding 6092",
+   "cause": "eess bug 0233, fixed in the native release: the rule's .excluding() suppressed every finding it produced, which is a configuration finding unless the rule declares .expectAllExcluded(); eess 8595143 kept nothing and said nothing (finding 6092)",
+   "answer": {
+    "kept": [
+     [
+      [
+       "rule",
+       ""
+      ],
+      [
+       "ruleId",
+       null
+      ],
+      [
+       "element",
+       ""
+      ],
+      [
+       "file",
+       ""
+      ],
+      [
+       "line",
+       0
+      ],
+      [
+       "message",
+       "this rule found 2 violation(s) and its .excluding() suppressed every one of them, so its pass reports nothing it found; an exclusion that matches everything would keep it passing whatever the code does. If each excluded finding is an exception you accept, declare it with .expectAllExcluded(); otherwise narrow the exclusions to the findings you mean to accept. Do not suppress this finding."
+      ],
+      [
+       "suggestion",
+       "this rule found 2 violation(s) and its .excluding() suppressed every one of them, so its pass reports nothing it found; an exclusion that matches everything would keep it passing whatever the code does. If each excluded finding is an exception you accept, declare it with .expectAllExcluded(); otherwise narrow the exclusions to the findings you mean to accept. Do not suppress this finding."
+      ],
+      [
+       "because",
+       null
+      ],
+      [
+       "bypassFilters",
+       true
+      ]
+     ]
+    ],
+    "stderr": [],
+    "suppressions": []
+   }
+  },
+  "38": {
+   "record": "finding 6092",
+   "cause": "eess bug 0233, fixed in the native release: the rule's .excluding() suppressed every finding it produced, which is a configuration finding unless the rule declares .expectAllExcluded(); eess 8595143 kept nothing and said nothing (finding 6092)",
+   "answer": {
+    "kept": [
+     [
+      [
+       "rule",
+       ""
+      ],
+      [
+       "ruleId",
+       null
+      ],
+      [
+       "element",
+       ""
+      ],
+      [
+       "file",
+       ""
+      ],
+      [
+       "line",
+       0
+      ],
+      [
+       "message",
+       "this rule found 3 violation(s) and its .excluding() suppressed every one of them, so its pass reports nothing it found; an exclusion that matches everything would keep it passing whatever the code does. If each excluded finding is an exception you accept, declare it with .expectAllExcluded(); otherwise narrow the exclusions to the findings you mean to accept. Do not suppress this finding."
+      ],
+      [
+       "suggestion",
+       "this rule found 3 violation(s) and its .excluding() suppressed every one of them, so its pass reports nothing it found; an exclusion that matches everything would keep it passing whatever the code does. If each excluded finding is an exception you accept, declare it with .expectAllExcluded(); otherwise narrow the exclusions to the findings you mean to accept. Do not suppress this finding."
+      ],
+      [
+       "because",
+       null
+      ],
+      [
+       "bypassFilters",
+       true
+      ]
+     ]
+    ],
+    "stderr": [],
+    "suppressions": [],
+    "same": false
+   }
+  },
+  "39": {
+   "record": "finding 6092",
+   "cause": "eess bug 0233, fixed in the native release: the rule's .excluding() suppressed every finding it produced, which is a configuration finding unless the rule declares .expectAllExcluded(); eess 8595143 kept nothing and said nothing (finding 6092)",
+   "answer": {
+    "kept": [
+     [
+      [
+       "rule",
+       ""
+      ],
+      [
+       "ruleId",
+       null
+      ],
+      [
+       "element",
+       ""
+      ],
+      [
+       "file",
+       ""
+      ],
+      [
+       "line",
+       0
+      ],
+      [
+       "message",
+       "this rule found 3 violation(s) and its .excluding() suppressed every one of them, so its pass reports nothing it found; an exclusion that matches everything would keep it passing whatever the code does. If each excluded finding is an exception you accept, declare it with .expectAllExcluded(); otherwise narrow the exclusions to the findings you mean to accept. Do not suppress this finding."
+      ],
+      [
+       "suggestion",
+       "this rule found 3 violation(s) and its .excluding() suppressed every one of them, so its pass reports nothing it found; an exclusion that matches everything would keep it passing whatever the code does. If each excluded finding is an exception you accept, declare it with .expectAllExcluded(); otherwise narrow the exclusions to the findings you mean to accept. Do not suppress this finding."
+      ],
+      [
+       "because",
+       null
+      ],
+      [
+       "bypassFilters",
+       true
+      ]
+     ]
+    ],
+    "stderr": [
+     "[eess] Exclusion '/->/' in rule 'unnamed' matched 3 distinct cycle edges (Z -> a, z -> a, é -> a). A pattern matching more than one edge silently absorbs any future cycle among the edges it matches — name each edge separately: .excluding('Z -> a', 'z -> a', 'é -> a').\n"
+    ],
+    "suppressions": []
+   }
+  }
+ }
+}

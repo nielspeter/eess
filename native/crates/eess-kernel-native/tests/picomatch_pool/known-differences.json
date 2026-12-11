@@ -1,0 +1,7 @@
+{
+ "about": "Answers of the recorded picomatch 4.0.4 pools (`globs_match_as_picomatch_does`' CASES, `mutants.json`) the kernel's glob gives otherwise as a limit of the replay or an open gap, each with its cause and its record; per pool, glob and dot, the paths that differ. A glob the kernel answers otherwise on purpose is not listed here: its answer is pinned in decided.json beside this list, with the record that decided it (findings 6127, 6129). The test fails on a difference neither lists, on a listed one that no longer differs, and on a pinned answer native no longer gives. The recorded answers are never edited.",
+ "pools": {
+  "cases": {},
+  "mutants.json": {}
+ }
+}

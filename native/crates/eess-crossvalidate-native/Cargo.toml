@@ -1,0 +1,35 @@
+[package]
+name = "eess-crossvalidate-native"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+description = "The cross-dialect bindings of eess (@nielspeter/eess-crossvalidate) and its check:crossval gate, native, on the dialect libraries."
+
+[lib]
+name = "eess_crossvalidate_native"
+path = "src/lib.rs"
+
+[[bin]]
+name = "eess-crossvalidate-native"
+path = "src/main.rs"
+
+# The command line's allocator (finding 1701), set in `main.rs` only: a feature, as in
+# eess-md-native (finding 4160).
+[features]
+default = ["mimalloc"]
+mimalloc = ["dep:mimalloc"]
+
+[dependencies]
+eess-kernel-native = { workspace = true }
+eess-ts-native = { path = "../eess-ts-native" }
+eess-mermaid-native = { path = "../eess-mermaid-native" }
+eess-gherkin-native = { path = "../eess-gherkin-native" }
+eess-md-native = { path = "../eess-md-native", default-features = false }
+serde_json = { workspace = true }
+regex = "1"
+mimalloc = { version = "0.1", default-features = false, optional = true }
+
+[lints]
+workspace = true

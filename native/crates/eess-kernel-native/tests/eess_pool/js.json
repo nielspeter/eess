@@ -1,0 +1,71 @@
+{
+ "schema": "eess-pool-answers/1",
+ "recordedBy": "crates/eess-kernel-native/tests/eess_pool/record.mjs",
+ "eess": "8595143",
+ "numbers": [
+  ["Infinity","Infinity"],
+  ["-Infinity","-Infinity"],
+  ["NaN","NaN"],
+  ["0e+0","0"],
+  ["-0","0"],
+  ["1e+0","1"],
+  ["-1.5e+0","-1.5"],
+  ["1e-1","0.1"],
+  ["1e+2","100"],
+  ["1.23456e+2","123.456"],
+  ["1e+21","1e+21"],
+  ["1.5e+21","1.5e+21"],
+  ["1.23e+20","123000000000000000000"],
+  ["9.999999999999999e+20","999999999999999900000"],
+  ["1e-6","0.000001"],
+  ["1e-7","1e-7"],
+  ["1.234e-6","0.000001234"],
+  ["1.234e-7","1.234e-7"],
+  ["9.007199254740992e+15","9007199254740992"],
+  ["1.8446744073709552e+19","18446744073709552000"],
+  ["1e+300","1e+300"],
+  ["-1e-300","-1e-300"],
+  ["5e-324","5e-324"],
+  ["1.7976931348623157e+308","1.7976931348623157e+308"],
+  ["1.2345678901234567e+19","12345678901234567000"],
+  ["5e-1","0.5"],
+  ["-1e-6","-0.000001"]
+ ],
+ "trim": [
+  [" a ","a"," a"," a "],
+  ["\t\n\u000b\f\r a","a","\t\n\u000b\f\r a"," a"],
+  ["a         　﻿","a","a","a "],
+  ["a​","a​","a​","a​"],
+  ["a᠎","a᠎","a᠎","a᠎"],
+  ["","","",""],
+  ["   ","",""," "],
+  ["a b  ","a b","a b","a b "]
+ ],
+ "terminators": [
+  ["\n",true],
+  ["\r",true],
+  [" ",true],
+  [" ",true],
+  ["",false],
+  ["\t",false],
+  ["a",false],
+  ["\u000b",false]
+ ],
+ "decoded": {"file":"tests/eess_pool/files/invalid-utf8.txt","text":"﻿a�b�(c�\n😀���z"},
+ "regexes": [
+  {"source":"a","flags":"","shown":"/a/","tests":[["a",true,0],["b",false,0],["xa",true,0],["A",false,0]]},
+  {"source":"a","flags":"i","shown":"/a/i","tests":[["A",true,0],["b",false,0]]},
+  {"source":"a","flags":"g","shown":"/a/g","tests":[["aa",true,1],["aa",true,2],["aa",false,0],["b",false,0],["a",true,1]]},
+  {"source":"a","flags":"y","shown":"/a/y","tests":[["ab",true,1],["ba",true,2],["ab",false,0],["xa",false,0],["a",true,1]]},
+  {"source":"a","flags":"gy","shown":"/a/gy","tests":[["aab",true,1],["aab",true,2],["aab",false,0],["aab",true,1]]},
+  {"source":"a","flags":"d","shown":"/a/d","tests":[["a",true,0],["b",false,0]]},
+  {"source":".","flags":"g","shown":"/./g","tests":[["😀",true,1],["😀",true,2],["😀",false,0],["x",true,1]]},
+  {"source":"\\uD83D","flags":"","shown":"/\\uD83D/","tests":[["😀",true,0],["x",false,0]]},
+  {"source":"😀","flags":"g","shown":"/😀/g","tests":[["x😀",true,3],["x😀",false,0],["x😀",true,3]]},
+  {"source":"$","flags":"g","shown":"/$/g","tests":[["ab",true,2],["cd",true,2],["c",false,0],["c",true,1]]},
+  {"source":"b","flags":"g","shown":"/b/g","tests":[["abc",true,2],["a",false,0],["abc",true,2]]},
+  {"source":"(?:)","flags":"","shown":"/(?:)/","tests":[["x",true,0]]},
+  {"source":"a\\/b","flags":"g","shown":"/a\\/b/g","tests":[["a/b",true,3]]},
+  {"source":"a","flags":"gy","shown":"/a/gy","tests":[["a",true,1]]}
+ ]
+}

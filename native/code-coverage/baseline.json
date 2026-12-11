@@ -1,0 +1,34 @@
+{
+  "eess-crossvalidate-native": {
+    "lines": 87.3,
+    "functions": 84.1
+  },
+  "eess-gherkin-native": {
+    "lines": 100.0,
+    "functions": 100.0
+  },
+  "eess-kernel-native": {
+    "lines": 98.3,
+    "functions": 98.2
+  },
+  "eess-md-native": {
+    "lines": 91.2,
+    "functions": 92.3
+  },
+  "eess-mermaid-native": {
+    "lines": 97.7,
+    "functions": 99.3
+  },
+  "eess-ts-native": {
+    "lines": 94.7,
+    "functions": 95.8
+  },
+  "eess-seam": {
+    "lines": 97.1,
+    "functions": 97.1
+  },
+  "eess-seam-node": {
+    "lines": 73.3,
+    "functions": 63.1
+  }
+}

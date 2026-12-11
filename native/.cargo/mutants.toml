@@ -1,0 +1,12 @@
+# cargo-mutants: mutation testing (code-quality/run.sh mutants). Run it through run.sh: it mutates a
+# snapshot of HEAD in place, since the tests read proto/conformance and eess-main beside this
+# workspace, which cargo-mutants' own copy of the workspace would leave behind.
+
+# Vendored crates are not ours; tests and examples are not mutated. kernel-probe (the kernel's
+# binary) is the kernel differential's adapter: the harness judges it, no cargo test runs it
+# (finding 5093).
+exclude_globs = ["vendor/**", "crates/*/vendor/**", "crates/*/tests/**", "crates/*/examples/**", "crates/eess-kernel-native/src/bin/**"]
+
+# The recorded gate mutations (eess-md-native's and eess-crossvalidate-native's `gate_mutations`
+# targets: 726 real gate runs, about 10 minutes) are skipped: per mutant they would dominate the run.
+additional_cargo_test_args = ["--", "--skip", "gate_on_every_recorded_mutation"]
