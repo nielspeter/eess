@@ -211,3 +211,46 @@ pub fn stats_by(
         set.scenarios().len(),
     ))
 }
+
+#[cfg(test)]
+mod tests {
+    use eess_kernel::source_roots::SourceText;
+
+    use crate::re::units;
+
+    /// The lines `extractCitations` hands a caller's `extract`: every line of
+    /// `proseText(doc.text, 'closed-fences', doc.root)` of each document in `dir`, a closed fence's
+    /// lines blank and an unclosed one's kept (bug 0287), and nothing of a document outside `dir`.
+    /// The expected lines are what stock 8595143's `proseText` gives these texts in `corpusFromText`.
+    #[test]
+    fn an_extract_is_handed_the_prose_lines_of_the_documents_in_dir() {
+        let files = vec![
+            (
+                "docs/a.md".to_string(),
+                "# A\n\nSee `x.feature` 'One'.\n\n```\n`y.feature` 'Two'\n```\n\n```\nunclosed `w.feature`\n"
+                    .to_string(),
+            ),
+            ("other/b.md".to_string(), "# B\n\n`b.feature`\n".to_string()),
+        ];
+        let corpus =
+            crate::md::corpus_from_text(&files, None, None, &[], &mut SourceText::default())
+                .unwrap();
+        let expected: Vec<Vec<u16>> = [
+            "# A",
+            "",
+            "See `x.feature` 'One'.",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "```",
+            "unclosed `w.feature`",
+            "",
+        ]
+        .into_iter()
+        .map(units)
+        .collect();
+        assert_eq!(super::prose_lines(&corpus, "docs/**").unwrap(), expected);
+    }
+}

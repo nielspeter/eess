@@ -363,6 +363,22 @@ mod tests {
         assert_eq!(findings_on(doc, SourceText::default()), vec!["Ghost"]);
     }
 
+    /// A root that matches no file beside one that loads is refused by `corpusFromText`, and the
+    /// binding throws eess-md's message unchanged (eess-md bug 0465; the text is what stock 8595143's
+    /// `corpusFromText({ 'docs/a.md': '# A\n' }, { roots: ['docs/**', 'dcos/**'] })` throws).
+    #[test]
+    fn a_dead_root_is_refused_with_eess_mds_message() {
+        let files = vec![("docs/a.md".to_string(), "# A\n".to_string())];
+        let roots = Some(vec!["docs/**".to_string(), "dcos/**".to_string()]);
+        let refused = corpus_from_text(&files, None, roots, &[], &mut SourceText::default()).err();
+        assert_eq!(
+            refused.as_deref(),
+            Some(
+                "corpus root 'dcos/**' matches no file — so every rule over this corpus would judge less than you named. Correct the glob, remove the root, or name it in expectEmptyRoots if it is empty on purpose."
+            )
+        );
+    }
+
     #[test]
     fn a_registration_refusal_is_worded_as_eess_md_words_it() {
         let mut realm = SourceText::default();
